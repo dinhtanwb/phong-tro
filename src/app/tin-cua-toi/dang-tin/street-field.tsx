@@ -16,6 +16,11 @@ export function StreetField({ ward, area: { info, isFailed }, street, onChange }
   // Nháp cũ có đường ngoài danh mục thì mở sẵn ô tự nhập, để không mất tên đường.
   const showsInput = isTyping || hasNoList || (info !== null && street !== "" && listed === undefined);
 
+  const choose = (value: string) => {
+    setIsTyping(value === OTHER);
+    onChange(value === OTHER ? "" : value);
+  };
+
   const hint = hasNoList ? "Chưa có danh sách đường ở khu vực này, bạn tự nhập tên đường."
     : showsInput ? "Chỉ ghi tên đường, số nhà ghi ở ô dưới."
     : ward ? "Không thấy đường của bạn thì chọn “Đường khác”." : "Chọn phường, xã trước để thấy các đường ở đó.";
@@ -29,10 +34,9 @@ export function StreetField({ ward, area: { info, isFailed }, street, onChange }
               // Khi tự nhập, ô chữ bên dưới mới là ô mang tên đường.
               {...(showsInput ? { className: props.className.replace("border-red-700", "border-line"), "aria-label": "Chọn tên đường" } : props)}
               value={showsInput ? OTHER : (listed ?? street)}
-              onChange={({ target: { value } }) => {
-                setIsTyping(value === OTHER);
-                onChange(value === OTHER ? "" : value);
-              }}
+              // Cần cả hai: form vẽ lại ngay sau sự kiện input, nếu chưa lưu lựa chọn thì ô bị trả về giá trị cũ trước khi có sự kiện change.
+              onInput={(event) => choose(event.currentTarget.value)}
+              onChange={(event) => choose(event.currentTarget.value)}
             >
               <option value="">{!ward ? "Chọn phường, xã trước" : info ? "Chọn tên đường" : "Đang tải tên đường…"}</option>
               {street && !showsInput && !listed && <option value={street}>{street}</option>}
