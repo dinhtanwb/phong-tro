@@ -6,6 +6,7 @@ import { getContainer, getReviews } from "@/server/container";
 import { formatDate } from "../../labels";
 import { ListingView } from "../../phong/[id]/listing-view";
 import { requirePage } from "../../require-page";
+import { ApproveForm } from "./approve-form";
 
 export const metadata: Metadata = { title: "Xem tin chờ duyệt | Phòng trọ TP.HCM" };
 
@@ -21,6 +22,7 @@ export default async function ReviewListingPage({ params }: PageProps<"/duyet-ti
         Chủ trọ <strong>{listing.landlordName}</strong> gửi ngày {formatDate(listing.createdAt)}. Người thuê sẽ thấy tin như dưới đây.
       </p>
       <ListingView listing={toDetailData(listing, getContainer().images)} isPreview />
+      <div className="sticky bottom-0 z-10 -mx-4 mt-8 border-t border-line bg-paper px-4 py-3"><ApproveForm id={id} /></div>
     </main>
   );
 }

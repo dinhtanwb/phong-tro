@@ -457,7 +457,10 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await reviews.findPending("sai-dinh-dang")).toBeNull();
       expect(await own.find(binh, listingId!)).toBeNull();
       expect(await own.find(an, "sai-dinh-dang")).toBeNull();
-      await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));
+      expect(await reviews.approve(sample!.id)).toBe(false);
+      expect(await reviews.approve("sai-dinh-dang")).toBe(false);
+      expect((await Promise.all([reviews.approve(listingId!), reviews.approve(listingId!)])).toSorted()).toEqual([false, true]);
+      expect(await reviews.listPending()).toEqual([]);
       expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"], latitude: null, longitude: null });
       // Tin chưa có vị trí vẫn tìm thấy theo khu vực, nhưng không nằm trong bán kính của trường nào.
       const ids = async (filters: Partial<ListingFilters>) => (await repository.findPublished({ filters: { ...NO_FILTERS, ...filters }, limit: 2000, offset: 0 })).map((row) => row.id);
