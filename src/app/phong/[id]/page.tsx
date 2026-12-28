@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getContainer } from "@/server/container";
-import { formatDate, formatVnd, roomTypeLabels } from "../../labels";
+import { formatDate, formatSize, formatVnd, roomTypeLabels } from "../../labels";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
 const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
@@ -21,7 +21,8 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
   const houseRules = listing.houseRules.split("\n").map((rule) => rule.trim()).filter(Boolean);
   const facts = [
     ["Loại phòng", roomTypeLabels[listing.roomType]],
-    ["Diện tích", `${listing.areaSqm} m²`],
+    ["Diện tích", formatSize(listing.areaSqm)],
+    ["Số phòng ngủ", `${listing.bedrooms} phòng ngủ`],
     ["Số người tối đa", `${listing.maxOccupants} người`],
     ["Tiền cọc", listing.deposit > 0 ? formatVnd(listing.deposit) : "Không cần cọc"],
   ];
@@ -56,7 +57,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       <p className="text-sm text-muted">Chưa gồm điện, nước và các phí khác.</p>
       {listing.isVerified && <p className="mt-2 font-semibold text-brand">Đã xác minh</p>}
 
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:grid-cols-4">
+      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {facts.map(([label, value]) => (
           <div key={label}>
             <dt className="text-sm text-muted">{label}</dt>

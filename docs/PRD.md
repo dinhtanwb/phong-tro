@@ -46,7 +46,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 ### Epic 2: Tìm phòng
 - **2.1** Danh sách phòng, có phân trang.
   - Chỉ hiện tin đã duyệt và còn phòng.
-- **2.2** Lọc theo giá, diện tích, khu vực, loại phòng, tiện ích.
+- **2.2** Lọc theo giá, diện tích, khu vực, số phòng ngủ, loại phòng, kiểu bếp, tiện ích.
   - Kết hợp được nhiều bộ lọc.
   - Bộ lọc nằm trên URL để chia sẻ được.
   - Không có kết quả thì gợi ý nới bộ lọc.
@@ -81,7 +81,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 ## 5. Dữ liệu chính
 
 - **profiles:** id, họ tên, số điện thoại, vai trò
-- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
+- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
 - **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
 - **amenities**, **listing_amenities:** tiện ích
@@ -91,7 +91,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 **Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
 
-**Lưu ý địa chỉ:** từ 7/2025 TP.HCM không còn cấp quận và nhiều phường đã sáp nhập. Lưu cả phường hiện hành lẫn tên khu vực cũ (ví dụ "Quận 10"), và cho tìm theo cả hai.
+**Lưu ý địa chỉ:** từ 7/2025 TP.HCM không còn cấp quận và nhiều phường đã sáp nhập. Lưu cả phường hiện hành lẫn tên khu vực cũ (ví dụ "Quận 10") để hiện trong địa chỉ. Bộ lọc chỉ dùng tên hiện hành.
 
 ## 6. Công nghệ (đã chốt)
 
@@ -116,7 +116,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 ## 8. Dữ liệu demo
 
 - 60 phòng mẫu, 5 chủ trọ, 8 trường đại học **[Giả định]**.
-- Phạm vi: TP.HCM. Demo dùng địa bàn TP.HCM trước sáp nhập 7/2025 **[Giả định]**; cấu trúc dữ liệu vẫn cho phép mở rộng ra Bình Dương và Bà Rịa - Vũng Tàu cũ.
+- Phạm vi: toàn bộ TP.HCM hiện nay, gồm cả Bình Dương và Bà Rịa - Vũng Tàu cũ. Bộ lọc có đủ 168 phường, xã, đặc khu, lấy từ provinces.open-api.vn bằng `npm run areas:sync`.
 - Phòng mẫu tập trung quanh 8 trường, không rải đều, để tìm ở khu vực nào cũng có đủ kết quả.
 - Tên và số điện thoại là giả; nút liên hệ không được gọi tới người thật.
 - Không sao chép tin hoặc ảnh từ web khác. Dùng ảnh tự chụp hoặc ảnh có giấy phép.
@@ -174,9 +174,8 @@ Làm một mình, không có hạn chót. Mỗi sprint dự kiến 2 tuần **[G
 | Công nghệ | Theo mục 6 |
 | Supabase | Chỉ là nhà cung cấp PostgreSQL, phải thay được |
 | Yêu cầu từ trường | Không có |
-| Khu vực | TP.HCM |
+| Khu vực | Toàn bộ TP.HCM sau sáp nhập 7/2025 |
 
 ## 12. Còn cần xác nhận
 
 1. Số giờ làm được mỗi tuần, để chỉnh độ dài sprint.
-2. Địa bàn demo: TP.HCM trước sáp nhập (đang giả định) hay toàn bộ TP.HCM hiện nay.

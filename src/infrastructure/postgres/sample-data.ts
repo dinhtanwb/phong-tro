@@ -1,5 +1,5 @@
-import { eq } from "drizzle-orm";
-import type { RoomType } from "../../core/listings/types";
+import { and, eq, notExists } from "drizzle-orm";
+import type { KitchenCode, RoomType } from "../../core/listings/types";
 import type { Database } from "./client";
 import * as t from "./schema";
 
@@ -19,15 +19,30 @@ const AREAS = [
 
 const AMENITIES = [
   ["wifi", "Wifi"], ["air_conditioner", "Máy lạnh"], ["private_bathroom", "Vệ sinh riêng"], ["mezzanine", "Gác lửng"],
-  ["kitchen", "Bếp"], ["washing_machine", "Máy giặt"], ["parking", "Chỗ để xe"], ["free_hours", "Giờ giấc tự do"],
+  ["washing_machine", "Máy giặt"], ["parking", "Chỗ để xe"], ["free_hours", "Giờ giấc tự do"],
 ] as const;
 
-const TYPES: { type: RoomType; label: string; factor: number; area: [number, number]; people: number }[] = [
-  { type: "room", label: "Phòng trọ", factor: 1, area: [14, 24], people: 2 },
-  { type: "mini_apartment", label: "Căn hộ mini", factor: 1.5, area: [24, 38], people: 3 },
-  { type: "room", label: "Phòng có gác", factor: 1.1, area: [18, 28], people: 3 },
-  { type: "dorm_bed", label: "Giường ở ghép", factor: 0.4, area: [4, 6], people: 1 },
-  { type: "room", label: "Phòng ban công", factor: 1.2, area: [18, 26], people: 2 },
+const KITCHENS: [KitchenCode, string][] = [
+  ["kitchen_split", "Tách bếp"], ["kitchen_shared", "Bếp chung chủ"],
+  ["kitchen_private", "Bếp riêng"], ["kitchen_apart", "Bếp tách phòng ngủ"],
+];
+
+/** Căn hộ và nhà có bếp riêng tách phòng ngủ. Phòng trọ thì đa dạng, có phòng không có bếp. */
+function kitchensFor(type: RoomType, i: number): KitchenCode[] {
+  if (type === "dorm_bed") return ["kitchen_shared"];
+  if (type !== "room") return ["kitchen_private", "kitchen_apart"];
+  const choices: KitchenCode[][] = [["kitchen_shared"], ["kitchen_split"], ["kitchen_private"], []];
+  return choices[i % choices.length]!;
+}
+
+const TYPES: { type: RoomType; label: string; factor: number; area: [number, number]; people: number; bedrooms: number }[] = [
+  { type: "room", label: "Phòng trọ", factor: 1, area: [14, 24], people: 2, bedrooms: 1 },
+  { type: "mini_apartment", label: "Căn hộ mini", factor: 1.5, area: [24, 38], people: 3, bedrooms: 1 },
+  { type: "room", label: "Phòng có gác", factor: 1.1, area: [18, 28], people: 3, bedrooms: 1 },
+  { type: "dorm_bed", label: "Giường ở ghép", factor: 0.4, area: [4, 6], people: 1, bedrooms: 1 },
+  { type: "room", label: "Phòng ban công", factor: 1.2, area: [18, 26], people: 2, bedrooms: 1 },
+  { type: "mini_apartment", label: "Căn hộ 2 phòng ngủ", factor: 2, area: [40, 55], people: 4, bedrooms: 2 },
+  { type: "whole_house", label: "Nhà nguyên căn 3 phòng ngủ", factor: 2.6, area: [55, 75], people: 6, bedrooms: 3 },
 ];
 
 const LANDLORDS = ["Cô Hạnh (mẫu)", "Chú Bình (mẫu)", "Chị Thảo (mẫu)", "Anh Khoa (mẫu)", "Bác Lan (mẫu)"];
@@ -62,7 +77,14 @@ export async function seedSampleData(db: Database) {
   return db.transaction(async (tx) => {
     await clearSampleData(tx);
 
-    await tx.insert(t.amenities).values(AMENITIES.map(([code, name]) => ({ code, name }))).onConflictDoNothing();
+    await tx.insert(t.amenities).values([...AMENITIES, ...KITCHENS].map(([code, name]) => ({ code, name }))).onConflictDoNothing();
+    // Mục "Bếp" chung đã được thay bằng các kiểu bếp. Chỉ xóa khi không còn tin nào dùng.
+    await tx.delete(t.amenities).where(
+      and(
+        eq(t.amenities.code, "kitchen"),
+        notExists(tx.select().from(t.listingAmenities).where(eq(t.listingAmenities.amenityCode, t.amenities.code))),
+      ),
+    );
     await tx
       .insert(t.universities)
       .values(AREAS.map(({ code, name, campus, lat, lng }) => ({ code, name, campus, latitude: lat, longitude: lng })))
@@ -91,6 +113,7 @@ export async function seedSampleData(db: Database) {
         monthlyRent: rent,
         deposit: rent,
         areaSqm: between(...kind.area),
+        bedrooms: kind.bedrooms,
         maxOccupants: kind.people,
         street: `Đường ${street}`,
         ward: area.ward,
@@ -129,9 +152,9 @@ export async function seedSampleData(db: Database) {
     );
 
     await tx.insert(t.listingAmenities).values(
-      inserted.flatMap(({ id }) => {
-        const codes = AMENITIES.map(([code]) => code).filter(() => random() < 0.55);
-        return (codes.length ? codes : ["wifi"]).map((amenityCode) => ({ listingId: id, amenityCode }));
+      inserted.flatMap(({ id }, i) => {
+        const codes: string[] = AMENITIES.map(([code]) => code).filter(() => random() < 0.55);
+        return [...(codes.length ? codes : ["wifi"]), ...kitchensFor(at(TYPES, i).type, i)].map((amenityCode) => ({ listingId: id, amenityCode }));
       }),
     );
 

@@ -1,10 +1,13 @@
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { NO_FILTERS, type ListingFilters } from "@/core/listings/listing-filters";
+import { KITCHEN_CODES } from "@/core/listings/types";
+import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
-import { listings, profiles } from "@/infrastructure/postgres/schema";
+import { amenities, listingAmenities, listings, profiles } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -20,15 +23,17 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
   afterAll(close);
 
   test("seed lại không tạo bản trùng", async () => {
+    await db.insert(amenities).values({ code: "kitchen", name: "Bếp" });
     await seedSampleData(db);
     expect(await db.$count(listings, eq(listings.isSample, true))).toBe(60);
+    expect(await db.$count(amenities, eq(amenities.code, "kitchen"))).toBe(0);
   });
 
   test("chỉ hiện tin đang hiển thị, mới nhất trước", async () => {
-    const rows = await repository.findPublished({ limit: 100, offset: 0 });
+    const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
     const statuses = await db.select({ id: listings.id, status: listings.status, createdAt: listings.createdAt }).from(listings);
     const byId = new Map(statuses.map((s) => [s.id, s]));
-    expect(rows.length).toBe(await repository.countPublished());
+    expect(rows.length).toBe(await repository.countPublished(NO_FILTERS));
     expect(rows.length).toBeLessThan(60);
     expect(rows.every((r) => byId.get(r.id)?.status === "published" && r.coverImageKey)).toBe(true);
     const times = rows.map((r) => byId.get(r.id)!.createdAt.getTime());
@@ -36,15 +41,74 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
   });
 
   test("các trang nối lại đủ mọi tin, không trùng", async () => {
-    const all = await repository.findPublished({ limit: 100, offset: 0 });
+    const all = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
     const pages = await Promise.all(
-      [0, 12, 24, 36, 48].map((offset) => repository.findPublished({ limit: 12, offset })),
+      [0, 12, 24, 36, 48].map((offset) => repository.findPublished({ filters: NO_FILTERS, limit: 12, offset })),
     );
     expect(pages.flat().map((r) => r.id)).toEqual(all.map((r) => r.id));
   });
 
+  describe("bộ lọc", () => {
+    // So kết quả SQL với cách lọc đơn giản trên toàn bộ dữ liệu.
+    const expectSame = async (partial: Partial<ListingFilters>, keep: (row: typeof listings.$inferSelect, codes: string[]) => boolean) => {
+      const filters = { ...NO_FILTERS, ...partial };
+      const [rows, links] = await Promise.all([db.select().from(listings), db.select().from(listingAmenities)]);
+      const expected = rows
+        .filter((r) => r.status === "published" && keep(r, links.filter((l) => l.listingId === r.id).map((l) => l.amenityCode)))
+        .map((r) => r.id);
+      const actual = await repository.findPublished({ filters, limit: 100, offset: 0 });
+      expect(actual.map((r) => r.id).toSorted()).toEqual(expected.toSorted());
+      expect(await repository.countPublished(filters)).toBe(expected.length);
+      expect(expected.length).toBeGreaterThan(0);
+      expect(expected.length).toBeLessThan(54);
+    };
+
+    test("phường hiện hành", () => expectSame({ area: "Phường Linh Xuân" }, (r) => r.ward === "Phường Linh Xuân"));
+    test("giá, tính cả hai đầu", async () => {
+      const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
+      const rent = first!.monthlyRent;
+      await expectSame({ minRent: rent, maxRent: rent }, (r) => r.monthlyRent === rent);
+    });
+    test("diện tích", () => expectSame({ minSize: 15, maxSize: 20 }, (r) => r.areaSqm >= 15 && r.areaSqm <= 20));
+    test.each([1, 2, 3])("%i phòng ngủ", (n) => expectSame({ bedrooms: [n] }, (r) => r.bedrooms === n));
+    test("một trong các số phòng ngủ", () => expectSame({ bedrooms: [1, 3] }, (r) => r.bedrooms === 1 || r.bedrooms === 3));
+    test("một trong các loại phòng", () =>
+      expectSame({ roomTypes: ["dorm_bed", "mini_apartment"] }, (r) => r.roomType === "dorm_bed" || r.roomType === "mini_apartment"));
+    test.each(KITCHEN_CODES)("kiểu bếp %s", (code) => expectSame({ kitchens: [code] }, (_, codes) => codes.includes(code)));
+    test("một trong các kiểu bếp, kết hợp tiện ích", () =>
+      expectSame(
+        { kitchens: ["kitchen_shared", "kitchen_apart"], amenities: ["wifi"] },
+        (_, codes) => (codes.includes("kitchen_shared") || codes.includes("kitchen_apart")) && codes.includes("wifi"),
+      ));
+    test("có đủ mọi tiện ích", () =>
+      expectSame({ amenities: ["wifi", "parking"] }, (_, codes) => codes.includes("wifi") && codes.includes("parking")));
+    test("kết hợp nhiều điều kiện", () =>
+      expectSame(
+        { maxRent: 5_000_000, minSize: 14, roomTypes: ["room"], amenities: ["wifi"] },
+        (r, codes) => r.monthlyRent <= 5_000_000 && r.areaSqm >= 14 && r.roomType === "room" && codes.includes("wifi"),
+      ));
+    test("không khớp gì thì trả danh sách rỗng", async () => {
+      const filters = { ...NO_FILTERS, area: "Quận 99", amenities: ["khong_co"] };
+      expect(await repository.findPublished({ filters, limit: 12, offset: 0 })).toEqual([]);
+      expect(await repository.countPublished(filters)).toBe(0);
+    });
+  });
+
+  test("đếm theo phường đủ mọi tin, phường mẫu có trong danh mục hiện hành", async () => {
+    const areas = await repository.countPublishedByWard();
+    expect(areas.reduce((sum, area) => sum + area.total, 0)).toBe(await repository.countPublished(NO_FILTERS));
+    const known = new Set(createWardDirectory().wardNames());
+    expect(areas.filter((area) => !known.has(area.ward))).toEqual([]);
+  });
+
+  test("tin nào cũng có ít nhất 1 phòng ngủ", async () => {
+    const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
+    expect(rows.filter((r) => r.bedrooms < 1)).toEqual([]);
+    await expect(db.update(listings).set({ bedrooms: 0 }).where(eq(listings.id, rows[0]!.id))).rejects.toThrow();
+  });
+
   test("chi tiết có đủ ảnh theo thứ tự, tiện ích và nội quy", async () => {
-    const [first] = await repository.findPublished({ limit: 1, offset: 0 });
+    const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
     const detail = await repository.findPublishedById(first!.id);
     expect(detail?.imageKeys).toHaveLength(3);
     expect(detail?.imageKeys[0]).toBe(first!.coverImageKey);
@@ -53,7 +117,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
   });
 
   test.each(["pending", "rejected", "rented", "hidden"] as const)("không xem được chi tiết tin %s", async (status) => {
-    const [first] = await repository.findPublished({ limit: 1, offset: 0 });
+    const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
     await db.update(listings).set({ status }).where(eq(listings.id, first!.id));
     expect(await repository.findPublishedById(first!.id)).toBeNull();
     await db.update(listings).set({ status: "published" }).where(eq(listings.id, first!.id));

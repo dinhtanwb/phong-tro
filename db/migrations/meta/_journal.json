@@ -15,6 +15,13 @@
       "when": 1798443459840,
       "tag": "0001_closed_tomas",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798446895381,
+      "tag": "0002_serious_anthem",
+      "breakpoints": true
     }
   ]
 }

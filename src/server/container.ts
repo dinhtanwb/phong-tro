@@ -1,4 +1,5 @@
 import "server-only";
+import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
@@ -20,6 +21,7 @@ function getDatabase(): Database {
 function createContainer() {
   return {
     listings: createPostgresListingRepository(getDatabase()),
+    wards: createWardDirectory(),
     images: createImageUrls(process.env.IMAGE_BASE_URL),
   };
 }

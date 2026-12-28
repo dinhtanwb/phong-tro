@@ -10,3 +10,53 @@
   --color-line: #dbe1dc;
   --color-brand: #0b6b57;
 }
+
+/* Hai thanh kéo chồng lên nhau: chỉ núm kéo nhận chuột và chạm, phần còn lại cho xuyên qua. */
+.range-slider input[type="range"] {
+  position: absolute;
+  inset: 0;
+  width: calc(100% + 24px);
+  height: 100%;
+  margin: 0 -12px;
+  appearance: none;
+  background: transparent;
+  pointer-events: none;
+}
+.range-slider input[type="range"]::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.range-slider input[type="range"]::-moz-range-track {
+  background: transparent;
+}
+.range-slider input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--color-brand);
+  border-radius: 50%;
+  background: white;
+  cursor: grab;
+  pointer-events: auto;
+}
+.range-slider input[type="range"]::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--color-brand);
+  border-radius: 50%;
+  background: white;
+  cursor: grab;
+  pointer-events: auto;
+}
+.range-slider input[type="range"]:focus-visible {
+  outline: none;
+}
+.range-slider input[type="range"]:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.range-slider input[type="range"]:focus-visible::-moz-range-thumb {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}

@@ -1,11 +1,14 @@
 import { expect, test } from "vitest";
+import { getFilterOptions } from "@/core/listings/get-filter-options";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
+import { NO_FILTERS, parseFilters, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
 import type { ListingRepository } from "@/core/listings/ports";
+import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 const base = {
-  id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20,
+  id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
   street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false,
 };
 const images = createImageUrls("https://cdn.example.com/");
@@ -15,6 +18,8 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   countPublished: async () => 0,
   findPublished: async () => [],
   findPublishedById: async () => null,
+  countPublishedByWard: async () => [],
+  findAmenities: async () => [],
   ...overrides,
 });
 
@@ -25,7 +30,7 @@ test("ghép URL ảnh từ khóa ảnh", async () => {
       { ...base, id: "2", coverImageKey: null },
     ],
   });
-  const result = await getListingPage({ listings, images }, 1);
+  const result = await getListingPage({ listings, images }, { page: 1, filters: NO_FILTERS });
   expect(result.items.map((i) => i.coverImageUrl)).toEqual(["https://cdn.example.com/a/b%20c.jpg", null]);
 });
 
@@ -39,12 +44,12 @@ test("trang 3 bỏ qua 24 tin đầu, 54 tin chia thành 5 trang", async () => {
     countPublished: async () => 54,
     findPublished: async (range) => { ranges.push(range); return []; },
   });
-  expect(await getListingPage({ listings, images }, 3)).toMatchObject({ total: 54, page: 3, totalPages: 5 });
-  expect(ranges).toEqual([{ limit: 12, offset: 24 }]);
+  expect(await getListingPage({ listings, images }, { page: 3, filters: NO_FILTERS })).toMatchObject({ total: 54, page: 3, totalPages: 5 });
+  expect(ranges).toEqual([{ filters: NO_FILTERS, limit: 12, offset: 24 }]);
 });
 
 test("không có tin nào thì vẫn là 1 trang", async () => {
-  expect((await getListingPage({ listings: fakeListings({}), images }, 1)).totalPages).toBe(1);
+  expect((await getListingPage({ listings: fakeListings({}), images }, { page: 1, filters: NO_FILTERS })).totalPages).toBe(1);
 });
 
 test.each([
@@ -66,4 +71,63 @@ test("chi tiết phòng giữ thứ tự ảnh, không có thì trả null", asy
   const detail = await getListingDetail({ listings, images }, "1");
   expect(detail?.imageUrls).toEqual(["https://cdn.example.com/b.jpg", "https://cdn.example.com/a.jpg"]);
   expect(await getListingDetail({ listings, images }, "2")).toBeNull();
+});
+
+test("đọc bộ lọc từ URL rồi ghi lại ra đúng URL cũ", () => {
+  const filters = parseFilters({
+    khu_vuc: "Phường Diên Hồng", pn: ["3", "1", "9"], gia_tu: "2000000", gia_den: "4000000", dt_tu: "15", dt_den: "25",
+    loai: ["room", "dorm_bed"], bep: ["kitchen_private", "x"], tien_ich: ["wifi", "kitchen_shared"],
+  });
+  expect(filters).toEqual({
+    area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
+    roomTypes: ["room", "dorm_bed"], kitchens: ["kitchen_private"], amenities: ["wifi"],
+  });
+  const query = new URLSearchParams(toQuery(filters, 2));
+  expect(query.get("trang")).toBe("2");
+  expect(parseFilters({ ...Object.fromEntries(query), loai: query.getAll("loai"), pn: query.getAll("pn") })).toEqual(filters);
+  expect(toQuery(NO_FILTERS)).toBe("");
+});
+
+test("giá trị sai trên URL bị bỏ qua, khoảng ngược thì đảo lại", () => {
+  expect(
+    parseFilters({ khu_vuc: "a\0b", gia_tu: "-5", gia_den: "abc", loai: "castle", tien_ich: ["wifi", "wifi", "'; drop"] }),
+  ).toEqual({ ...NO_FILTERS, amenities: ["wifi"] });
+  expect(parseFilters({ gia_tu: "5000000", gia_den: "2000000" })).toMatchObject({ minRent: 2_000_000, maxRent: 5_000_000 });
+  expect(parseFilters({ gia_den: "9".repeat(30), dt_den: "99999" })).toMatchObject({ maxRent: 1_000_000_000, maxSize: 10_000 });
+});
+
+test("không có kết quả thì chỉ gợi ý điều kiện bỏ đi sẽ ra phòng, nhiều nhất trước", async () => {
+  const filters: ListingFilters = { ...NO_FILTERS, area: "Phường Diên Hồng", maxRent: 1_000_000, amenities: ["wifi"] };
+  const listings = fakeListings({
+    countPublished: async (f) => (f.area === undefined ? 2 : f.maxRent === undefined ? 5 : 0),
+  });
+  const { suggestions } = await getListingPage({ listings, images }, { page: 1, filters });
+  expect(suggestions).toEqual([{ group: "rent", total: 5 }, { group: "area", total: 2 }]);
+});
+
+test("khu vực gồm đủ 168 phường, xã, đặc khu hiện hành, kèm số phòng", async () => {
+  const listings = fakeListings({
+    countPublishedByWard: async () => [
+      { ward: "Phường Thủ Đức", total: 3 },
+    ],
+  });
+  const { areaGroups } = await getFilterOptions({ listings, wards: createWardDirectory() });
+  const [wards, communes] = areaGroups.map((group) => group.areas);
+  expect([wards!.length, communes!.length]).toEqual([113, 55]);
+  expect(wards).toContainEqual({ name: "Phường Thủ Đức", total: 3 });
+  expect(wards).toContainEqual({ name: "Phường Thủ Dầu Một", total: 0 });
+  expect(communes).toContainEqual({ name: "Đặc khu Côn Đảo", total: 0 });
+});
+
+test("kiểu bếp tách khỏi tiện ích trong bộ lọc", async () => {
+  const listings = fakeListings({
+    findAmenities: async () => [
+      { code: "wifi", name: "Wifi" },
+      { code: "kitchen_private", name: "Bếp riêng" },
+      { code: "kitchen_shared", name: "Bếp chung chủ" },
+    ],
+  });
+  const options = await getFilterOptions({ listings, wards: createWardDirectory() });
+  expect(options.kitchens.map((k) => k.name)).toEqual(["Bếp chung chủ", "Bếp riêng"]);
+  expect(options.amenities.map((a) => a.name)).toEqual(["Wifi"]);
 });

@@ -1,4 +1,5 @@
-import { and, asc, count, desc, eq } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import type { ListingFilters } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingImages, listings } from "./schema";
@@ -13,6 +14,7 @@ const baseColumns = {
   roomType: listings.roomType,
   monthlyRent: listings.monthlyRent,
   areaSqm: listings.areaSqm,
+  bedrooms: listings.bedrooms,
   street: listings.street,
   ward: listings.ward,
   legacyArea: listings.legacyArea,
@@ -20,21 +22,66 @@ const baseColumns = {
 };
 
 export function createPostgresListingRepository(db: Database): ListingRepository {
+  const matches = (f: ListingFilters) =>
+    and(
+      isPublished,
+      f.area === undefined ? undefined : eq(listings.ward, f.area),
+      f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
+      f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),
+      f.minSize === undefined ? undefined : gte(listings.areaSqm, f.minSize),
+      f.maxSize === undefined ? undefined : lte(listings.areaSqm, f.maxSize),
+      f.bedrooms.length ? inArray(listings.bedrooms, f.bedrooms) : undefined,
+      f.roomTypes.length ? inArray(listings.roomType, f.roomTypes) : undefined,
+      f.kitchens.length
+        ? inArray(
+            listings.id,
+            db
+              .select({ id: listingAmenities.listingId })
+              .from(listingAmenities)
+              .where(inArray(listingAmenities.amenityCode, f.kitchens)),
+          )
+        : undefined,
+      // Có đủ mọi tiện ích: số dòng khớp phải bằng số tiện ích đã chọn.
+      f.amenities.length
+        ? inArray(
+            listings.id,
+            db
+              .select({ id: listingAmenities.listingId })
+              .from(listingAmenities)
+              .where(inArray(listingAmenities.amenityCode, f.amenities))
+              .groupBy(listingAmenities.listingId)
+              .having(sql`count(*) = ${f.amenities.length}`),
+          )
+        : undefined,
+    );
+
   return {
-    async countPublished() {
-      const [row] = await db.select({ value: count() }).from(listings).where(isPublished);
+    async countPublished(filters) {
+      const [row] = await db.select({ value: count() }).from(listings).where(matches(filters));
       return row?.value ?? 0;
     },
 
-    findPublished({ limit, offset }) {
+    findPublished({ filters, limit, offset }) {
       return db
         .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
         .from(listings)
         .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
-        .where(isPublished)
+        .where(matches(filters))
         .orderBy(desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
+    },
+
+    countPublishedByWard() {
+      return db
+        .select({ ward: listings.ward, total: count() })
+        .from(listings)
+        .where(isPublished)
+        .groupBy(listings.ward);
+    },
+
+    findAmenities() {
+      return db.select({ code: amenities.code, name: amenities.name }).from(amenities);
     },
 
     async findPublishedById(id) {

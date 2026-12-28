@@ -16,7 +16,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
-    "db:clear-sample": "tsx scripts/clear-sample.ts"
+    "db:clear-sample": "tsx scripts/clear-sample.ts",
+    "areas:sync": "tsx scripts/sync-areas.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

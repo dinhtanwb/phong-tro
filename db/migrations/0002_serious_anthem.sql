@@ -1,0 +1,2 @@
+ALTER TABLE "app"."listings" ADD COLUMN "bedrooms" smallint DEFAULT 1 NOT NULL;--> statement-breakpoint
+ALTER TABLE "app"."listings" ADD CONSTRAINT "listings_bedrooms_positive" CHECK ("app"."listings"."bedrooms" > 0);

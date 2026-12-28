@@ -1,3 +1,4 @@
+import { activeGroups, withoutGroup, type FilterGroup, type ListingFilters } from "./listing-filters";
 import type { ImageUrls, ListingRepository } from "./ports";
 import type { ListingSummary } from "./types";
 
@@ -13,10 +14,13 @@ export function parsePage(value: string | string[] | undefined): number {
   return Math.min(Number(value), MAX_PAGE);
 }
 
-export async function getListingPage(deps: { listings: ListingRepository; images: ImageUrls }, page: number) {
+export async function getListingPage(
+  deps: { listings: ListingRepository; images: ImageUrls },
+  { page, filters }: { page: number; filters: ListingFilters },
+) {
   const [total, rows] = await Promise.all([
-    deps.listings.countPublished(),
-    deps.listings.findPublished({ limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
+    deps.listings.countPublished(filters),
+    deps.listings.findPublished({ filters, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE }),
   ]);
 
   const items: ListingCardData[] = rows.map(({ coverImageKey, ...listing }) => ({
@@ -24,5 +28,17 @@ export async function getListingPage(deps: { listings: ListingRepository; images
     coverImageUrl: coverImageKey ? deps.images.toPublicUrl(coverImageKey) : null,
   }));
 
-  return { total, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)), items };
+  const suggestions = total === 0 ? await suggestLooserFilters(deps.listings, filters) : [];
+  return { total, page, totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)), items, suggestions };
+}
+
+/** Bỏ từng điều kiện một, chỉ giữ gợi ý thật sự ra kết quả, nhiều kết quả nhất trước. */
+async function suggestLooserFilters(listings: ListingRepository, filters: ListingFilters) {
+  const suggestions: { group: FilterGroup; total: number }[] = await Promise.all(
+    activeGroups(filters).map(async (group) => ({
+      group,
+      total: await listings.countPublished(withoutGroup(filters, group)),
+    })),
+  );
+  return suggestions.filter((s) => s.total > 0).toSorted((a, b) => b.total - a.total);
 }

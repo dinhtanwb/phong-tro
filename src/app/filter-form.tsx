@@ -1,0 +1,167 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, useTransition } from "react";
+import type { FilterOptions } from "@/core/listings/get-filter-options";
+import { BEDROOM_CHOICES, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { ROOM_TYPES } from "@/core/listings/types";
+import { formatMillion, formatSize, roomTypeLabels } from "./labels";
+import { RangeSlider } from "./range-slider";
+
+/** Chờ người dùng dừng tay rồi mới lọc, để kéo thanh trượt không gửi hàng chục yêu cầu. */
+const APPLY_DELAY_MS = 300;
+
+/**
+ * Lưu điều kiện người dùng đang chọn và tự áp dụng lên URL.
+ * filters là điều kiện của kết quả đang hiện, có thể đến sau điều kiện đang chọn một nhịp.
+ */
+function useAutoApply(filters: ListingFilters) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const [draft, setDraft] = useState(filters);
+  const query = toQuery(filters);
+  const [shown, setShown] = useState(query);
+  const [sent, setSent] = useState<string[]>([]);
+
+  if (query !== shown) {
+    setShown(query);
+    const index = sent.indexOf(query);
+    if (index >= 0) {
+      // Kết quả của chính form này: giữ nguyên phần người dùng có thể đã chọn tiếp.
+      setSent(sent.slice(index + 1));
+    } else {
+      // URL đổi từ nơi khác (nút ✕, Back): form phải theo URL.
+      setSent([]);
+      setDraft(filters);
+    }
+  } else if (!isPending && sent.length > 0) {
+    setSent([]);
+  }
+
+  const draftQuery = toQuery(draft);
+  const target = sent.at(-1) ?? shown;
+  useEffect(() => {
+    if (draftQuery === target) return;
+    const timer = setTimeout(() => {
+      setSent((previous) => [...previous, draftQuery]);
+      // replace: mỗi lần chỉnh bộ lọc không thêm một bước vào nút Back.
+      startTransition(() => router.replace(draftQuery ? `/?${draftQuery}` : "/", { scroll: false }));
+    }, APPLY_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [draftQuery, target, router]);
+
+  return {
+    draft,
+    update: (change: Partial<ListingFilters>) => setDraft((current) => ({ ...current, ...change })),
+    isUpdating: isPending || draftQuery !== shown,
+  };
+}
+
+export function FilterForm({ filters, options, total }: { filters: ListingFilters; options: FilterOptions; total: number }) {
+  const { draft, update, isUpdating } = useAutoApply(filters);
+
+  const isListed = options.areaGroups.some(({ areas }) => areas.some(({ name }) => name === draft.area));
+  const moreCount = draft.roomTypes.length + draft.kitchens.length + draft.amenities.length;
+
+  return (
+    <form
+      action="/" onSubmit={(event) => event.preventDefault()} aria-label="Lọc phòng"
+      className="mt-8 rounded-lg border border-line bg-white p-4 sm:p-5"
+    >
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-8">
+        <label className="min-w-0 text-sm font-medium">
+          Khu vực
+          <select
+            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update({ area: event.target.value || undefined })}
+            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
+          >
+            <option value="">Tất cả khu vực</option>
+            {draft.area && !isListed && <option value={draft.area}>{draft.area}</option>}
+            {options.areaGroups.map(({ label, areas }) => (
+              <optgroup key={label} label={label}>
+                {areas.map(({ name, total }) => (
+                  <option key={name} value={name}>{total > 0 ? `${name} (${total} phòng)` : name}</option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <Checkboxes
+          inline legend="Số phòng ngủ" name="pn" selected={draft.bedrooms} onChange={(bedrooms) => update({ bedrooms })}
+          choices={BEDROOM_CHOICES.map((n) => ({ value: n, label: `${n} PN` }))}
+        />
+        <RangeSlider
+          label="Giá mỗi tháng" lowLabel="Giá thấp nhất" highLabel="Giá cao nhất" lowName="gia_tu" highName="gia_den"
+          min={draft.minRent} max={draft.maxRent} onChange={(minRent, maxRent) => update({ minRent, maxRent })}
+          step={500_000} scaleMax={15_000_000} minGap={1_500_000} format={formatMillion}
+        />
+        <RangeSlider
+          label="Diện tích" lowLabel="Diện tích nhỏ nhất" highLabel="Diện tích lớn nhất" lowName="dt_tu" highName="dt_den"
+          min={draft.minSize} max={draft.maxSize} onChange={(minSize, maxSize) => update({ minSize, maxSize })}
+          step={5} scaleMax={80} minGap={10} format={formatSize}
+        />
+      </div>
+
+      <details className="mt-3">
+        <summary className="w-fit cursor-pointer py-3 font-semibold text-brand">
+          Thêm điều kiện{moreCount > 0 && ` (${moreCount})`}
+        </summary>
+        <div className="grid gap-6 pt-2 pb-3">
+          <Checkboxes
+            legend="Loại phòng" name="loai" selected={draft.roomTypes} onChange={(roomTypes) => update({ roomTypes })}
+            choices={ROOM_TYPES.map((type) => ({ value: type, label: roomTypeLabels[type] }))}
+          />
+          <Checkboxes
+            legend="Bếp" name="bep" selected={draft.kitchens} onChange={(kitchens) => update({ kitchens })}
+            choices={options.kitchens.map(({ code, name }) => ({ value: code, label: name }))}
+          />
+          <Checkboxes
+            legend="Tiện ích (có đủ)" name="tien_ich" selected={draft.amenities} onChange={(amenities) => update({ amenities })}
+            choices={options.amenities.map(({ code, name }) => ({ value: code, label: name }))}
+          />
+        </div>
+      </details>
+
+      <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-4">
+        <p role="status" className="text-muted">{isUpdating ? "Đang cập nhật kết quả…" : `Có ${total} phòng`}</p>
+        {/* Trên điện thoại, kết quả nằm dưới form nên cần lối đi nhanh xuống. */}
+        {total > 0 && !isUpdating && (
+          <Link href="#ket-qua" className="py-2 font-semibold text-brand underline sm:hidden">Xem kết quả</Link>
+        )}
+      </div>
+      <noscript>
+        <button className="mt-2 h-12 rounded-lg bg-brand px-6 font-semibold text-white">Lọc phòng</button>
+      </noscript>
+    </form>
+  );
+}
+
+function Checkboxes<Value extends string | number>({ legend, name, selected, choices, onChange, inline = false }: {
+  legend: string;
+  name: string;
+  selected: Value[];
+  choices: { value: Value; label: string }[];
+  onChange: (selected: Value[]) => void;
+  inline?: boolean;
+}) {
+  // Giữ thứ tự của choices, để cùng một lựa chọn luôn ra cùng một URL.
+  const toggle = (value: Value, checked: boolean) =>
+    onChange(choices.map((c) => c.value).filter((v) => (v === value ? checked : selected.includes(v))));
+  return (
+    <fieldset>
+      <legend className="text-sm font-medium">{legend}</legend>
+      <div className={`mt-1 gap-x-5 sm:flex sm:flex-wrap ${inline ? "flex" : "grid grid-cols-2"}`}>
+        {choices.map(({ value, label }) => (
+          <label key={value} className="flex min-h-11 items-center gap-2">
+            <input
+              type="checkbox" name={name} value={value} checked={selected.includes(value)}
+              onChange={(event) => toggle(value, event.target.checked)} className="size-5 shrink-0 accent-brand"
+            />
+            {label}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

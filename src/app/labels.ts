@@ -15,3 +15,8 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
   day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
 });
 export const formatDate = (date: Date) => dateFormat.format(date);
+
+const millionFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+export const formatMillion = (amount: number) => `${millionFormat.format(amount / 1_000_000)} triệu`;
+
+export const formatSize = (size: number) => `${size} m²`;

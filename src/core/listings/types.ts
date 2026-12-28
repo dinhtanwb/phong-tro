@@ -4,6 +4,11 @@ export type RoomType = (typeof ROOM_TYPES)[number];
 export const LISTING_STATUSES = ["pending", "published", "rejected", "rented", "hidden"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
+/** Các kiểu bếp, lưu chung bảng với tiện ích. Một phòng có thể có nhiều kiểu, ví dụ bếp riêng và tách phòng ngủ. */
+export const KITCHEN_CODES = ["kitchen_split", "kitchen_shared", "kitchen_private", "kitchen_apart"] as const;
+export type KitchenCode = (typeof KITCHEN_CODES)[number];
+export const isKitchenCode = (code: string): code is KitchenCode => (KITCHEN_CODES as readonly string[]).includes(code);
+
 export type ListingSummary = {
   id: string;
   title: string;
@@ -11,6 +16,8 @@ export type ListingSummary = {
   /** Đồng mỗi tháng, chưa gồm điện nước và phí khác. */
   monthlyRent: number;
   areaSqm: number;
+  /** Ít nhất là 1. Phòng trọ và giường ở ghép tính là 1 phòng ngủ. */
+  bedrooms: number;
   street: string;
   /** Phường, xã hiện hành (từ 7/2025). */
   ward: string;
