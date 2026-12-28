@@ -58,7 +58,7 @@
 - [x] **S1-21** Xem ảnh toàn màn hình +
 - [x] **S1-22** Nút chia sẻ phòng +
 - [x] **S1-23** Phòng tương tự ở cuối trang chi tiết +
-- [ ] **S1-24** Quay lại danh sách vẫn giữ bộ lọc +
+- [x] **S1-24** Quay lại danh sách vẫn giữ bộ lọc +
 - [ ] **S1-25** Danh sách phòng đã xem gần đây +
 - [ ] **S1-26** Đánh dấu phòng đã xem trong danh sách +
 - [ ] **S1-27** Nhãn "Mới đăng" +

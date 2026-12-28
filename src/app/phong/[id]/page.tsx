@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
@@ -12,6 +11,7 @@ import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
 import { ShareButton } from "./share-button";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
@@ -37,7 +37,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
-      <Link href="/" className="inline-block py-2 font-semibold text-brand hover:underline">← Danh sách phòng</Link>
+      <BackToList />
 
       {listing.imageUrls.length > 0 && <Gallery urls={listing.imageUrls} />}
 

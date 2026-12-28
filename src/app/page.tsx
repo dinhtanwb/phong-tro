@@ -7,6 +7,7 @@ import {
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
 import { formatMillion, formatSize, roomTypeLabels } from "./labels";
+import { RememberList } from "./last-list";
 import { ListingCard } from "./listing-card";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
@@ -27,6 +28,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
       <p className="mt-3 text-muted">Phòng quanh các trường đại học, cho sinh viên và người đi làm.</p>
 
+      <RememberList href={listHref(filters, page)} />
       <FilterForm filters={filters} options={options} total={total} />
 
       <h2 id="ket-qua" className="mt-10 scroll-mt-4 text-xl font-semibold">
