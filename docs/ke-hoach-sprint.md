@@ -22,11 +22,11 @@
 | 0 | Nền móng (đã xong) | - | - |
 | 1 | Tìm và xem phòng | 40 | 3 |
 | 2 | Tài khoản và chủ trọ đăng tin | 38 | 3 |
-| 3 | Duyệt tin và độ tin cậy | 36 | 3 |
+| 3 | Duyệt tin và độ tin cậy | 37 | 3 |
 | 4 | Dùng thử và chuẩn bị chạy thật | 34 | 3 |
 | 5 | Kết nối người thuê và chủ trọ | 36 | 3 |
 | 6 | Chạy thử với người thật | 36 | 3 |
-| **Tổng** | | **220** | **18** |
+| **Tổng** | | **221** | **18** |
 
 **Mốc MVP:** xong Sprint 6.
 
@@ -108,7 +108,7 @@
 - [x] **S2-14** Nhập giá thuê và tiền cọc
 - [x] **S2-15** Nhập các loại phí và cách tính
 - [x] **S2-16** Chọn phường và nhập địa chỉ
-- [x] **S2-17** Ghim vị trí phòng trên bản đồ
+- [x] **S2-17** Ghim vị trí phòng trên bản đồ (đã bỏ khỏi bước đăng tin, chuyển sang S3-37)
 - [x] **S2-18** Tải ảnh lên, tối thiểu 3 ảnh
 - [x] **S2-19** Tự thu nhỏ ảnh trước khi tải lên +
 - [x] **S2-20** Đổi thứ tự ảnh, chọn ảnh bìa +
@@ -153,7 +153,7 @@
 - [ ] **S3-11** Xem kết quả báo cáo đã gửi +
 - [ ] **S3-12** Lưu ý tránh lừa tiền cọc ở trang chi tiết +
 
-### MR 3.2: Admin duyệt tin (12 func)
+### MR 3.2: Admin duyệt tin (13 func)
 
 - [ ] **S3-13** Trang tổng quan cho admin +
 - [ ] **S3-14** Danh sách tin chờ duyệt
@@ -167,6 +167,7 @@
 - [ ] **S3-22** Tìm tin theo tiêu đề hoặc chủ trọ +
 - [ ] **S3-23** Cảnh báo giá bất thường +
 - [ ] **S3-24** Nhật ký thao tác của admin +
+- [ ] **S3-37** Cập nhật vị trí trên bản đồ sau khi tin được duyệt
 
 ### MR 3.3: Xử lý vi phạm (12 func)
 

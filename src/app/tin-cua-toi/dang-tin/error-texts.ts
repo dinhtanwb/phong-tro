@@ -31,7 +31,6 @@ const texts: Partial<Record<DraftErrorField, Texts>> = {
   ward: { required: "Bạn chưa chọn phường, xã." },
   street: { required: "Bạn chưa nhập tên đường." },
   images: { too_few: `Cần ít nhất ${MIN_IMAGES} ảnh.` },
-  location: { required: "Bạn chưa đặt ghim trên bản đồ.", invalid: "Ghim đang nằm ngoài TP.HCM." },
 };
 
 export function errorText(field: DraftErrorField, code: DraftErrorCode): string {

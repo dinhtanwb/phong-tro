@@ -1,7 +1,7 @@
 import { checkAccess } from "../accounts/access";
 import type { CurrentUser } from "../accounts/ports";
 import { normalizePhone } from "./contact";
-import { draftPoint, type DraftValues } from "./draft";
+import type { DraftValues } from "./draft";
 import { draftErrors } from "./draft-errors";
 import { draftFees } from "./draft-fees";
 import { parseMoney } from "./parse-number";
@@ -13,10 +13,9 @@ export type KnownOptions = { wards: readonly string[]; amenities: readonly strin
 
 /** Đổi bản nháp thành tin hoàn chỉnh. Trả về null nếu còn chỗ thiếu hoặc sai. */
 export function draftToListing(values: DraftValues, known: KnownOptions): NewListing | null {
-  const point = draftPoint(values);
   const roomType = ROOM_TYPES.find((type) => type === values.roomType);
   const monthlyRent = parseMoney(values.monthlyRent);
-  if (Object.keys(draftErrors(values, known.wards)).length > 0 || !point || !roomType || monthlyRent === null) return null;
+  if (Object.keys(draftErrors(values, known.wards)).length > 0 || !roomType || monthlyRent === null) return null;
   return {
     title: values.title,
     description: values.description,
@@ -32,7 +31,9 @@ export function draftToListing(values: DraftValues, known: KnownOptions): NewLis
     street: streetName(values.street),
     ward: values.ward,
     legacyArea: values.legacyArea,
-    ...point,
+    // Chưa hỏi vị trí lúc đăng tin, chỉ cập nhật sau khi tin được duyệt.
+    latitude: null,
+    longitude: null,
     fees: draftFees(values),
     imageKeys: values.images,
     amenityCodes: values.amenities.filter((code) => known.amenities.includes(code)),

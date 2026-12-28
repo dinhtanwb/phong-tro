@@ -1,12 +1,11 @@
-import { draftPoint, type DraftTextField, type DraftValues } from "./draft";
+import type { DraftTextField, DraftValues } from "./draft";
 import { FEE_TYPES, FEE_UNIT_CHOICES, FREE, type FeeType } from "./fees";
 import { MIN_IMAGES } from "./images";
 import { parseMoney } from "./parse-number";
 import { ROOM_TYPES } from "./types";
 
 export type DraftErrorCode = "required" | "invalid" | "too_short" | "too_few" | "too_low" | "too_high";
-/** Vị trí ghim là một lỗi chung cho cả vĩ độ và kinh độ. */
-export type DraftErrorField = Exclude<DraftTextField, "latitude" | "longitude"> | "location" | "images";
+export type DraftErrorField = DraftTextField | "images";
 export type DraftErrors = Partial<Record<DraftErrorField, DraftErrorCode>>;
 
 export const MIN_TITLE_LENGTH = 10;
@@ -48,7 +47,6 @@ export function draftErrors(values: DraftValues, wards: readonly string[]): Draf
     deposit: values.deposit ? rangeError(parseMoney(values.deposit), RANGES.deposit) : undefined,
     ward: wards.includes(values.ward) ? undefined : "required",
     street: values.street ? undefined : "required",
-    location: draftPoint(values) ? undefined : values.latitude ? "invalid" : "required",
     images: values.images.length < MIN_IMAGES ? "too_few" : undefined,
   };
   for (const type of FEE_TYPES) {

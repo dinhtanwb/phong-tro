@@ -1,5 +1,9 @@
 export type Point = { latitude: number; longitude: number };
 
+/** null nếu chủ trọ chưa ghim vị trí. */
+export const pointOf = ({ latitude, longitude }: { latitude: number | null; longitude: number | null }): Point | null =>
+  latitude === null || longitude === null ? null : { latitude, longitude };
+
 const radians = (degrees: number) => (degrees * Math.PI) / 180;
 
 /** Khoảng cách đường chim bay, tính bằng km. */

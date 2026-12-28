@@ -11,7 +11,6 @@ import { BasicSection } from "./basic-section";
 import { ShownErrors } from "./error-texts";
 import { FeeSection } from "./fee-section";
 import { formToDraft } from "./form-to-draft";
-import { LocationSection } from "./location-section";
 import { PhotoSection } from "./photo-section";
 import { PriceSection } from "./price-section";
 import { RulesSection } from "./rules-section";
@@ -128,13 +127,8 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
         <PriceSection values={values} />
         <FeeSection values={values} />
         <AddressSection values={values} wards={options.wards} ward={ward} area={area} street={street} onWardChange={changeWard} onStreetChange={changeStreet} />
-        <LocationSection
-          values={values} center={area.info?.center ?? null}
-          onChange={(location) => { isDirty.current = true; setCurrent((previous) => ({ ...previous, ...location })); touch("location"); }}
-        />
         <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
         <RulesSection values={values} />
-        {/* z cao hơn các lớp của bản đồ. */}
         <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
           <div className="grid grid-cols-2 gap-3">

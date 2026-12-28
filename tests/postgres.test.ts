@@ -1,7 +1,7 @@
 import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { distanceKm } from "@/core/geo";
+import { distanceKm, pointOf } from "@/core/geo";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { newImageKey } from "@/core/listings/images";
@@ -91,14 +91,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     });
     test("gần trường: khớp với cách tính trong core", async () => {
       const hcmut = schools.find("hcmut")!;
-      await expectSame({ school: "hcmut" }, (r) => distanceKm(r, hcmut) <= 3);
-      await expectSame({ school: "hcmut", radiusKm: 5 }, (r) => distanceKm(r, hcmut) <= 5);
+      await expectSame({ school: "hcmut" }, (r) => distanceKm(pointOf(r)!, hcmut) <= 3);
+      await expectSame({ school: "hcmut", radiusKm: 5 }, (r) => distanceKm(pointOf(r)!, hcmut) <= 5);
     });
     test("xếp gần trường trước", async () => {
       const uit = schools.find("uit")!;
       const all = await db.select().from(listings);
       const rows = await repository.findPublished({ filters: { ...NO_FILTERS, school: "uit", sort: "gan_truong" }, limit: 1000, offset: 0 });
-      const distances = rows.map((r) => distanceKm(all.find((l) => l.id === r.id)!, uit));
+      const distances = rows.map((r) => distanceKm(pointOf(all.find((l) => l.id === r.id)!)!, uit));
       expect(distances.length).toBeGreaterThan(3);
       rows.forEach((r, i) => expect(r.distanceKm).toBeCloseTo(distances[i]!, 6));
       expect(distances).toEqual(distances.toSorted((a, b) => a - b));
@@ -421,7 +421,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const images = [newImageKey(an, "image/jpeg"), newImageKey(an, "image/jpeg")];
       const listing: NewListing = {
         title: "Phòng chờ duyệt", description: "Mô tả", houseRules: "", roomType: "room", monthlyRent: 3_000_000, deposit: 0, areaSqm: 20,
-        bedrooms: 1, maxOccupants: 2, houseNumber: "12/5", street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "", latitude: 10.77, longitude: 106.65,
+        bedrooms: 1, maxOccupants: 2, houseNumber: "12/5", street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "", latitude: null, longitude: null,
         fees: [{ type: "water", unit: "per_m3", amount: 0 }], imageKeys: images, amenityCodes: ["wifi"],
       };
       const id = await drafts.create(an, draft("Sắp gửi"));
@@ -440,7 +440,11 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       // Chưa duyệt thì không ai thấy. Duyệt rồi thì đủ ảnh, phí và tiện ích.
       expect(await repository.findPublishedById(listingId!)).toBeNull();
       await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));
-      expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"] });
+      expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"], latitude: null, longitude: null });
+      // Tin chưa có vị trí vẫn tìm thấy theo khu vực, nhưng không nằm trong bán kính của trường nào.
+      const ids = async (filters: Partial<ListingFilters>) => (await repository.findPublished({ filters: { ...NO_FILTERS, ...filters }, limit: 2000, offset: 0 })).map((row) => row.id);
+      expect(await ids({ area: "Phường Diên Hồng" })).toContain(listingId);
+      expect(await ids({ school: "hcmut", radiusKm: 5 })).not.toContain(listingId);
     });
 
     test("danh sách và nút xóa chỉ đụng tới nháp của mình", async () => {

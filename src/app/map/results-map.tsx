@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import type { School } from "@/core/listings/types";
+import { pointOf } from "@/core/geo";
 import { formatDistance, formatMillion, formatSize, formatVnd, roomTypeLabels } from "../labels";
 import { MapView, type MapMarker } from "./map-view";
 
@@ -15,9 +16,10 @@ export function ResultsMap({ items, school, radiusKm }: {
   const selected = items.find((item) => item.id === selectedId);
 
   const markers = useMemo(() => {
-    const result: MapMarker[] = items.map(({ id, title, latitude, longitude, monthlyRent }) => ({
-      id, title, latitude, longitude, label: formatMillion(monthlyRent), kind: "listing",
-    }));
+    const result: MapMarker[] = items.flatMap((item) => {
+      const point = pointOf(item);
+      return point ? [{ id: item.id, title: item.title, ...point, label: formatMillion(item.monthlyRent), kind: "listing" }] : [];
+    });
     if (school) {
       const { code, name, latitude, longitude } = school;
       result.push({ id: code, title: name, label: name, latitude, longitude, kind: "place" });
@@ -28,6 +30,7 @@ export function ResultsMap({ items, school, radiusKm }: {
     () => (school ? { latitude: school.latitude, longitude: school.longitude, radiusKm } : undefined),
     [school, radiusKm],
   );
+  const missing = items.filter((item) => !pointOf(item)).length;
 
   return (
     <div className="mt-5">
@@ -35,6 +38,7 @@ export function ResultsMap({ items, school, radiusKm }: {
         label="Bản đồ kết quả" markers={markers} circle={circle} selectedId={selected?.id} onSelect={setSelectedId}
         className="h-[65dvh] min-h-80"
       />
+      {missing > 0 && <p className="mt-3 text-sm text-muted">Có {missing} phòng chưa có vị trí nên không hiện trên bản đồ. Xem ở dạng danh sách để thấy đủ.</p>}
       <div aria-live="polite" className="mt-3">
         {selected ? <Summary listing={selected} onClose={() => setSelectedId(null)} /> : (
           <p className="text-sm text-muted">Bấm vào mức giá để xem tóm tắt phòng, bấm vào số phòng để phóng to.</p>
