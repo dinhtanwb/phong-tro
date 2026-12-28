@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { userRoleLabels } from "../labels";
 import { requirePage } from "../require-page";
+import { PasswordForm } from "./password-form";
 import { ProfileForm } from "./profile-form";
 
 export const metadata: Metadata = { title: "Tài khoản | Phòng trọ TP.HCM" };
@@ -19,6 +20,7 @@ export default async function AccountPage() {
       <Section title="Thông tin liên hệ">
         <ProfileForm fullName={user.fullName} phone={user.phone ?? ""} isLandlord={user.role === "landlord"} />
       </Section>
+      <Section title="Đổi mật khẩu"><PasswordForm /></Section>
     </main>
   );
 }

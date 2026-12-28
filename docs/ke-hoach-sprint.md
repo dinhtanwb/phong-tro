@@ -91,7 +91,7 @@
 - [x] **S2-04** Đăng xuất
 - [ ] **S2-05** Xác nhận email +
 - [ ] **S2-06** Quên mật khẩu +
-- [ ] **S2-07** Đổi mật khẩu +
+- [x] **S2-07** Đổi mật khẩu +
 - [x] **S2-08** Sửa họ tên và số điện thoại
 - [x] **S2-09** Menu theo vai trò +
 - [x] **S2-10** Chặn trang không đúng vai trò

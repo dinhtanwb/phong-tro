@@ -46,4 +46,6 @@ export interface RateLimiter {
 /** Thao tác trên tài khoản đã có. `userId` luôn là người đang đăng nhập. */
 export interface AccountStore {
   updateProfile(userId: string, profile: { fullName: string; phone: string | null }): Promise<void>;
+  /** Trả về false nếu mật khẩu đang dùng không đúng. Đổi xong thì hủy mọi phiên khác, giữ lại phiên `sessionToken`. */
+  changePassword(userId: string, change: { current: string; next: string; sessionToken: string }): Promise<boolean>;
 }

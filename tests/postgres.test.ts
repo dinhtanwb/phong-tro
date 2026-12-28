@@ -292,6 +292,22 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.findUser(an.token)).toMatchObject({ fullName: "Tên Mới", phone: "0901234567", role: "landlord" });
       expect(await gateway.findUser(binh.token)).toMatchObject({ fullName: "binh", phone: null });
     });
+
+    test("đổi mật khẩu hủy các phiên khác của mình, không đụng người khác", async () => {
+      const [an, binh] = await twoPeople("doi-mk");
+      const phone = (await gateway.open(an.email, password))!;
+      const change = { current: password, next: "mat-khau-moi", sessionToken: an.token };
+      expect(await store.changePassword(an.id, { ...change, current: "sai-mat-khau" })).toBe(false);
+      expect(await gateway.findUser(phone.token)).not.toBeNull();
+
+      expect(await store.changePassword(an.id, change)).toBe(true);
+      expect(await gateway.findUser(an.token)).not.toBeNull();
+      expect(await gateway.findUser(phone.token)).toBeNull();
+      expect(await gateway.open(an.email, password)).toBeNull();
+      expect(await gateway.open(an.email, "mat-khau-moi")).not.toBeNull();
+      expect(await gateway.findUser(binh.token)).not.toBeNull();
+      expect(await gateway.open(binh.email, password)).not.toBeNull();
+    });
   });
 
   describe("giới hạn số lần thử", () => {

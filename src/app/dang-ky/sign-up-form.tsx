@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
-import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/core/accounts/sign-up";
+import { MAX_NAME_LENGTH } from "@/core/accounts/sign-up";
 import { SIGN_UP_ROLES, type SignUpRole } from "@/core/accounts/roles";
 import { Field } from "../field";
 import { userRoleLabels } from "../labels";
+import { newPasswordErrors, newPasswordHint } from "../password-errors";
 import { signUpAction, type SignUpState } from "./actions";
 
 const roleHints: Record<SignUpRole, string> = { renter: "Tôi đang tìm phòng", landlord: "Tôi có phòng cho thuê" };
@@ -18,11 +19,7 @@ const messages = {
     invalid: "Email chưa đúng, ví dụ đúng: ten@gmail.com.",
     taken: "Email này đã có tài khoản. Bạn đăng nhập hoặc dùng email khác.",
   },
-  password: {
-    required: "Bạn chưa nhập mật khẩu.",
-    too_short: `Mật khẩu cần ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`,
-    too_long: `Mật khẩu dài tối đa ${MAX_PASSWORD_LENGTH} ký tự.`,
-  },
+  password: newPasswordErrors,
 };
 
 const INITIAL: SignUpState = { attempt: 0, values: { role: "", fullName: "", email: "" }, errors: {} };
@@ -61,7 +58,7 @@ export function SignUpForm() {
           error={errors.email && messages.email[errors.email]}
         />
         <Field
-          label="Mật khẩu" name="mat_khau" type="password" autoComplete="new-password" hint={`Ít nhất ${MIN_PASSWORD_LENGTH} ký tự.`}
+          label="Mật khẩu" name="mat_khau" type="password" autoComplete="new-password" hint={newPasswordHint}
           error={errors.password && messages.password[errors.password]}
         />
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa tạo được tài khoản. Bạn thử lại sau ít phút.</p>}

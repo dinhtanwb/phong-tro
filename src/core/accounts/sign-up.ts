@@ -9,11 +9,13 @@ export const MAX_EMAIL_LENGTH = 254;
 /** Dữ liệu thô từ form: vai trò có thể là bất kỳ chuỗi nào. */
 export type SignUpInput = Omit<NewAccount, "role"> & { role: string };
 
+export type NewPasswordError = "required" | "too_short" | "too_long";
+
 export type SignUpErrors = {
   role?: "invalid";
   fullName?: "required" | "too_long";
   email?: "required" | "invalid" | "taken";
-  password?: "required" | "too_short" | "too_long";
+  password?: NewPasswordError;
 };
 
 export type SignUpResult = { ok: true; email: string } | { ok: false; errors: SignUpErrors };
@@ -25,15 +27,20 @@ export function checkFullName(fullName: string): SignUpErrors["fullName"] {
   return fullName.length > MAX_NAME_LENGTH ? "too_long" : undefined;
 }
 
+export function checkNewPassword(password: string): NewPasswordError | undefined {
+  if (!password) return "required";
+  if (password.length < MIN_PASSWORD_LENGTH) return "too_short";
+  return password.length > MAX_PASSWORD_LENGTH ? "too_long" : undefined;
+}
+
 function validate({ fullName, email, password }: Omit<NewAccount, "role">): SignUpErrors {
   const errors: SignUpErrors = {};
   const nameError = checkFullName(fullName);
   if (nameError) errors.fullName = nameError;
   if (!email) errors.email = "required";
   else if (email.length > MAX_EMAIL_LENGTH || !/^[a-z0-9_'+-]+(\.[a-z0-9_'+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(email)) errors.email = "invalid";
-  if (!password) errors.password = "required";
-  else if (password.length < MIN_PASSWORD_LENGTH) errors.password = "too_short";
-  else if (password.length > MAX_PASSWORD_LENGTH) errors.password = "too_long";
+  const passwordError = checkNewPassword(password);
+  if (passwordError) errors.password = passwordError;
   return errors;
 }
 

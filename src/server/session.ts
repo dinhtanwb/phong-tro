@@ -17,9 +17,11 @@ export async function saveSession({ token, expiresAt }: Session) {
   });
 }
 
+export const getSessionToken = async () => (await cookies()).get(COOKIE)?.value ?? "";
+
 /** Người đang đăng nhập, hoặc null. Khách chưa đăng nhập thì không tốn truy vấn nào. */
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
-  const token = (await cookies()).get(COOKIE)?.value;
+  const token = await getSessionToken();
   return token ? getAccounts().findUser(token) : null;
 });
 
