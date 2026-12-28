@@ -8,6 +8,8 @@ export interface ListingRepository {
   findPublished(query: { filters: ListingFilters; limit: number; offset: number }): Promise<ListingSummary[]>;
   /** null nếu id sai định dạng, không tồn tại, hoặc tin không ở trạng thái đang hiển thị. */
   findPublishedById(id: string): Promise<ListingDetail | null>;
+  /** Không theo thứ tự nào. Bỏ qua id sai định dạng và tin không ở trạng thái đang hiển thị. */
+  findPublishedByIds(ids: string[]): Promise<ListingSummary[]>;
   /** Tin khác đang hiển thị trong khoảng giá: cùng phường trước, rồi cùng loại, rồi giá gần nhất. */
   findSimilar(query: {
     id: string; ward: string; roomType: RoomType; monthlyRent: number; minRent: number; maxRent: number; limit: number;

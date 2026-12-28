@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import { getFilterOptions } from "@/core/listings/get-filter-options";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
+import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import { NO_FILTERS, parseFilters, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
 import type { ListingRepository } from "@/core/listings/ports";
@@ -20,6 +21,7 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   findPublishedById: async () => null,
   countPublishedByWard: async () => [],
   findSimilar: async () => [],
+  findPublishedByIds: async () => [],
   findAmenities: async () => [],
   ...overrides,
 });
@@ -138,4 +140,17 @@ test("sắp xếp nằm trên URL, mặc định và giá trị lạ là giá gi
   expect(parseFilters({}).sort).toBe("gia_giam");
   expect(parseFilters({ sap_xep: "abc" }).sort).toBe("gia_giam");
   expect(toQuery(parseFilters({ sap_xep: "gia_tang" }))).toBe("sap_xep=gia_tang");
+});
+
+test("lấy phòng theo mã: giữ thứ tự, bỏ mã trùng và phòng không còn, tối đa 6 mã", async () => {
+  const asked: string[][] = [];
+  const listings = fakeListings({
+    findPublishedByIds: async (ids) => {
+      asked.push(ids);
+      return ids.filter((id) => id !== "gone").toReversed().map((id) => ({ ...base, id, coverImageKey: null }));
+    },
+  });
+  const items = await getListingsByIds({ listings, images }, ["b", "gone", "a", "b", "1", "2", "3", "4", "5"]);
+  expect(asked).toEqual([["b", "gone", "a", "1", "2", "3"]]);
+  expect(items.map((item) => item.id)).toEqual(["b", "a", "1", "2", "3"]);
 });

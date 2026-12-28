@@ -144,11 +144,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
     await db.update(listings).set({ status }).where(eq(listings.id, first!.id));
     expect(await repository.findPublishedById(first!.id)).toBeNull();
+    expect(await repository.findPublishedByIds([first!.id])).toEqual([]);
     await db.update(listings).set({ status: "published" }).where(eq(listings.id, first!.id));
   });
 
   test("id sai định dạng hoặc không tồn tại thì trả null", async () => {
     expect(await repository.findPublishedById("abc")).toBeNull();
+    const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
+    expect(await repository.findPublishedByIds(["abc", first!.id])).toEqual([first]);
     expect(await repository.findPublishedById("00000000-0000-0000-0000-000000000000")).toBeNull();
   });
 

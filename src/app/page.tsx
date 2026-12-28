@@ -9,6 +9,7 @@ import { FilterForm } from "./filter-form";
 import { formatMillion, formatSize, roomTypeLabels } from "./labels";
 import { RememberList } from "./last-list";
 import { ListingCard } from "./listing-card";
+import { RecentlyViewed } from "./recently-viewed";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
 export const dynamic = "force-dynamic";
@@ -74,6 +75,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {totalPages > 1 && <Pagination page={page} totalPages={totalPages} filters={filters} />}
         </>
       )}
+
+      <RecentlyViewed />
     </main>
   );
 }

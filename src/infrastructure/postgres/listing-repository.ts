@@ -81,6 +81,11 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         .offset(offset);
     },
 
+    async findPublishedByIds(ids) {
+      const valid = ids.filter((id) => UUID.test(id));
+      return valid.length ? selectSummaries().where(and(isPublished, inArray(listings.id, valid))) : [];
+    },
+
     findSimilar({ id, ward, roomType, monthlyRent, minRent, maxRent, limit }) {
       return selectSummaries()
         .where(and(isPublished, ne(listings.id, id), gte(listings.monthlyRent, minRent), lte(listings.monthlyRent, maxRent)))

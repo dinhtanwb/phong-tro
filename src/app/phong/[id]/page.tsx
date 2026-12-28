@@ -9,6 +9,7 @@ import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
+import { RecordView } from "./record-view";
 import { ShareButton } from "./share-button";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 import { BackToList } from "../../last-list";
@@ -37,6 +38,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+      <RecordView id={listing.id} />
       <BackToList />
 
       {listing.imageUrls.length > 0 && <Gallery urls={listing.imageUrls} />}
