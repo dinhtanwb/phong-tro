@@ -12,7 +12,8 @@ export function useArea(ward: string): Area {
   useEffect(() => {
     if (!ward) return;
     const controller = new AbortController();
-    fetch(`/api/khu-vuc?ten=${encodeURIComponent(ward)}`, { signal: controller.signal })
+    // no-cache: bỏ qua cả danh sách cũ mà trình duyệt đã lưu từ bản trước.
+    fetch(`/api/khu-vuc?ten=${encodeURIComponent(ward)}`, { signal: controller.signal, cache: "no-cache" })
       .then(async (response) => setLoaded({ ward, info: response.ok ? await response.json() : null }))
       .catch(() => {
         if (!controller.signal.aborted) setLoaded({ ward, info: null });
