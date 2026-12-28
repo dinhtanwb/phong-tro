@@ -1,14 +1,20 @@
 import type { ListingFilters } from "./listing-filters";
 import { SCHOOL_TYPES, type School } from "./types";
 
-type Choice = Pick<ListingFilters, "area" | "school">;
+type Choice = Pick<ListingFilters, "area" | "street" | "school">;
 
 /**
- * Có khu vực: mọi trường trong khu vực đó. Chưa có: chỉ đại học và cao đẳng, vì cả thành phố có gần 2.000 trường.
- * Trường đang chọn luôn có mặt, kể cả khi URL ghép nó với một khu vực khác.
+ * Có khu vực hoặc tên đường: mọi trường ở đó. Chưa có: chỉ đại học và cao đẳng, vì cả thành phố có gần 2.000 trường.
+ * Trường đang chọn luôn có mặt, kể cả khi URL ghép nó với một khu vực hoặc đường khác.
  */
-export const selectableSchools = (schools: School[], { area, school }: Choice) =>
-  schools.filter(({ code, ward, type }) => code === school || (area === undefined ? type === "dai_hoc" || type === "cao_dang" : ward === area));
+export function selectableSchools(schools: School[], { area, street, school }: Choice): School[] {
+  const isWholeCity = area === undefined && street === undefined;
+  return schools.filter(({ code, ward, streets, type }) => {
+    if (code === school) return true;
+    if (isWholeCity) return type === "dai_hoc" || type === "cao_dang";
+    return (area === undefined || ward === area) && (street === undefined || streets.includes(street));
+  });
+}
 
 export type SchoolGroup = { ward: string; type: School["type"] | null; schools: School[] };
 

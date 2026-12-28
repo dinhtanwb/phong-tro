@@ -17,3 +17,14 @@ test("đã chọn khu vực: mọi cấp học của khu vực đó", () => {
   expect(show({ area: "Phường C" })).toEqual([]);
   expect(show({ area: "Phường A", school: "b" }).at(-1)).toEqual(["Phường B", "dai_hoc", ["b"]]);
 });
+
+test("chọn tên đường: chỉ trường trên đường đó, trong khu vực đang chọn nếu có", () => {
+  const list = [
+    school("a", { streets: ["X", "Y"], type: "thpt" }), school("b", { ward: "Phường B", streets: ["X"] }), school("c", { streets: ["Z"] }),
+  ];
+  const codes = (choice: { area?: string; street?: string; school?: string }) => groupSchools(list, choice).flatMap((g) => g.schools.map((s) => s.code));
+  expect(codes({ street: "X" })).toEqual(["a", "b"]);
+  expect(codes({ street: "X", area: "Phường A" })).toEqual(["a"]);
+  expect(codes({ street: "Trống", area: "Phường A" })).toEqual([]);
+  expect(codes({ street: "X", area: "Phường A", school: "c" })).toEqual(["c", "a"]);
+});

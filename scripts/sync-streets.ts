@@ -1,12 +1,11 @@
 import { writeFile } from "node:fs/promises";
 import { contains } from "./osm";
-import { cleanStreet, distinctStreets } from "./osm-streets";
-import { loadBoundaries, query } from "./overpass";
+import { distinctStreets } from "./osm-streets";
+import { loadBoundaries, loadStreets } from "./overpass";
 
 // Lấy tên đường của từng phường, xã, đặc khu từ OpenStreetMap rồi lưu vào dự án.
 // Dữ liệu theo giấy phép ODbL, phải ghi nguồn.
 const OUTPUT = "src/infrastructure/areas/hcmc-streets.json";
-const SKIPPED = /^(?:construction|propos|motorway|footway|path|steps|cycleway|track|rest_area)|_link$/;
 
 const { wards } = await loadBoundaries();
 const boxes = wards.map((ward) => {
@@ -18,16 +17,12 @@ const boxes = wards.map((ward) => {
 const wardAt = (lat: number, lon: number) =>
   boxes.find((box) => lon >= box.west && lon <= box.east && lat >= box.south && lat <= box.north && contains(box.ward, lat, lon))?.ward.name;
 
-const ways = await query('area["name"="Thành phố Hồ Chí Minh"][admin_level=4]->.city;way[highway][name](area.city);out tags geom;');
 const byWard = new Map<string, string[]>();
-for (const { tags = {}, geometry = [] } of ways) {
-  if (SKIPPED.test(tags.highway ?? "")) continue;
-  const name = cleanStreet(tags.name ?? "", tags.bridge !== undefined);
-  if (!name) continue;
+for (const { name, line } of await loadStreets()) {
   // Một đoạn đường có thể đi qua nhiều phường. Lấy trung điểm từng khúc, vì đầu mút hay nằm đúng trên ranh giới.
   const passed = new Set<string>();
-  for (let i = 1; i < geometry.length; i++) {
-    const ward = wardAt((geometry[i - 1]!.lat + geometry[i]!.lat) / 2, (geometry[i - 1]!.lon + geometry[i]!.lon) / 2);
+  for (let i = 1; i < line.length; i++) {
+    const ward = wardAt((line[i - 1]!.lat + line[i]!.lat) / 2, (line[i - 1]!.lon + line[i]!.lon) / 2);
     if (ward) passed.add(ward);
   }
   for (const ward of passed) byWard.set(ward, [...(byWard.get(ward) ?? []), name]);

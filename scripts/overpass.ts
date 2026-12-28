@@ -1,5 +1,7 @@
 import wards from "../src/infrastructure/areas/hcmc-wards.json";
 import { toBoundary, type OsmElement } from "./osm";
+import { cleanStreet } from "./osm-streets";
+import type { StreetLine } from "./school-streets";
 
 const SOURCE = "https://overpass-api.de/api/interpreter";
 /** Khung bao trọn TP.HCM, gồm cả Côn Đảo. */
@@ -28,4 +30,15 @@ export async function loadBoundaries() {
   const found = relations.filter(({ tags }) => tags?.admin_level === "6").map(toBoundary).filter(({ name }) => names.has(name));
   if (found.length < 150) throw new Error(`Chỉ có ranh giới của ${found.length} khu vực.`);
   return { city: cities[0]!, wards: found };
+}
+
+const NOT_FOR_LIVING = /^(?:construction|propos|motorway|footway|path|steps|cycleway|track|rest_area)|_link$/;
+
+/** Mọi đoạn đường có tên ở TP.HCM. Một đường gồm nhiều đoạn. */
+export async function loadStreets(): Promise<StreetLine[]> {
+  const ways = await query('area["name"="Thành phố Hồ Chí Minh"][admin_level=4]->.city;way[highway][name](area.city);out tags geom;');
+  return ways.flatMap(({ tags = {}, geometry = [] }) => {
+    const name = NOT_FOR_LIVING.test(tags.highway ?? "") ? null : cleanStreet(tags.name ?? "", tags.bridge !== undefined);
+    return name ? [{ name, line: geometry }] : [];
+  });
 }

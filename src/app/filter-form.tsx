@@ -8,7 +8,7 @@ import { BEDROOM_CHOICES, RADIUS_CHOICES, SORTS, toQuery, withSchool, type Listi
 import { groupSchools } from "@/core/listings/schools-by-area";
 import { groupStreets } from "@/core/listings/streets";
 import { ROOM_TYPES } from "@/core/listings/types";
-import { withArea } from "@/core/listings/with-area";
+import { withArea, withStreet } from "@/core/listings/with-area";
 import { formatMillion, formatSize, roomTypeLabels, schoolTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
 
@@ -70,6 +70,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
   const schoolGroups = groupSchools(options.schools, draft);
   // Đường chưa có phòng và trường dưới cao đẳng chỉ có sau khi máy chủ trả về khu vực vừa chọn.
   const isLoadingArea = draft.area !== undefined && draft.area !== options.loadedArea;
+  const isLoadingSchools = isLoadingArea || (draft.area === undefined && draft.street !== undefined && draft.street !== options.loadedStreet);
   const moreCount = draft.roomTypes.length + draft.kitchens.length + draft.amenities.length;
 
   return (
@@ -99,7 +100,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
           Tên đường
           <select
             name="duong" disabled={streetGroups.length === 0 && draft.street === undefined}
-            value={draft.street ?? ""} onChange={(event) => update({ street: event.target.value || undefined })}
+            value={draft.street ?? ""} onChange={(event) => update(withStreet(draft, event.target.value || undefined, options))}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
           >
             <option value="">
@@ -121,7 +122,11 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
           >
             <option value="">
-              {isLoadingArea ? "Đang tải danh sách trường…" : schoolGroups.length > 0 ? "Không chọn trường" : "Khu vực này chưa có trường"}
+              {isLoadingSchools
+                ? "Đang tải danh sách trường…"
+                : schoolGroups.length > 0
+                  ? "Không chọn trường"
+                  : draft.street !== undefined ? "Đường này chưa có trường" : "Khu vực này chưa có trường"}
             </option>
             {schoolGroups.map(({ ward, type, schools }) => (
               <optgroup key={`${ward} ${type}`} label={type === null ? ward : ward === draft.area ? schoolTypeLabels[type] : `${ward}, ${schoolTypeLabels[type]}`}>
@@ -130,7 +135,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             ))}
           </select>
           <span className="mt-1 block font-normal text-muted">
-            {draft.area === undefined && "Chọn khu vực để thấy cả THPT, THCS, tiểu học, mầm non. "}Dữ liệu trường và đường: © OpenStreetMap
+            {draft.area === undefined && draft.street === undefined && "Chọn khu vực hoặc tên đường để thấy cả THPT, THCS, tiểu học, mầm non. "}Dữ liệu trường và đường: © OpenStreetMap
           </span>
         </label>
         {draft.school && (

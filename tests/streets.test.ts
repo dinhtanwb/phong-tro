@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { NO_FILTERS, withSchool } from "@/core/listings/listing-filters";
 import { groupStreets, streetName } from "@/core/listings/streets";
-import { withArea } from "@/core/listings/with-area";
+import { withArea, withStreet } from "@/core/listings/with-area";
 import { school } from "./fake-schools";
 
 test.each([["Đường Lý Thường Kiệt", "Lý Thường Kiệt"], ["Võ Văn Ngân", "Võ Văn Ngân"], ["Đường số 5", "Đường số 5"], ["Đường Quốc lộ 1", "Quốc lộ 1"], ["Đường 3 Tháng 2", "Đường 3 Tháng 2"]])(
@@ -25,4 +25,12 @@ test("đổi khu vực chỉ bỏ trường và đường nằm ở khu vực kh
   expect(withArea(chosen, "Phường B", known)).toEqual({ ...chosen, area: "Phường B" });
   expect(withArea(chosen, undefined, known)).toEqual({ ...chosen, area: undefined });
   expect(withArea(chosen, "Phường A", known)).toEqual({ ...NO_FILTERS, area: "Phường A" });
+});
+
+test("đổi tên đường chỉ bỏ trường không nằm trên đường mới", () => {
+  const schools = [school("b", { streets: ["X", "Y"] })];
+  const chosen = withSchool({ ...NO_FILTERS, street: "X" }, "b");
+  expect(withStreet(chosen, "Y", { schools })).toEqual({ ...chosen, street: "Y" });
+  expect(withStreet(chosen, undefined, { schools })).toEqual({ ...chosen, street: undefined });
+  expect(withStreet(chosen, "Z", { schools })).toEqual({ ...NO_FILTERS, street: "Z" });
 });

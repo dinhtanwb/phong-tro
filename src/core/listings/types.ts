@@ -17,6 +17,8 @@ export type School = {
   type: SchoolType;
   /** Phường, xã, đặc khu hiện hành. */
   ward: string;
+  /** Các đường sát khuôn viên trường, viết theo streetName. */
+  streets: string[];
   latitude: number;
   longitude: number;
 };

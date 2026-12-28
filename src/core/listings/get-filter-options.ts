@@ -16,7 +16,8 @@ export async function getFilterOptions(deps: { listings: ListingRepository; ward
     deps.listings.findAmenities(),
   ]);
   const initial = new Set(selectableSchools(deps.schools.all(), {}));
-  const current = new Set(selectableSchools(deps.schools.all(), filters));
+  // Đã có khu vực thì gửi trường của cả khu vực, để đổi tên đường không phải chờ tải lại.
+  const current = new Set(selectableSchools(deps.schools.all(), filters.area === undefined ? filters : { ...filters, street: undefined }));
   const totals = new Map<string, number>();
   const streets = new Map<string, StreetOption>();
   for (const { ward, street, total } of counts) {
@@ -49,6 +50,7 @@ export async function getFilterOptions(deps: { listings: ListingRepository; ward
       .toSorted(byName),
     /** Khu vực đã có đủ tên đường và trường mọi cấp học ở trên. */
     loadedArea: filters.area,
+    loadedStreet: filters.street,
     kitchens: KITCHEN_CODES.flatMap((code) => {
       const name = amenities.find((amenity) => amenity.code === code)?.name;
       return name ? [{ code, name }] : [];
