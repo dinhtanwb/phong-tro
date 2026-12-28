@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AccountAvatar, AccountNav } from "./account-nav";
+import { AccountBadge, AccountNav } from "./account-nav";
 import { SiteHeader } from "./site-header";
 import "./globals.css";
 
@@ -18,7 +18,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Dữ liệu minh họa: các phòng và chủ trọ ở đây không có thật.
         </p>
         <SiteHeader
-          avatar={<Suspense><AccountAvatar /></Suspense>}
+          badge={<Suspense><AccountBadge /></Suspense>}
           account={<Suspense><AccountNav /></Suspense>}
         />
         {children}

@@ -19,18 +19,21 @@ async function findUser() {
   }
 }
 
-/** Chữ cái đại diện cho tài khoản đang dùng. Tên đầy đủ vẫn có khi rê chuột và cho trình đọc màn hình. */
-export async function AccountAvatar() {
+/** Vai trò và chữ cái đại diện của tài khoản đang dùng. Tên đầy đủ có khi rê chuột và cho trình đọc màn hình. */
+export async function AccountBadge() {
   const user = await findUser();
   if (!user) return null;
-  const description = `Đang đăng nhập: ${user.fullName}, ${userRoleLabels[user.role]}`;
+  const description = `Đang đăng nhập: ${user.fullName}`;
   return (
-    <span
-      role="img" aria-label={description} title={description}
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-white sm:order-last"
-    >
-      {nameInitial(user.fullName)}
-    </span>
+    <div className="flex shrink-0 items-center gap-2 sm:order-last">
+      <span className="rounded-full border border-brand px-2 py-0.5 text-xs font-medium text-brand">{userRoleLabels[user.role]}</span>
+      <span
+        role="img" aria-label={description} title={description}
+        className="inline-flex size-9 items-center justify-center rounded-full bg-brand font-semibold text-white"
+      >
+        {nameInitial(user.fullName)}
+      </span>
+    </div>
   );
 }
 
