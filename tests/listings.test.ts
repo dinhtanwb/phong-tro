@@ -30,6 +30,7 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   findPublishedById: async () => null,
   countPublishedByStreet: async () => [],
   findSimilar: async () => [],
+  findBySameLandlord: async () => [],
   findPublishedByIds: async () => [],
   findAmenities: async () => [],
   ...overrides,

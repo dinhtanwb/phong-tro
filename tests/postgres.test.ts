@@ -556,6 +556,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await own.find(an, id))!.detail.updatedAt).toEqual(before);
     });
 
+    test("tin khác của cùng chủ trọ: chỉ tin đang hiển thị, không gồm tin đang xem", async () => {
+      const current = await add(binh, "Đang xem");
+      const [other] = [await add(binh, "Tin khác"), await add(binh, "Chờ duyệt", "pending"), await add(binh, "Đang ẩn", "hidden"), await add(an, "Của An")];
+      expect((await repository.findBySameLandlord({ id: current, limit: 6 })).map(({ id }) => id)).toEqual([other]);
+      expect(await repository.findBySameLandlord({ id: current, limit: 0 })).toEqual([]);
+      expect(await repository.findBySameLandlord({ id: "sai-dinh-dang", limit: 6 })).toEqual([]);
+    });
+
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
       const id = await add(an, "Sắp xóa");
       await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));

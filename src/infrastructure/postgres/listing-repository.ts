@@ -153,6 +153,15 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
       return valid.length ? selectSummaries().where(and(isPublished, inArray(listings.id, valid))) : [];
     },
 
+    async findBySameLandlord({ id, limit }) {
+      if (!isUuid(id)) return [];
+      const owner = db.select({ ownerId: listings.ownerId }).from(listings).where(eq(listings.id, id));
+      return selectSummaries()
+        .where(and(isPublished, ne(listings.id, id), inArray(listings.ownerId, owner)))
+        .orderBy(desc(listings.createdAt), desc(listings.id))
+        .limit(limit);
+    },
+
     findSimilar({ id, ward, roomType, monthlyRent, minRent, maxRent, limit }) {
       return selectSummaries()
         .where(and(isPublished, ne(listings.id, id), gte(listings.monthlyRent, minRent), lte(listings.monthlyRent, maxRent)))

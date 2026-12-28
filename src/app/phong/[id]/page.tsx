@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
+import { getLandlordListings } from "@/core/listings/get-landlord-listings";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
 import { ListingView } from "./listing-view";
@@ -30,22 +31,38 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
 
       {/* Tải sau để không làm chậm thông tin chính. */}
       <Suspense>
+        <LandlordListings listing={listing} />
+      </Suspense>
+      <Suspense>
         <SimilarListings listing={listing} />
       </Suspense>
     </main>
   );
 }
 
-async function SimilarListings({ listing }: { listing: ListingDetailData }) {
-  // Phần phụ của trang: tải lỗi thì ẩn đi, không làm hỏng thông tin chính.
-  const items = await getSimilarListings(getContainer(), listing).catch((error: unknown) => {
-    console.error("Không tải được phòng tương tự:", error);
+type Cards = Awaited<ReturnType<typeof getSimilarListings>>;
+
+// Phần phụ của trang: tải lỗi thì ẩn đi, không làm hỏng thông tin chính.
+const orNothing = (name: string, cards: Promise<Cards>) =>
+  cards.catch((error: unknown): Cards => {
+    console.error(`Không tải được ${name}:`, error);
     return [];
   });
+
+async function LandlordListings({ listing }: { listing: ListingDetailData }) {
+  const items = await orNothing("tin khác của chủ trọ", getLandlordListings(getContainer(), listing.id));
+  return <CardSection title={`Tin khác của ${listing.contact.landlordName}`} items={items} />;
+}
+
+async function SimilarListings({ listing }: { listing: ListingDetailData }) {
+  return <CardSection title="Phòng tương tự" items={await orNothing("phòng tương tự", getSimilarListings(getContainer(), listing))} />;
+}
+
+function CardSection({ title, items }: { title: string; items: Cards }) {
   if (items.length === 0) return null;
   return (
     <section className="mt-12 border-t border-line pt-8">
-      <h2 className="text-xl font-semibold">Phòng tương tự</h2>
+      <h2 className="text-xl font-semibold">{title}</h2>
       <ul className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-3">
         {items.map((item) => <ListingCard key={item.id} listing={item} />)}
       </ul>
