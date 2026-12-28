@@ -35,6 +35,9 @@ export type ListingDetail = Omit<ListingSummary, "coverImageKey"> & {
   deposit: number;
   maxOccupants: number;
   updatedAt: Date;
+  isSample: boolean;
+  landlordName: string;
+  landlordPhone: string | null;
   /** Khóa ảnh theo thứ tự hiển thị. */
   imageKeys: string[];
   /** Tên tiện ích để hiển thị. */

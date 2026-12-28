@@ -50,7 +50,7 @@
 ### MR 1.2: Chi phí, liên hệ và xem phòng (13 func)
 
 - [x] **S1-15** Sắp xếp theo giá hoặc tin mới +
-- [ ] **S1-16** Nút gọi điện, phòng mẫu chỉ hiện thông báo
+- [x] **S1-16** Nút gọi điện, phòng mẫu chỉ hiện thông báo
 - [ ] **S1-17** Nút mở Zalo, phòng mẫu chỉ hiện thông báo
 - [ ] **S1-18** Bảng phí điện, nước, gửi xe, internet, dịch vụ
 - [ ] **S1-19** Tính tổng chi phí mỗi tháng theo mức dùng

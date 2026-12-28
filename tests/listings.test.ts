@@ -64,12 +64,13 @@ test("chi tiết phòng giữ thứ tự ảnh, không có thì trả null", asy
       id === "1"
         ? {
             ...base, description: "Mô tả", houseRules: "", deposit: 0, maxOccupants: 2,
-            updatedAt: new Date(0), imageKeys: ["b.jpg", "a.jpg"], amenities: ["Wifi"],
+            updatedAt: new Date(0), isSample: false, landlordName: "Cô Hạnh", landlordPhone: "0901 234 567", imageKeys: ["b.jpg", "a.jpg"], amenities: ["Wifi"],
           }
         : null,
   });
   const detail = await getListingDetail({ listings, images }, "1");
   expect(detail?.imageUrls).toEqual(["https://cdn.example.com/b.jpg", "https://cdn.example.com/a.jpg"]);
+  expect(detail?.contact).toEqual({ status: "available", landlordName: "Cô Hạnh", phone: "0901234567" });
   expect(await getListingDetail({ listings, images }, "2")).toBeNull();
 });
 

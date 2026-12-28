@@ -2,7 +2,7 @@ import { and, asc, count, desc, eq, gte, inArray, lte, sql, type SQL } from "dri
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import type { Database } from "./client";
-import { amenities, listingAmenities, listingImages, listings } from "./schema";
+import { amenities, listingAmenities, listingImages, listings, profiles } from "./schema";
 
 const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
@@ -101,8 +101,12 @@ export function createPostgresListingRepository(db: Database): ListingRepository
             deposit: listings.deposit,
             maxOccupants: listings.maxOccupants,
             updatedAt: listings.updatedAt,
+            isSample: listings.isSample,
+            landlordName: profiles.fullName,
+            landlordPhone: profiles.phone,
           })
           .from(listings)
+          .innerJoin(profiles, eq(profiles.id, listings.ownerId))
           .where(and(eq(listings.id, id), isPublished)),
         db
           .select({ key: listingImages.storageKey })

@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getContainer } from "@/server/container";
+import { ContactButtons } from "./contact-buttons";
 import { formatDate, formatSize, formatVnd, roomTypeLabels } from "../../labels";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
@@ -56,6 +57,8 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       </p>
       <p className="text-sm text-muted">Chưa gồm điện, nước và các phí khác.</p>
       {listing.isVerified && <p className="mt-2 font-semibold text-brand">Đã xác minh</p>}
+
+      <ContactButtons contact={listing.contact} />
 
       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {facts.map(([label, value]) => (
