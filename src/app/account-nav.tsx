@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser } from "@/server/session";
+import { userRoleLabels } from "./labels";
 import { signOutAction } from "./sign-out-action";
 
 const linkStyle = "min-h-12 items-center px-2 font-medium text-brand hover:underline sm:px-3";
@@ -17,18 +18,26 @@ async function findUser() {
   }
 }
 
+/** Tên và vai trò của tài khoản đang dùng. Tên dài thì cắt bớt, vai trò luôn hiện đủ. */
+export async function AccountName() {
+  const user = await findUser();
+  if (!user) return null;
+  return (
+    <p className="flex min-w-0 flex-1 justify-end gap-1 text-sm sm:order-last sm:max-w-64 sm:flex-initial">
+      <span className="sr-only">Đang đăng nhập: </span>
+      <span className="truncate font-medium" title={user.fullName}>{user.fullName}</span>
+      <span className="shrink-0 text-muted">· {userRoleLabels[user.role]}</span>
+    </p>
+  );
+}
+
 export async function AccountNav() {
   const user = await findUser();
   if (user) {
     return (
-      <>
-        <span className="hidden min-h-12 max-w-48 items-center px-3 sm:inline-flex">
-          <span className="truncate" title={user.fullName}>{user.fullName}</span>
-        </span>
-        <form action={signOutAction}>
-          <button className={`inline-flex cursor-pointer ${linkStyle}`}>Đăng xuất</button>
-        </form>
-      </>
+      <form action={signOutAction}>
+        <button className={`inline-flex cursor-pointer ${linkStyle}`}>Đăng xuất</button>
+      </form>
     );
   }
   return (

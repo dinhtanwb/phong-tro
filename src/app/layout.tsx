@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { AccountNav } from "./account-nav";
+import { AccountName, AccountNav } from "./account-nav";
 import { SiteHeader } from "./site-header";
 import "./globals.css";
 
@@ -17,7 +17,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <p className="bg-ink px-4 py-2 text-center text-sm text-white">
           Dữ liệu minh họa: các phòng và chủ trọ ở đây không có thật.
         </p>
-        <SiteHeader account={<Suspense><AccountNav /></Suspense>} />
+        <SiteHeader
+          accountName={<Suspense><AccountName /></Suspense>}
+          account={<Suspense><AccountNav /></Suspense>}
+        />
         {children}
       </body>
     </html>

@@ -5,12 +5,10 @@ import { useActionState, useEffect, useRef } from "react";
 import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/core/accounts/sign-up";
 import { SIGN_UP_ROLES, type SignUpRole } from "@/core/accounts/roles";
 import { Field } from "../field";
+import { userRoleLabels } from "../labels";
 import { signUpAction, type SignUpState } from "./actions";
 
-const roleTexts: Record<SignUpRole, { label: string; hint: string }> = {
-  renter: { label: "Người thuê", hint: "Tôi đang tìm phòng" },
-  landlord: { label: "Chủ trọ", hint: "Tôi có phòng cho thuê" },
-};
+const roleHints: Record<SignUpRole, string> = { renter: "Tôi đang tìm phòng", landlord: "Tôi có phòng cho thuê" };
 
 const messages = {
   role: { invalid: "Bạn chọn người thuê hoặc chủ trọ." },
@@ -94,8 +92,8 @@ function RoleField({ selected, error }: { selected: string; error?: string }) {
               className="mt-0.5 size-5 shrink-0 accent-brand"
             />
             <span>
-              <span className="block font-medium">{roleTexts[role].label}</span>
-              <span className="block text-sm text-muted">{roleTexts[role].hint}</span>
+              <span className="block font-medium">{userRoleLabels[role]}</span>
+              <span className="block text-sm text-muted">{roleHints[role]}</span>
             </span>
           </label>
         ))}
