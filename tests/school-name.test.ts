@@ -10,5 +10,7 @@ test.each([
   ["Trường THPT Nguyễn Du", "THPT Nguyễn Du"],
   ["Trường Tiểu học Kim Đồng", "TH Kim Đồng"],
   ["Trường mầm non Hoa Mai", "Mầm non Hoa Mai"],
+  ["Trường Mầm Non Hoa Mai", "Mầm non Hoa Mai"],
+  ["Phân hiệu Trường Đại học Kiểm sát tại TP.HCM", "Phân hiệu ĐH Kiểm sát tại TP.HCM"],
   ["Trường Đại học Bách khoa".normalize("NFD"), "ĐH Bách khoa"],
 ])("%s", (name, expected) => expect(shortSchoolName(name)).toBe(expected));
