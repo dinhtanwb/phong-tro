@@ -15,6 +15,7 @@ import { ShareButton } from "./share-button";
 import { formatDate, formatDistance, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
+import { directionsUrl } from "../../map/directions";
 import { LocationMap } from "../../map/location-map";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
@@ -84,6 +85,12 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       </Section>
       <Section title="Vị trí">
         <LocationMap title={listing.title} latitude={listing.latitude} longitude={listing.longitude} />
+        <a
+          href={directionsUrl(listing)} target="_blank" rel="noreferrer"
+          className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
+        >
+          Chỉ đường bằng Google Maps
+        </a>
         <Suspense>
           <NearbyUniversities listing={listing} />
         </Suspense>
