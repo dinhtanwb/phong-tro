@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import type { Database } from "./client";
@@ -61,6 +61,12 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         : undefined,
     );
 
+  const selectSummaries = () =>
+    db
+      .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
+      .from(listings)
+      .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
+
   return {
     async countPublished(filters) {
       const [row] = await db.select({ value: count() }).from(listings).where(matches(filters));
@@ -68,14 +74,23 @@ export function createPostgresListingRepository(db: Database): ListingRepository
     },
 
     findPublished({ filters, limit, offset }) {
-      return db
-        .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
-        .from(listings)
-        .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
+      return selectSummaries()
         .where(matches(filters))
         .orderBy(...orderFor[filters.sort], desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
+    },
+
+    findSimilar({ id, ward, roomType, monthlyRent, minRent, maxRent, limit }) {
+      return selectSummaries()
+        .where(and(isPublished, ne(listings.id, id), gte(listings.monthlyRent, minRent), lte(listings.monthlyRent, maxRent)))
+        .orderBy(
+          desc(eq(listings.ward, ward)),
+          desc(eq(listings.roomType, roomType)),
+          sql`abs(${listings.monthlyRent} - ${monthlyRent}::integer)`,
+          desc(listings.id),
+        )
+        .limit(limit);
     },
 
     countPublishedByWard() {

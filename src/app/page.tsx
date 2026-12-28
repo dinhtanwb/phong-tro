@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter-options";
-import { getListingPage, parsePage, type ListingCardData } from "@/core/listings/get-listing-page";
+import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
   activeGroups, NO_FILTERS, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
-import { formatMillion, formatSize, formatVnd, roomTypeLabels } from "./labels";
+import { formatMillion, formatSize, roomTypeLabels } from "./labels";
+import { ListingCard } from "./listing-card";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
 export const dynamic = "force-dynamic";
@@ -136,32 +137,5 @@ function Pagination({ page, totalPages, filters }: { page: number; totalPages: n
         {page < totalPages && <Link href={listHref(filters, page + 1)} rel="next" className={linkClass}>Sau</Link>}
       </div>
     </nav>
-  );
-}
-
-function ListingCard({ listing }: { listing: ListingCardData }) {
-  return (
-    <li className="group relative">
-      <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
-        {listing.coverImageUrl && (
-          // Ảnh mẫu là SVG nhỏ, không cần bộ tối ưu ảnh.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={listing.coverImageUrl} alt="" loading="lazy" className="size-full object-cover" />
-        )}
-      </div>
-      <p className="mt-3 text-lg font-bold">
-        {formatVnd(listing.monthlyRent)}
-        <span className="text-sm font-normal text-muted">/tháng</span>
-      </p>
-      <h3 className="mt-1 font-medium group-hover:underline">
-        {/* Lớp after phủ kín thẻ để bấm vào đâu cũng mở được phòng. */}
-        <Link href={`/phong/${listing.id}`} className="after:absolute after:inset-0">{listing.title}</Link>
-      </h3>
-      <p className="mt-1 text-sm text-muted">
-        {roomTypeLabels[listing.roomType]}, {listing.bedrooms} phòng ngủ, {formatSize(listing.areaSqm)}
-      </p>
-      <p className="text-sm text-muted">{listing.street}, {listing.ward} ({listing.legacyArea} cũ)</p>
-      {listing.isVerified && <p className="mt-1 text-sm font-semibold text-brand">Đã xác minh</p>}
-    </li>
   );
 }

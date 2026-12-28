@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { getListingDetail } from "@/core/listings/get-listing-detail";
+import { cache, Suspense } from "react";
+import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { moveInCost } from "@/core/listings/monthly-cost";
+import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
 import { ShareButton } from "./share-button";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { ListingCard } from "../../listing-card";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
 const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
@@ -89,7 +91,25 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       <p className="mt-8 text-sm text-muted">
         Cập nhật ngày <time dateTime={listing.updatedAt.toISOString()}>{formatDate(listing.updatedAt)}</time>
       </p>
+
+      {/* Tải sau để không làm chậm thông tin chính. */}
+      <Suspense>
+        <SimilarListings listing={listing} />
+      </Suspense>
     </main>
+  );
+}
+
+async function SimilarListings({ listing }: { listing: ListingDetailData }) {
+  const items = await getSimilarListings(getContainer(), listing);
+  if (items.length === 0) return null;
+  return (
+    <section className="mt-12 border-t border-line pt-8">
+      <h2 className="text-xl font-semibold">Phòng tương tự</h2>
+      <ul className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-3">
+        {items.map((item) => <ListingCard key={item.id} listing={item} />)}
+      </ul>
+    </section>
   );
 }
 

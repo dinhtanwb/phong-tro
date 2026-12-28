@@ -108,6 +108,22 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(areas.filter((area) => !known.has(area.ward))).toEqual([]);
   });
 
+  test("phòng tương tự: đang hiển thị, khác phòng gốc, đúng khoảng giá, cùng phường trước", async () => {
+    const all = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
+    let withSameWard = 0;
+    for (const base of all.slice(0, 20)) {
+      const range = { minRent: base.monthlyRent * 0.7, maxRent: base.monthlyRent * 1.3 };
+      const inRange = all.filter((r) => r.id !== base.id && r.monthlyRent >= range.minRent && r.monthlyRent <= range.maxRent);
+      const similar = await repository.findSimilar({ ...base, minRent: Math.ceil(range.minRent), maxRent: Math.floor(range.maxRent), limit: 3 });
+      expect(similar).toHaveLength(Math.min(3, inRange.length));
+      expect(similar.every((r) => inRange.some((x) => x.id === r.id))).toBe(true);
+      const sameWard = Math.min(3, inRange.filter((r) => r.ward === base.ward).length);
+      expect(similar.slice(0, sameWard).every((r) => r.ward === base.ward)).toBe(true);
+      withSameWard += sameWard;
+    }
+    expect(withSameWard).toBeGreaterThan(0);
+  });
+
   test("tin nào cũng có ít nhất 1 phòng ngủ", async () => {
     const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
     expect(rows.filter((r) => r.bedrooms < 1)).toEqual([]);
