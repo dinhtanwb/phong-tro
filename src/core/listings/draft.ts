@@ -1,6 +1,7 @@
 /** Các ô của tin đang viết. Lưu nguyên chữ người dùng gõ, kể cả khi còn thiếu hoặc sai, để viết tiếp sau. */
 export const DRAFT_TEXT_FIELDS = [
   "title", "roomType", "areaSqm", "bedrooms", "maxOccupants", "description",
+  "monthlyRent", "deposit",
 ] as const;
 export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 

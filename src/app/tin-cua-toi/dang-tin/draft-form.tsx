@@ -5,6 +5,7 @@ import type { DraftValues } from "@/core/listings/draft";
 import { saveDraftAction, type DraftState } from "./actions";
 import { BasicSection } from "./basic-section";
 import { formToDraft } from "./form-to-draft";
+import { PriceSection } from "./price-section";
 
 const outcomeTexts: Record<NonNullable<DraftState["outcome"]>, string> = {
   saved: "Đã lưu nháp.",
@@ -41,6 +42,7 @@ export function DraftForm({ id, values, justSaved = false }: { id: string | null
   return (
     <form onSubmit={submit} onInput={() => { isDirty.current = true; }} noValidate className="mt-6 grid gap-8">
       <BasicSection values={values} />
+      <PriceSection values={values} />
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 py-3">
         <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>
           {!isSaving && outcome && outcomeTexts[outcome]}

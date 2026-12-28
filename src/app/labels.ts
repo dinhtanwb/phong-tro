@@ -45,7 +45,8 @@ export const sortLabels: Record<ListingSort, string> = {
 };
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
-export const formatVnd = (amount: number) => `${numberFormat.format(amount)} đ`;
+export const formatNumber = (value: number) => numberFormat.format(value);
+export const formatVnd = (amount: number) => `${formatNumber(amount)} đ`;
 
 // Máy chủ chạy theo giờ UTC, nên phải ghi rõ múi giờ Việt Nam.
 const dateFormat = new Intl.DateTimeFormat("vi-VN", {
