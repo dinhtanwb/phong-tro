@@ -3,7 +3,7 @@ import type { ListingFilters } from "./listing-filters";
 import type { ImageUrls, ListingRepository } from "./ports";
 
 /** Nhiều hơn mức này thì bản đồ vừa chậm vừa khó đọc. */
-export const MAP_LIMIT = 200;
+export const MAP_LIMIT = 1000;
 
 /** Mọi phòng khớp bộ lọc để đặt lên bản đồ, không chia trang. */
 export async function getListingMap(deps: { listings: ListingRepository; images: ImageUrls }, filters: ListingFilters) {
