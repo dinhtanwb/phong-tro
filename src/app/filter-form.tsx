@@ -95,6 +95,16 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             ))}
           </select>
         </label>
+        <label className="min-w-0 text-sm font-medium">
+          Gần trường
+          <select
+            name="truong" value={draft.university ?? ""} onChange={(event) => update({ university: event.target.value || undefined })}
+            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
+          >
+            <option value="">Không chọn trường</option>
+            {options.universities.map(({ code, name, campus }) => <option key={code} value={code}>{name} ({campus})</option>)}
+          </select>
+        </label>
         <Checkboxes
           inline legend="Số phòng ngủ" name="pn" selected={draft.bedrooms} onChange={(bedrooms) => update({ bedrooms })}
           choices={BEDROOM_CHOICES.map((n) => ({ value: n, label: `${n} PN` }))}

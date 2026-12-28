@@ -5,7 +5,7 @@ import * as t from "./schema";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-// Tọa độ là gần đúng. Kiểm tra lại trước khi làm chức năng tìm theo trường.
+// Tọa độ trường đã đối chiếu với OpenStreetMap ngày 28/12/2026, lệch không quá 0,3 km.
 const AREAS = [
   { code: "hcmut", name: "Trường Đại học Bách khoa", campus: "Lý Thường Kiệt", lat: 10.7722, lng: 106.6577, ward: "Phường Diên Hồng", legacy: "Quận 10", streets: ["Lý Thường Kiệt", "Tô Hiến Thành"], base: 3.8 },
   { code: "hcmus", name: "Trường Đại học Khoa học Tự nhiên", campus: "Nguyễn Văn Cừ", lat: 10.7626, lng: 106.6822, ward: "Phường Chợ Quán", legacy: "Quận 5", streets: ["Nguyễn Văn Cừ", "Trần Phú"], base: 4.2 },

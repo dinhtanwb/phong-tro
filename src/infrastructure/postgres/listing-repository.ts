@@ -1,9 +1,9 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
-import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
+import { DEFAULT_RADIUS_KM, type ListingFilters, type ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import { searchWords, stripAccents } from "../../core/text";
 import type { Database } from "./client";
-import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
+import { amenities, listingAmenities, listingFees, listingImages, listings, profiles, universities } from "./schema";
 
 const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
@@ -25,6 +25,14 @@ function matchesKeyword(keyword: string): SQL {
   const patterns = words.map((word, i) => (i === words.length - 1 ? `% ${word}%` : `% ${word} %`));
   return sql`(${sql.join(patterns.map((pattern) => sql`${searchText} like ${pattern}`), sql` and `)})`;
 }
+
+/** Khoảng cách đường chim bay (công thức haversine), tính bằng km. null nếu không có trường này. */
+const distanceTo = (university: string) => sql<number | null>`(
+  select 12742 * asin(sqrt(least(1,
+    power(sin(radians(u.latitude - ${listings.latitude}) / 2), 2)
+    + cos(radians(${listings.latitude})) * cos(radians(u.latitude)) * power(sin(radians(u.longitude - ${listings.longitude}) / 2), 2)
+  ))) from ${universities} u where u.code = ${university}
+)`;
 
 const orderFor: Record<ListingSort, SQL[]> = {
   gia_giam: [desc(listings.monthlyRent)],
@@ -52,6 +60,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
       isPublished,
       f.keyword === undefined ? undefined : matchesKeyword(f.keyword),
       f.area === undefined ? undefined : eq(listings.ward, f.area),
+      f.university === undefined ? undefined : lte(distanceTo(f.university), DEFAULT_RADIUS_KM),
       f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
       f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),
       f.minSize === undefined ? undefined : gte(listings.areaSqm, f.minSize),
@@ -124,6 +133,10 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         .from(listings)
         .where(isPublished)
         .groupBy(listings.ward);
+    },
+
+    findUniversities() {
+      return db.select().from(universities);
     },
 
     findAmenities() {

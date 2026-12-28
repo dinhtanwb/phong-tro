@@ -6,6 +6,8 @@ export type RoomType = (typeof ROOM_TYPES)[number];
 export const LISTING_STATUSES = ["pending", "published", "rejected", "rented", "hidden"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
+export type University = { code: string; name: string; campus: string; latitude: number; longitude: number };
+
 /** Các kiểu bếp, lưu chung bảng với tiện ích. Một phòng có thể có nhiều kiểu, ví dụ bếp riêng và tách phòng ngủ. */
 export const KITCHEN_CODES = ["kitchen_split", "kitchen_shared", "kitchen_private", "kitchen_apart"] as const;
 export type KitchenCode = (typeof KITCHEN_CODES)[number];

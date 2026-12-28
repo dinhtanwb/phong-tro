@@ -12,6 +12,8 @@ export type ListingFilters = {
   keyword?: string;
   /** Tên phường, xã, đặc khu hiện hành. */
   area?: string;
+  /** Mã trường. Chỉ lấy phòng trong bán kính DEFAULT_RADIUS_KM, tính theo đường chim bay. */
+  university?: string;
   minRent?: number;
   maxRent?: number;
   minSize?: number;
@@ -27,10 +29,11 @@ export type ListingFilters = {
 };
 
 /** Mỗi nhóm được hiện và bỏ đi như một điều kiện. */
-export type FilterGroup = "keyword" | "area" | "bedrooms" | "rent" | "size" | "roomTypes" | "kitchens" | "amenities";
+export type FilterGroup = "keyword" | "area" | "university" | "bedrooms" | "rent" | "size" | "roomTypes" | "kitchens" | "amenities";
 
 export const NO_FILTERS: ListingFilters = { sort: DEFAULT_SORT, bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
 
+export const DEFAULT_RADIUS_KM = 3;
 export const BEDROOM_CHOICES = [1, 2, 3];
 
 // Nằm trong giới hạn kiểu integer và smallint, để số quá lớn trên URL không gây lỗi cơ sở dữ liệu.
@@ -71,6 +74,7 @@ export function parseFilters(params: RawParams): ListingFilters {
     keyword: cleanKeyword(params.tu_khoa),
     // PostgreSQL không nhận ký tự \0 trong chuỗi.
     area: area && area.length <= 100 && !area.includes("\0") ? area : undefined,
+    university: typeof params.truong === "string" && /^[a-z0-9_]{1,40}$/.test(params.truong) ? params.truong : undefined,
     minRent,
     maxRent,
     minSize,
@@ -90,6 +94,7 @@ export function toQuery(filters: ListingFilters, page = 1): string {
   };
   add("tu_khoa", cleanKeyword(filters.keyword));
   add("khu_vuc", filters.area);
+  add("truong", filters.university);
   filters.bedrooms.forEach((n) => add("pn", n));
   add("gia_tu", filters.minRent);
   add("gia_den", filters.maxRent);
@@ -107,6 +112,7 @@ export function activeGroups(filters: ListingFilters): FilterGroup[] {
   const groups: [FilterGroup, boolean][] = [
     ["keyword", filters.keyword !== undefined],
     ["area", filters.area !== undefined],
+    ["university", filters.university !== undefined],
     ["bedrooms", filters.bedrooms.length > 0],
     ["rent", filters.minRent !== undefined || filters.maxRent !== undefined],
     ["size", filters.minSize !== undefined || filters.maxSize !== undefined],
@@ -121,6 +127,7 @@ export function withoutGroup(filters: ListingFilters, group: FilterGroup): Listi
   switch (group) {
     case "keyword": return { ...filters, keyword: undefined };
     case "area": return { ...filters, area: undefined };
+    case "university": return { ...filters, university: undefined };
     case "bedrooms": return { ...filters, bedrooms: [] };
     case "rent": return { ...filters, minRent: undefined, maxRent: undefined };
     case "size": return { ...filters, minSize: undefined, maxSize: undefined };

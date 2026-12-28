@@ -7,7 +7,11 @@ const byName = (a: { name: string }, b: { name: string }) => a.name.localeCompar
 
 /** Các lựa chọn cho bộ lọc, kèm số phòng đang hiển thị ở từng khu vực. */
 export async function getFilterOptions(deps: { listings: ListingRepository; wards: WardDirectory }) {
-  const [counts, amenities] = await Promise.all([deps.listings.countPublishedByWard(), deps.listings.findAmenities()]);
+  const [counts, amenities, universities] = await Promise.all([
+    deps.listings.countPublishedByWard(),
+    deps.listings.findAmenities(),
+    deps.listings.findUniversities(),
+  ]);
   const totals = new Map(counts.map(({ ward, total }) => [ward, total]));
   const areas: AreaOption[] = deps.wards.wardNames().map((name) => ({ name, total: totals.get(name) ?? 0 })).toSorted(byName);
   const isWard = (area: AreaOption) => area.name.startsWith("Phường ");
@@ -17,6 +21,7 @@ export async function getFilterOptions(deps: { listings: ListingRepository; ward
       { label: "Phường", areas: areas.filter(isWard) },
       { label: "Xã, đặc khu", areas: areas.filter((area) => !isWard(area)) },
     ],
+    universities: universities.toSorted(byName),
     kitchens: KITCHEN_CODES.flatMap((code) => {
       const name = amenities.find((amenity) => amenity.code === code)?.name;
       return name ? [{ code, name }] : [];

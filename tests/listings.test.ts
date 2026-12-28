@@ -24,6 +24,7 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   findSimilar: async () => [],
   findPublishedByIds: async () => [],
   findAmenities: async () => [],
+  findUniversities: async () => [],
   ...overrides,
 });
 

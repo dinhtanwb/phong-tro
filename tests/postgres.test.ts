@@ -1,8 +1,9 @@
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { distanceKm } from "@/core/geo";
 import { FEE_TYPES } from "@/core/listings/fees";
-import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
+import { DEFAULT_RADIUS_KM, NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { searchWords } from "@/core/text";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
@@ -86,6 +87,13 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     });
     test.each(["%", "_", "\\"])("ký tự đặc biệt %s không khớp mọi thứ", async (keyword) => {
       expect(await repository.countPublished({ ...NO_FILTERS, keyword })).toBe(0);
+    });
+    test("gần trường: khớp với cách tính trong core", async () => {
+      const hcmut = (await repository.findUniversities()).find((u) => u.code === "hcmut")!;
+      await expectSame({ university: "hcmut" }, (r) => distanceKm(r, hcmut) <= DEFAULT_RADIUS_KM);
+    });
+    test("trường không tồn tại thì không có phòng", async () => {
+      expect(await repository.countPublished({ ...NO_FILTERS, university: "khong_co" })).toBe(0);
     });
     test("phường hiện hành", () => expectSame({ area: "Phường Linh Xuân" }, (r) => r.ward === "Phường Linh Xuân"));
     test("giá, tính cả hai đầu", async () => {
