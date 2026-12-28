@@ -1,4 +1,4 @@
-import { and, eq, notExists } from "drizzle-orm";
+import { and, eq, notExists, sql } from "drizzle-orm";
 import type { KitchenCode, RoomType } from "../../core/listings/types";
 import type { Database } from "./client";
 import * as t from "./schema";
@@ -13,7 +13,7 @@ const AREAS = [
   { code: "hutech", name: "Trường Đại học Công nghệ TP.HCM", campus: "Điện Biên Phủ", lat: 10.8018, lng: 106.7147, ward: "Phường Thạnh Mỹ Tây", legacy: "Quận Bình Thạnh", streets: ["Ung Văn Khiêm", "Nguyễn Gia Trí"], base: 4.3 },
   { code: "iuh", name: "Trường Đại học Công nghiệp TP.HCM", campus: "Nguyễn Văn Bảo", lat: 10.8221, lng: 106.6868, ward: "Phường Hạnh Thông", legacy: "Quận Gò Vấp", streets: ["Nguyễn Văn Bảo", "Phạm Ngũ Lão"], base: 3.4 },
   { code: "tdtu", name: "Trường Đại học Tôn Đức Thắng", campus: "Nguyễn Hữu Thọ", lat: 10.7327, lng: 106.6997, ward: "Phường Tân Hưng", legacy: "Quận 7", streets: ["Nguyễn Hữu Thọ", "Lê Văn Lương"], base: 3.9 },
-  { code: "hcmute", name: "Trường Đại học Sư phạm Kỹ thuật TP.HCM", campus: "Võ Văn Ngân", lat: 10.8506, lng: 106.7719, ward: "Phường Thủ Đức", legacy: "TP. Thủ Đức", streets: ["Võ Văn Ngân", "Hoàng Diệu 2"], base: 3.1 },
+  { code: "hcmute", name: "Trường Đại học Sư phạm Kỹ thuật TP.HCM", campus: "Võ Văn Ngân", lat: 10.8528, lng: 106.7726, ward: "Phường Thủ Đức", legacy: "TP. Thủ Đức", streets: ["Võ Văn Ngân", "Hoàng Diệu 2"], base: 3.1 },
   { code: "uit", name: "Trường Đại học Công nghệ Thông tin", campus: "Linh Trung", lat: 10.87, lng: 106.8031, ward: "Phường Linh Xuân", legacy: "TP. Thủ Đức", streets: ["Hoàng Cầm", "Quốc lộ 1"], base: 2.7 },
 ];
 
@@ -88,7 +88,10 @@ export async function seedSampleData(db: Database) {
     await tx
       .insert(t.universities)
       .values(AREAS.map(({ code, name, campus, lat, lng }) => ({ code, name, campus, latitude: lat, longitude: lng })))
-      .onConflictDoNothing();
+      .onConflictDoUpdate({
+        target: t.universities.code,
+        set: { latitude: sql`excluded.latitude`, longitude: sql`excluded.longitude` },
+      });
 
     // Số 0000 không gọi được, để không làm phiền người thật.
     const owners = await tx

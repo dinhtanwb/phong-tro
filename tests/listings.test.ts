@@ -4,6 +4,7 @@ import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
 import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
+import { getNearbyUniversities } from "@/core/listings/get-nearby-universities";
 import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
 import { toCardData } from "@/core/listings/listing-card-data";
 import type { ListingRepository } from "@/core/listings/ports";
@@ -202,4 +203,13 @@ test("cách xem nằm trên URL và được giữ khi bỏ bộ lọc", () => {
   const filters = parseFilters({ xem: "ban_do", khu_vuc: "Phường B" });
   expect(toQuery(withoutGroup(filters, "area"))).toBe("xem=ban_do");
   expect(parseFilters({ xem: "abc" }).view).toBe("danh_sach");
+});
+
+test("các trường gần phòng: gần trước, tối đa 3, bỏ trường quá xa", async () => {
+  const at = (code: string, latitude: number) => ({ code, name: code, campus: "", latitude, longitude: 106.66 });
+  const findUniversities = async () => [at("xa", 11.5), at("c", 10.8), at("a", 10.771), at("d", 10.81), at("b", 10.78)];
+  const items = await getNearbyUniversities({ listings: { findUniversities } }, { latitude: 10.77, longitude: 106.66 });
+  expect(items.map((u) => u.code)).toEqual(["a", "b", "c"]);
+  expect(items[0]!.distanceKm).toBeCloseTo(0.11, 2);
+  expect(await getNearbyUniversities({ listings: { findUniversities } }, { latitude: 21, longitude: 105 })).toEqual([]);
 });

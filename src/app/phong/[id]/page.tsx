@@ -4,6 +4,7 @@ import { cache, Suspense } from "react";
 import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { moveInCost } from "@/core/listings/monthly-cost";
+import { getNearbyUniversities } from "@/core/listings/get-nearby-universities";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
@@ -11,7 +12,7 @@ import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
 import { RecordView } from "./record-view";
 import { ShareButton } from "./share-button";
-import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { formatDate, formatDistance, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
 import { LocationMap } from "../../map/location-map";
@@ -83,6 +84,9 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       </Section>
       <Section title="Vị trí">
         <LocationMap title={listing.title} latitude={listing.latitude} longitude={listing.longitude} />
+        <Suspense>
+          <NearbyUniversities listing={listing} />
+        </Suspense>
       </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
@@ -103,6 +107,28 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
         <SimilarListings listing={listing} />
       </Suspense>
     </main>
+  );
+}
+
+async function NearbyUniversities({ listing }: { listing: ListingDetailData }) {
+  const items = await getNearbyUniversities(getContainer(), listing).catch((error: unknown) => {
+    console.error("Không tải được các trường gần phòng:", error);
+    return [];
+  });
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-5 max-w-2xl">
+      <h3 className="font-semibold">Trường đại học gần đây</h3>
+      <p className="text-sm text-muted">Khoảng cách đường chim bay, đường đi thực tế sẽ dài hơn.</p>
+      <ul className="mt-2 divide-y divide-line border-y border-line">
+        {items.map(({ code, name, campus, distanceKm }) => (
+          <li key={code} className="flex justify-between gap-4 py-3">
+            <span>{name} <span className="text-muted">({campus})</span></span>
+            <span className="shrink-0 font-semibold">{formatDistance(distanceKm)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 
