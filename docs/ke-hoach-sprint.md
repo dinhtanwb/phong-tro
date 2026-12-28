@@ -126,7 +126,7 @@
 - [x] **S2-29** Sửa tin, chỉ chủ tin mới sửa được
 - [x] **S2-30** Tự chuyển về chờ duyệt khi sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy
 - [x] **S2-31** Ẩn và hiện lại tin
-- [ ] **S2-32** Đánh dấu đã cho thuê
+- [x] **S2-32** Đánh dấu đã cho thuê
 - [ ] **S2-33** Mở cho thuê lại +
 - [ ] **S2-34** Xóa tin +
 - [ ] **S2-35** Nhân bản tin cho phòng giống nhau +

@@ -12,6 +12,7 @@ import type { ListingStatus } from "./types";
 export const STATUS_CHANGES = {
   hide: { from: ["published"], to: "hidden" },
   show: { from: ["hidden"], to: "published" },
+  mark_rented: { from: ["published", "hidden"], to: "rented" },
 } as const satisfies Record<string, { from: readonly ListingStatus[]; to: ListingStatus }>;
 export type StatusChange = keyof typeof STATUS_CHANGES;
 

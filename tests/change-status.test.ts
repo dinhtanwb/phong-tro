@@ -8,6 +8,7 @@ const fake = (changed = true) => ({ changeStatus: vi.fn<OwnListingStore["changeS
 test.each([
   ["hide", ["published"], "hidden"],
   ["show", ["hidden"], "published"],
+  ["mark_rented", ["published", "hidden"], "rented"],
 ] as const)("chủ tin đổi được trạng thái: %s", async (change, from, to) => {
   const own = fake();
   expect(await changeStatus(own, landlord, "tin", change)).toBe("changed");

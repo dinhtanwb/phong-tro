@@ -6,7 +6,7 @@ import { formatDate, formatVnd, listingStatusLabels } from "../labels";
 import { ActionButton } from "./action-button";
 import { changeStatusAction } from "./actions";
 
-const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại" };
+const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại", mark_rented: "Đã cho thuê" };
 
 export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imageUrl: string | null }) {
   const { id, title, status, monthlyRent, street, ward, createdAt } = listing;
