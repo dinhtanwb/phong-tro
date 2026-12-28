@@ -21,6 +21,7 @@ export async function editListingAction(id: string, _: DraftState, { values }: S
     return { outcome: "failed" };
   }
   switch (result) {
+    case "saved": redirect("/tin-cua-toi?da_sua=2");
     case "sent": redirect("/tin-cua-toi?da_sua=1");
     case "sign_in": redirect("/dang-nhap?tiep=/tin-cua-toi");
     case "wrong_role": redirect("/khong-co-quyen");

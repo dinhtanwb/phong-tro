@@ -33,13 +33,14 @@ export function createOwnListingStore(db: Database): OwnListingStore {
       return { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail };
     },
 
-    async update(ownerId, id, { fees, imageKeys, amenityCodes, ...columns }) {
+    async update(ownerId, id, { fees, imageKeys, amenityCodes, ...columns }, status) {
       if (!isUuid(id)) return false;
+      const from = status === "published" ? (["published"] as const) : EDITABLE_STATUSES;
       return db.transaction(async (tx) => {
         const [row] = await tx
           .update(listings)
-          .set({ ...columns, status: "pending", rejectionReason: null })
-          .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...EDITABLE_STATUSES])))
+          .set({ ...columns, status, rejectionReason: null })
+          .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...from])))
           .returning({ id: listings.id });
         if (!row) return false;
         for (const table of [listingFees, listingImages, listingAmenities]) await tx.delete(table).where(eq(table.listingId, id));

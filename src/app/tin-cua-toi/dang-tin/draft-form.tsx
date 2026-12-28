@@ -29,12 +29,14 @@ const failureTexts = {
 /** Các danh mục lấy từ máy chủ. */
 export type DraftOptions = { wards: string[]; kitchens: Choice[]; amenities: Choice[] };
 
-export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false, editAction }: {
+export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false, editAction, saveLabel }: {
   id: string | null; values: DraftValues; photos?: UploadedPhoto[]; options: DraftOptions; justSaved?: boolean;
   /** Vừa bấm "Xem trước và gửi" ở nháp mới: hiện lỗi ngay khi mở. */
   startChecked?: boolean;
   /** Có khi sửa tin đã gửi: không có bản nháp, chỉ lưu khi mọi ô đều đúng. */
   editAction?: (previous: DraftState, request: SaveRequest) => Promise<DraftState>;
+  /** Chữ trên nút lưu khi có editAction. */
+  saveLabel?: string;
 }) {
   const [{ outcome }, save, isSaving] = useActionState<DraftState, SaveRequest>(editAction ?? saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
   const formRef = useRef<HTMLFormElement>(null);
@@ -140,7 +142,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
           {editAction ? (
             <button disabled={isWaiting} className="h-12 w-full rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">
-              {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu và gửi duyệt"}
+              {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : saveLabel}
             </button>
           ) : (
             <div className="grid grid-cols-2 gap-3">

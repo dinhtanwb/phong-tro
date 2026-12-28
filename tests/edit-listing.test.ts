@@ -42,8 +42,31 @@ test("mở form sửa rồi lưu ngay thì nội dung không đổi", () => {
 test.each(["pending", "published", "rejected"] as const)("chủ tin sửa được tin %s", async (status) => {
   const deps = setup({ status });
   expect(await edit(deps, { monthlyRent: "4.000.000", images: [second, first, third] })).toBe("sent");
-  expect(deps.own.update).toHaveBeenCalledWith(actor.id, "tin", expect.objectContaining({ monthlyRent: 4_000_000, imageKeys: [second, first, third] }));
+  expect(deps.own.update).toHaveBeenCalledWith(actor.id, "tin", expect.objectContaining({ monthlyRent: 4_000_000, imageKeys: [second, first, third] }), "pending");
   expect(deps.removeImages).toHaveBeenCalledWith([fourth]);
+});
+
+test.each<Partial<DraftValues>>([
+  { monthlyRent: "3.600.000" }, { deposit: "1.000.000" }, { electricityAmount: "4.000" }, { internetUnit: "mien_phi" }, { ward: "Phường B" }, { street: "Tô Hiến Thành" },
+  { houseNumber: "1" }, { legacyArea: "" }, { images: [first, second, third] }, { title: "Tiêu đề mới cho phòng" }, { description: `${detail.description} Gọi số khác.` }, { houseRules: "" },
+])("tin đang hiển thị phải duyệt lại khi đổi %o", async (change) => {
+  const deps = setup();
+  expect(await edit(deps, change)).toBe("sent");
+  expect(deps.own.update.mock.lastCall![3]).toBe("pending");
+});
+
+test.each<Partial<DraftValues>>([
+  {}, { areaSqm: "25" }, { bedrooms: "3" }, { maxOccupants: "4" }, { roomType: "whole_house" }, { amenities: [] }, { images: [fourth, first, second, third] },
+])("tin đang hiển thị giữ nguyên trạng thái khi chỉ đổi %o", async (change) => {
+  const deps = setup();
+  expect(await edit(deps, change)).toBe("saved");
+  expect(deps.own.update.mock.lastCall![3]).toBe("published");
+});
+
+test.each(["pending", "rejected"] as const)("tin %s không tự lên sóng dù không đổi gì", async (status) => {
+  const deps = setup({ status });
+  expect(await edit(deps)).toBe("sent");
+  expect(deps.own.update.mock.lastCall![3]).toBe("pending");
 });
 
 test("giữ vị trí khi địa chỉ không đổi, bỏ vị trí khi đổi địa chỉ", async () => {

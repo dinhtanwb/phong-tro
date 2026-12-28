@@ -25,6 +25,9 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
       {da_sua === "1" && (
         <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã lưu. Tin đang chờ duyệt lại, được duyệt thì người thuê mới thấy.</p>
       )}
+      {da_sua === "2" && (
+        <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã lưu. Tin vẫn đang hiển thị với người thuê.</p>
+      )}
       <Link href="/tin-cua-toi/dang-tin" className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Đăng tin mới</Link>
       <h2 className="mt-8 text-lg font-bold">Tin đã gửi</h2>
       {listings.length === 0 && <p className="mt-2 text-muted">Bạn chưa gửi tin nào.</p>}

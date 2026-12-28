@@ -23,12 +23,12 @@ export default async function EditListingPage({ params }: PageProps<"/tin-cua-to
       <Link href="/tin-cua-toi" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Về Tin của tôi</Link>
       <h1 className="text-2xl font-bold">Sửa tin</h1>
       <div className="mt-4 rounded-lg border border-line bg-white p-4">
-        <p>{found.status === "published" ? "Lưu xong tin sẽ chờ duyệt lại, trong lúc đó người thuê không thấy tin." : "Lưu xong tin sẽ được gửi duyệt."}</p>
+        <p>{found.status === "published" ? "Đổi giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy thì tin phải duyệt lại, trong lúc đó người thuê không thấy tin. Đổi chỗ khác thì tin vẫn hiển thị." : "Lưu xong tin sẽ được gửi duyệt."}</p>
         <RejectionReason reason={found.rejectionReason} />
       </div>
       <DraftForm
         key={id} id={id} values={listingToDraft(found.detail, [...options.kitchens, ...options.amenities])} photos={photos} options={options}
-        editAction={editListingAction.bind(null, id)}
+        saveLabel={found.status === "published" ? "Lưu thay đổi" : "Lưu và gửi duyệt"} editAction={editListingAction.bind(null, id)}
       />
     </main>
   );

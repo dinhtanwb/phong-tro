@@ -4,7 +4,7 @@ import { LISTING_ROLES } from "../accounts/roles";
 import { cleanDraft, type DraftValues } from "./draft";
 import { FREE } from "./fees";
 import { isOwnImage } from "./images";
-import type { OwnListingStore, RemoveImages } from "./ports";
+import type { NewListing, OwnListingStore, RemoveImages } from "./ports";
 import { draftToListing, missingRequirements, type KnownOptions } from "./submit-draft";
 import type { ListingDetail, ListingStatus } from "./types";
 
@@ -40,9 +40,19 @@ export function listingToDraft(listing: ListingDetail, amenities: readonly { cod
   });
 }
 
-export type EditListingResult = "sent" | "sign_in" | "wrong_role" | "not_ready" | "incomplete" | "not_found";
+const REVIEWED_FIELDS = ["title", "description", "houseRules", "monthlyRent", "deposit", "ward", "street", "houseNumber", "legacyArea"] as const;
 
-/** Lưu xong thì tin chờ duyệt lại. Tin của người khác coi như không tồn tại. */
+/** Có đổi chữ tự viết, giá, phí, địa chỉ hoặc thêm bớt ảnh không. Đổi thứ tự ảnh, diện tích, tiện ích... thì không cần duyệt lại. */
+export function needsReview(before: ListingDetail, after: NewListing): boolean {
+  const feeKey = ({ fees }: Pick<ListingDetail, "fees">) => fees.map(({ type, unit, amount }) => `${type} ${unit} ${amount}`).toSorted().join();
+  const imageKey = ({ imageKeys }: Pick<ListingDetail, "imageKeys">) => imageKeys.toSorted().join();
+  return REVIEWED_FIELDS.some((field) => before[field] !== after[field]) || feeKey(before) !== feeKey(after) || imageKey(before) !== imageKey(after);
+}
+
+/** "saved": tin vẫn đang hiển thị. "sent": tin chờ duyệt lại. */
+export type EditListingResult = "saved" | "sent" | "sign_in" | "wrong_role" | "not_ready" | "incomplete" | "not_found";
+
+/** Tin đang hiển thị chỉ giữ nguyên trạng thái khi không đổi gì cần duyệt, còn lại đều chờ duyệt. Tin của người khác coi như không tồn tại. */
 export async function editListing(
   { own, removeImages }: { own: Pick<OwnListingStore, "find" | "update">; removeImages: RemoveImages },
   actor: Pick<CurrentUser, "id" | "role" | "emailVerified" | "phone"> | null,
@@ -62,8 +72,9 @@ export async function editListing(
   // Form không hỏi vị trí. Địa chỉ giữ nguyên thì vị trí cũ vẫn đúng, đổi địa chỉ thì phải bỏ.
   const isSamePlace = (["ward", "street", "houseNumber"] as const).every((field) => detail[field] === listing[field]);
   const location = isSamePlace ? { latitude: detail.latitude, longitude: detail.longitude } : { latitude: null, longitude: null };
-  if (!(await own.update(actor.id, id, { ...listing, ...location }))) return "not_found";
+  const status = before.status === "published" && !needsReview(detail, listing) ? "published" : "pending";
+  if (!(await own.update(actor.id, id, { ...listing, ...location }, status))) return "not_found";
   // Chỉ xóa tệp sau khi đã lưu.
   await removeImages(detail.imageKeys.filter((key) => !listing.imageKeys.includes(key)));
-  return "sent";
+  return status === "published" ? "saved" : "sent";
 }

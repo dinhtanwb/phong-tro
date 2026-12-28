@@ -71,7 +71,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tin mới ở trạng thái "Chờ duyệt".
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
   - Chủ trọ chỉ sửa được tin của mình.
-  - Sửa giá, địa chỉ hoặc ảnh thì tin phải duyệt lại.
+  - Sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy thì tin phải duyệt lại. Sửa chỗ khác thì tin vẫn hiển thị.
 
 ### Epic 5: Admin
 - **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.
