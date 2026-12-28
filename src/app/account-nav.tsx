@@ -46,11 +46,6 @@ export async function AccountNav() {
       </form>
     );
   }
-  return (
-    <>
-      <Link href="/dang-nhap" className={`inline-flex ${linkStyle}`}>Đăng nhập</Link>
-      {/* Màn hình hẹp không đủ chỗ: trang đăng nhập có sẵn liên kết sang đăng ký. */}
-      <Link href="/dang-ky" className={`hidden sm:inline-flex ${linkStyle}`}>Đăng ký</Link>
-    </>
-  );
+  // Không đặt "Đăng ký" ở đây: trang đăng nhập đã có liên kết sang đăng ký.
+  return <Link href="/dang-nhap" className={`inline-flex ${linkStyle}`}>Đăng nhập</Link>;
 }
