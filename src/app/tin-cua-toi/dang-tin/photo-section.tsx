@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { MAX_IMAGES, MIN_IMAGES } from "@/core/listings/images";
 import { useErrorText } from "./error-texts";
 import { Section } from "./fields";
+import { moveItem } from "./move-item";
 import { photoErrorTexts, uploadPhoto, type PhotoError, type UploadedPhoto } from "./upload-photo";
 
 type Photo = { id: string; url: string } & ({ status: "done"; key: string } | { status: "uploading" } | { status: "failed"; file: File; error: PhotoError });
@@ -31,6 +32,11 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   useEffect(() => reportBusy(), [isBusy]);
 
   const replace = (id: string, next: Photo) => setPhotos((all) => all.map((photo) => (photo.id === id ? next : photo)));
+
+  function move(from: number, to: number) {
+    setPhotos((all) => moveItem(all, from, to));
+    setNotice(to === 0 ? `Ảnh ${from + 1} đã thành ảnh bìa.` : `Đã chuyển ảnh ${from + 1} sang vị trí ${to + 1}.`);
+  }
 
   async function upload(id: string, url: string, file: File) {
     const result = await uploadPhoto(file);
@@ -66,6 +72,13 @@ export function PhotoSection({ initial, onChange, onBusy }: {
                 {photo.status === "uploading" && <span className="absolute inset-0 grid place-items-center text-sm font-medium">Đang tải…</span>}
               </div>
               {photo.status === "done" && <input type="hidden" name="images" value={photo.key} />}
+              {photos.length > 1 && (
+                <div className="flex">
+                  <ToolButton label={`Chuyển ảnh ${i + 1} lên trước`} disabled={i === 0} onClick={() => move(i, i - 1)}>←</ToolButton>
+                  <ToolButton label={`Chuyển ảnh ${i + 1} ra sau`} disabled={i === photos.length - 1} onClick={() => move(i, i + 1)}>→</ToolButton>
+                  {i > 0 && <ToolButton label={`Đặt ảnh ${i + 1} làm ảnh bìa`} onClick={() => move(i, 0)}>Làm bìa</ToolButton>}
+                </div>
+              )}
               {photo.status === "failed" && (
                 <div className="p-2 text-sm">
                   <p role="alert" className="font-medium text-red-700">{photoErrorTexts[photo.error]}</p>
@@ -97,5 +110,13 @@ export function PhotoSection({ initial, onChange, onBusy }: {
       </div>
       <p role="status" className="text-sm font-medium empty:hidden">{notice}</p>
     </Section>
+  );
+}
+
+function ToolButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="min-h-12 flex-1 cursor-pointer text-sm font-medium text-brand hover:bg-paper disabled:opacity-30">
+      {children}
+    </button>
   );
 }
