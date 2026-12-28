@@ -8,11 +8,12 @@ import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
+import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { amenities, listingAmenities, listings, profiles } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listings, profiles } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -185,6 +186,42 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
     expect(await repository.findPublishedByIds(["abc", first!.id])).toEqual([first]);
     expect(await repository.findPublishedById("00000000-0000-0000-0000-000000000000")).toBeNull();
+  });
+
+  describe("đăng ký", () => {
+    const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+    const input = { fullName: "Nguyễn Văn An", email: "An@Example.com", password: "mat-khau-dai" };
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("tạo người thuê, email chữ thường, mật khẩu đã băm", async () => {
+      expect(await gateway.register(input)).toBe("created");
+      const [profile] = await db.select().from(profiles).where(eq(profiles.email, "an@example.com"));
+      expect(profile).toMatchObject({ fullName: "Nguyễn Văn An", role: "renter", emailVerified: false, isSample: false });
+      const [account] = await db.select().from(accounts).where(eq(accounts.userId, profile!.id));
+      expect(account!.providerId).toBe("credential");
+      expect(account!.password).toBeTruthy();
+      expect(account!.password).not.toContain(input.password);
+    });
+
+    test("email đã dùng thì không tạo thêm và không đổi tài khoản cũ", async () => {
+      expect(await gateway.register({ fullName: "Người Khác", email: "AN@example.com", password: "mat-khau-khac" })).toBe("email_taken");
+      const rows = await db.select().from(profiles).where(eq(profiles.email, "an@example.com"));
+      expect(rows.map((r) => r.fullName)).toEqual(["Nguyễn Văn An"]);
+    });
+
+    test("hai yêu cầu cùng lúc chỉ tạo một tài khoản", async () => {
+      const twice = { ...input, email: "cung-luc@example.com" };
+      const results = await Promise.all([gateway.register(twice), gateway.register(twice)]);
+      expect(results.toSorted()).toEqual(["created", "email_taken"]);
+      expect(await db.$count(profiles, eq(profiles.email, twice.email))).toBe(1);
+    });
+
+    test("dữ liệu gửi kèm không tự nâng quyền thành admin", async () => {
+      const sneaky = { ...input, email: "admin-gia@example.com", role: "admin" };
+      expect(await gateway.register(sneaky)).toBe("created");
+      const [profile] = await db.select().from(profiles).where(eq(profiles.email, sneaky.email));
+      expect(profile!.role).toBe("renter");
+    });
   });
 
   test("xóa dữ liệu mẫu không đụng dữ liệu thật", async () => {

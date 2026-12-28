@@ -2,6 +2,7 @@ import "server-only";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
+import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
@@ -14,6 +15,12 @@ function getDatabase(): Database {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Thiếu DATABASE_URL. Xem .env.example.");
   return (globalStore.__database ??= createDatabase(url).db);
+}
+
+function getAuthSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("Thiếu AUTH_SECRET. Xem .env.example.");
+  return secret;
 }
 
 /**
@@ -35,4 +42,11 @@ let container: ReturnType<typeof createContainer> | undefined;
 
 export function getContainer() {
   return (container ??= createContainer());
+}
+
+let accounts: ReturnType<typeof createAccountGateway> | undefined;
+
+/** Tách khỏi container: thiếu AUTH_SECRET thì chỉ phần tài khoản lỗi, vẫn tìm và xem phòng được. */
+export function getAccounts() {
+  return (accounts ??= createAccountGateway(getDatabase(), getAuthSecret()));
 }
