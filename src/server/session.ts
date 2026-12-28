@@ -22,3 +22,16 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = (await cookies()).get(COOKIE)?.value;
   return token ? getAccounts().findUser(token) : null;
 });
+
+export async function endSession() {
+  const store = await cookies();
+  const token = store.get(COOKIE)?.value;
+  if (!token) return;
+  // Xóa cookie trước: dù cơ sở dữ liệu lỗi thì trình duyệt này vẫn thoát tài khoản.
+  store.delete(COOKIE);
+  try {
+    await getAccounts().close(token);
+  } catch (error) {
+    console.error("Chưa hủy được phiên trong cơ sở dữ liệu:", error instanceof Error ? error.message : "không rõ");
+  }
+}

@@ -5,6 +5,7 @@ import { signIn } from "@/core/accounts/sign-in";
 const session: Session = { token: "chuoi-bi-mat", expiresAt: new Date("2030-01-01") };
 const fake = (result: Session | null = session) => ({
   open: vi.fn<SessionGateway["open"]>(async () => result),
+  close: vi.fn<SessionGateway["close"]>(async () => {}),
   findUser: vi.fn<SessionGateway["findUser"]>(async () => null),
 });
 

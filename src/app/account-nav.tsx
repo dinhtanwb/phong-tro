@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser } from "@/server/session";
+import { signOutAction } from "./sign-out-action";
 
 const linkStyle = "min-h-12 items-center px-2 font-medium text-brand hover:underline sm:px-3";
 
@@ -19,7 +20,16 @@ async function findUser() {
 export async function AccountNav() {
   const user = await findUser();
   if (user) {
-    return <span className="inline-flex min-h-12 max-w-28 items-center px-2 sm:max-w-48 sm:px-3"><span className="truncate" title={user.fullName}>{user.fullName}</span></span>;
+    return (
+      <>
+        <span className="hidden min-h-12 max-w-48 items-center px-3 sm:inline-flex">
+          <span className="truncate" title={user.fullName}>{user.fullName}</span>
+        </span>
+        <form action={signOutAction}>
+          <button className={`inline-flex cursor-pointer ${linkStyle}`}>Đăng xuất</button>
+        </form>
+      </>
+    );
   }
   return (
     <>

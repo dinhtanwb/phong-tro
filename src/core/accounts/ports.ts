@@ -29,4 +29,6 @@ export interface SessionGateway {
   open(email: string, password: string): Promise<Session | null>;
   /** Vai trò đọc lại từ dữ liệu mỗi lần, nên đổi vai trò là có hiệu lực ngay. */
   findUser(token: string): Promise<CurrentUser | null>;
+  /** Hủy đúng phiên này. Các thiết bị khác của cùng tài khoản vẫn đăng nhập. */
+  close(token: string): Promise<void>;
 }

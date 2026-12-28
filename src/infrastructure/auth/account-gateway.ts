@@ -72,5 +72,9 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
         .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())));
       return user ?? null;
     },
+
+    async close(token) {
+      await db.delete(sessions).where(eq(sessions.token, token));
+    },
   };
 }

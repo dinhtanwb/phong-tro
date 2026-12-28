@@ -251,6 +251,19 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       await db.update(sessions).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(sessions.token, session!.token));
       expect(await gateway.findUser(session!.token)).toBeNull();
     });
+
+    test("đăng xuất chỉ hủy đúng phiên đó, gọi lại không lỗi", async () => {
+      const [phone, laptop, other] = await Promise.all([
+        gateway.open("an@example.com", input.password),
+        gateway.open("an@example.com", input.password),
+        gateway.open("chu-tro@example.com", input.password),
+      ]);
+      await gateway.close(phone!.token);
+      await gateway.close(phone!.token);
+      expect(await gateway.findUser(phone!.token)).toBeNull();
+      expect(await gateway.findUser(laptop!.token)).not.toBeNull();
+      expect(await gateway.findUser(other!.token)).not.toBeNull();
+    });
   });
 
   test("xóa dữ liệu mẫu không đụng dữ liệu thật", async () => {
