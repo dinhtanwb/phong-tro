@@ -25,6 +25,7 @@ const baseColumns = {
   ward: listings.ward,
   legacyArea: listings.legacyArea,
   isVerified: listings.isVerified,
+  createdAt: listings.createdAt,
 };
 
 export function createPostgresListingRepository(db: Database): ListingRepository {

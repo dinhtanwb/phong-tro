@@ -14,6 +14,7 @@ export function ListingCard({ listing, showViewed = true }: { listing: ListingCa
         )}
       </div>
       <div className="absolute top-2 left-2 flex gap-2">
+        {listing.isNew && <span className="rounded-md bg-brand px-2 py-1 text-xs font-semibold text-white">Mới đăng</span>}
         {showViewed && <ViewedBadge id={listing.id} />}
       </div>
       <p className="mt-3 text-lg font-bold">

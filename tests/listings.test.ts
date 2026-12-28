@@ -4,13 +4,14 @@ import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import { NO_FILTERS, parseFilters, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { toCardData } from "@/core/listings/listing-card-data";
 import type { ListingRepository } from "@/core/listings/ports";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
-  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false,
+  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0),
 };
 const images = createImageUrls("https://cdn.example.com/");
 
@@ -153,4 +154,13 @@ test("lấy phòng theo mã: giữ thứ tự, bỏ mã trùng và phòng không
   const items = await getListingsByIds({ listings, images }, ["b", "gone", "a", "b", "1", "2", "3", "4", "5"]);
   expect(asked).toEqual([["b", "gone", "a", "1", "2", "3"]]);
   expect(items.map((item) => item.id)).toEqual(["b", "a", "1", "2", "3"]);
+});
+
+test("nhãn Mới đăng chỉ dành cho tin trong vòng 3 ngày", () => {
+  const now = new Date("2026-12-28T12:00:00Z");
+  const isNew = (createdAt: string) =>
+    toCardData({ ...base, createdAt: new Date(createdAt), coverImageKey: null }, images, now).isNew;
+  expect(isNew("2026-12-28T11:00:00Z")).toBe(true);
+  expect(isNew("2026-12-25T12:00:01Z")).toBe(true);
+  expect(isNew("2026-12-25T12:00:00Z")).toBe(false);
 });

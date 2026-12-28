@@ -26,6 +26,7 @@ export type ListingSummary = {
   /** Tên khu vực quen dùng trước 7/2025, ví dụ "Quận 10". */
   legacyArea: string;
   isVerified: boolean;
+  createdAt: Date;
   /** Khóa ảnh, không phải URL, để đổi nơi lưu ảnh mà không sửa dữ liệu. */
   coverImageKey: string | null;
 };

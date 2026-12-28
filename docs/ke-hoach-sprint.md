@@ -61,7 +61,7 @@
 - [x] **S1-24** Quay lại danh sách vẫn giữ bộ lọc +
 - [x] **S1-25** Danh sách phòng đã xem gần đây +
 - [x] **S1-26** Đánh dấu phòng đã xem trong danh sách +
-- [ ] **S1-27** Nhãn "Mới đăng" +
+- [x] **S1-27** Nhãn "Mới đăng" +
 
 ### MR 1.3: Tìm theo trường và bản đồ (13 func)
 
