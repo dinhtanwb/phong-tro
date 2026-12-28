@@ -405,6 +405,16 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await drafts.find(an, id)).toEqual(draft("Của An"));
       expect(await drafts.find(an, "sai-dinh-dang")).toBeNull();
     });
+
+    test("danh sách và nút xóa chỉ đụng tới nháp của mình", async () => {
+      const id = await drafts.create(binh, draft("Cũ"));
+      const newer = await drafts.create(binh, draft("Mới"));
+      expect((await drafts.list(binh)).map(({ title }) => title)).toEqual(["Mới", "Cũ"]);
+      await drafts.remove(an, id);
+      expect(await drafts.count(binh)).toBe(2);
+      await drafts.remove(binh, id);
+      expect((await drafts.list(binh)).map((row) => row.id)).toEqual([newer]);
+    });
   });
 
   describe("giới hạn số lần thử", () => {

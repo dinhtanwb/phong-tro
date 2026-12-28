@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { cleanDraft, EMPTY_DRAFT, MAX_DESCRIPTION_LENGTH } from "@/core/listings/draft";
 import type { ListingDraftStore } from "@/core/listings/ports";
+import { removeDraft } from "@/core/listings/remove-draft";
 import { MAX_DRAFTS, saveDraft } from "@/core/listings/save-draft";
 
 const landlord = { id: "an", role: "landlord" as const };
@@ -37,4 +38,13 @@ test("người thuê, admin và khách không lưu được", async () => {
   for (const role of ["renter", "admin"] as const) expect(await saveDraft(drafts, { id: "x", role }, "cu", EMPTY_DRAFT)).toEqual({ status: "wrong_role" });
   expect(drafts.create).not.toHaveBeenCalled();
   expect(drafts.update).not.toHaveBeenCalled();
+});
+
+test("chỉ chủ trọ đang đăng nhập xóa được nháp của mình", async () => {
+  const drafts = { remove: vi.fn<ListingDraftStore["remove"]>(async () => {}) };
+  expect(await removeDraft(drafts, null, "cu")).toBe("sign_in");
+  expect(await removeDraft(drafts, { id: "x", role: "renter" }, "cu")).toBe("wrong_role");
+  expect(drafts.remove).not.toHaveBeenCalled();
+  expect(await removeDraft(drafts, landlord, "cu")).toBe("removed");
+  expect(drafts.remove).toHaveBeenCalledWith("an", "cu");
 });

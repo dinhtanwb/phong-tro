@@ -1,15 +1,35 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getDrafts } from "@/server/container";
+import { formatDate } from "../labels";
 import { requirePage } from "../require-page";
+import { RemoveDraftButton } from "./remove-draft-button";
 
 export const metadata: Metadata = { title: "Tin của tôi | Phòng trọ TP.HCM" };
 
 export default async function MyListingsPage() {
-  await requirePage("/tin-cua-toi");
+  const user = await requirePage("/tin-cua-toi");
+  const drafts = await getDrafts().list(user.id);
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
       <h1 className="text-2xl font-bold">Tin của tôi</h1>
       <Link href="/tin-cua-toi/dang-tin" className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Đăng tin mới</Link>
+      <h2 className="mt-8 text-lg font-bold">Bản nháp</h2>
+      {drafts.length === 0 && <p className="mt-2 text-muted">Bạn chưa có bản nháp nào.</p>}
+      <ul className="mt-3 grid gap-3 empty:hidden">
+        {drafts.map(({ id, title, updatedAt }) => {
+          const name = title || "Chưa đặt tiêu đề";
+          return (
+            <li key={id} className="flex items-center gap-2 rounded-lg border border-line bg-white pl-4 pr-1">
+              <Link href={`/tin-cua-toi/dang-tin/${id}`} className="min-w-0 flex-1 py-3 hover:text-brand">
+                <span className="block break-words font-semibold">{name}</span>
+                <span className="block text-sm text-muted">Sửa lần cuối {formatDate(updatedAt)}, bấm để viết tiếp</span>
+              </Link>
+              <RemoveDraftButton id={id} title={name} />
+            </li>
+          );
+        })}
+      </ul>
     </main>
   );
 }

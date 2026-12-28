@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq } from "drizzle-orm";
 import { cleanDraft } from "../../core/listings/draft";
 import type { ListingDraftStore } from "../../core/listings/ports";
 import type { Database } from "./client";
@@ -25,6 +25,15 @@ export function createListingDraftStore(db: Database): ListingDraftStore {
       if (!isUuid(id)) return null;
       const [row] = await db.select({ values: listingDrafts.values }).from(listingDrafts).where(owned(ownerId, id));
       return row ? cleanDraft(row.values) : null;
+    },
+
+    async list(ownerId) {
+      const rows = await db.select().from(listingDrafts).where(eq(listingDrafts.ownerId, ownerId)).orderBy(desc(listingDrafts.updatedAt));
+      return rows.map(({ id, values, updatedAt }) => ({ id, title: cleanDraft(values).title, updatedAt }));
+    },
+
+    async remove(ownerId, id) {
+      if (isUuid(id)) await db.delete(listingDrafts).where(owned(ownerId, id));
     },
   };
 }

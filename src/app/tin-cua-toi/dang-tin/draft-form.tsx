@@ -1,6 +1,6 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import type { DraftValues } from "@/core/listings/draft";
 import { saveDraftAction, type DraftState } from "./actions";
 import { BasicSection } from "./basic-section";
@@ -16,15 +16,30 @@ const outcomeTexts: Record<NonNullable<DraftState["outcome"]>, string> = {
 export function DraftForm({ id, values, justSaved = false }: { id: string | null; values: DraftValues; justSaved?: boolean }) {
   const [{ outcome }, save, isSaving] = useActionState<DraftState, DraftValues>(saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
 
+  // Có thay đổi chưa lưu thì trình duyệt hỏi lại trước khi đóng hoặc tải lại trang.
+  const isDirty = useRef(false);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (isDirty.current) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+
+  useEffect(() => {
+    if (outcome && outcome !== "saved") isDirty.current = true;
+  }, [outcome]);
+
   // Tự gửi thay vì dùng thuộc tính action: React xóa trắng form sau mỗi action, chủ trọ sẽ mất chữ đang gõ.
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const current = formToDraft(new FormData(event.currentTarget));
+    isDirty.current = false;
     startTransition(() => save(current));
   };
 
   return (
-    <form onSubmit={submit} noValidate className="mt-6 grid gap-8">
+    <form onSubmit={submit} onInput={() => { isDirty.current = true; }} noValidate className="mt-6 grid gap-8">
       <BasicSection values={values} />
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 py-3">
         <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>

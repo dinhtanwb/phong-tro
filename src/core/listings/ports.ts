@@ -47,4 +47,7 @@ export interface ListingDraftStore {
   create(ownerId: string, values: DraftValues): Promise<string>;
   update(ownerId: string, id: string, values: DraftValues): Promise<boolean>;
   find(ownerId: string, id: string): Promise<DraftValues | null>;
+  /** Nháp sửa gần nhất trước. */
+  list(ownerId: string): Promise<{ id: string; title: string; updatedAt: Date }[]>;
+  remove(ownerId: string, id: string): Promise<void>;
 }

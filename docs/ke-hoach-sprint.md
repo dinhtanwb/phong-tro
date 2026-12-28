@@ -112,7 +112,7 @@
 - [ ] **S2-22** Chọn tiện ích và kiểu bếp
 - [ ] **S2-23** Nhập nội quy
 - [ ] **S2-24** Báo lỗi ngay tại trường nhập sai
-- [ ] **S2-25** Lưu nháp tin đang viết +
+- [x] **S2-25** Lưu nháp tin đang viết +
 - [ ] **S2-26** Xem trước rồi gửi duyệt +
 
 ### MR 2.3: Quản lý tin (12 func)
