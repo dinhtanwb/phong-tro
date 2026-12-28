@@ -1,8 +1,10 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { EDITABLE_STATUSES } from "../../core/listings/edit-listing";
 import type { OwnListingStore } from "../../core/listings/ports";
 import type { Database } from "./client";
+import { insertListingParts } from "./listing-parts";
 import { findDetail } from "./listing-repository";
-import { listingImages, listings } from "./schema";
+import { listingAmenities, listingFees, listingImages, listings } from "./schema";
 import { isUuid } from "./uuid";
 
 /** Câu lệnh nào cũng kèm điều kiện chủ sở hữu. */
@@ -29,6 +31,21 @@ export function createOwnListingStore(db: Database): OwnListingStore {
       if (!detail) return null;
       // Lý do của lần từ chối trước không còn đúng khi tin đã sang trạng thái khác.
       return { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail };
+    },
+
+    async update(ownerId, id, { fees, imageKeys, amenityCodes, ...columns }) {
+      if (!isUuid(id)) return false;
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(listings)
+          .set({ ...columns, status: "pending", rejectionReason: null })
+          .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...EDITABLE_STATUSES])))
+          .returning({ id: listings.id });
+        if (!row) return false;
+        for (const table of [listingFees, listingImages, listingAmenities]) await tx.delete(table).where(eq(table.listingId, id));
+        await insertListingParts(tx, id, { fees, imageKeys, amenityCodes });
+        return true;
+      });
     },
   };
 }

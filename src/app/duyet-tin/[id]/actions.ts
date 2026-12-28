@@ -7,13 +7,13 @@ import { getReviews } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 import { readText } from "../../read-text";
 
-const NOT_WAITING = "Tin này không còn chờ duyệt. Có thể người khác vừa xử lý xong.";
+const NOT_WAITING = "Tin này đã được xử lý, hoặc chủ trọ vừa sửa. Bạn tải lại trang để xem bản mới nhất.";
 
-/** Trả về câu báo lỗi. Duyệt được thì về danh sách chờ duyệt. */
-export async function approveListingAction(id: string): Promise<string> {
+/** `seen` là lúc sửa cuối của bản đang xem, tính bằng mili giây. Trả về câu báo lỗi. Duyệt được thì về danh sách chờ duyệt. */
+export async function approveListingAction(id: string, seen: number): Promise<string> {
   let result;
   try {
-    result = await approveListing(getReviews(), await getCurrentUser(), String(id));
+    result = await approveListing(getReviews(), await getCurrentUser(), String(id), new Date(Number(seen)));
   } catch (error) {
     console.error("Duyệt tin lỗi:", error instanceof Error ? error.message : "không rõ");
     return "Chưa duyệt được. Bạn thử lại sau ít phút.";
@@ -30,12 +30,12 @@ export async function approveListingAction(id: string): Promise<string> {
 export type RejectState = { attempt: number; reason: string; reasonError?: string; error?: string };
 
 /** Từ chối được thì về danh sách chờ duyệt. */
-export async function rejectListingAction(id: string, previous: RejectState, form: FormData): Promise<RejectState> {
+export async function rejectListingAction(id: string, seen: number, previous: RejectState, form: FormData): Promise<RejectState> {
   const reason = readText(form, "reason");
   const state = { attempt: previous.attempt + 1, reason };
   let result;
   try {
-    result = await rejectListing(getReviews(), await getCurrentUser(), String(id), reason);
+    result = await rejectListing(getReviews(), await getCurrentUser(), String(id), new Date(Number(seen)), reason);
   } catch (error) {
     console.error("Từ chối tin lỗi:", error instanceof Error ? error.message : "không rõ");
     return { ...state, error: "Chưa từ chối được. Bạn thử lại sau ít phút." };

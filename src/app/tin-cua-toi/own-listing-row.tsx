@@ -1,13 +1,14 @@
 import Link from "next/link";
+import { isEditable } from "@/core/listings/edit-listing";
 import type { OwnListing } from "@/core/listings/types";
 import { formatDate, formatVnd, listingStatusLabels } from "../labels";
 
 export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imageUrl: string | null }) {
   const { id, title, status, monthlyRent, street, ward, createdAt } = listing;
   return (
-    <li>
+    <li className="rounded-lg border border-line bg-white">
       {/* Tin chưa hiển thị thì trang công khai không mở được, nên xem ở trang riêng của chủ trọ. */}
-      <Link href={status === "published" ? `/phong/${id}` : `/tin-cua-toi/${id}`} className="flex gap-3 rounded-lg border border-line bg-white p-3 hover:text-brand">
+      <Link href={status === "published" ? `/phong/${id}` : `/tin-cua-toi/${id}`} className="flex gap-3 p-3 hover:text-brand">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {imageUrl && <img src={imageUrl} alt="" className="size-20 shrink-0 rounded-md object-cover" />}
         <span className="min-w-0 flex-1">
@@ -21,6 +22,9 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
           {status === "rejected" && <span className="mt-1 block text-sm font-medium text-red-700">Bấm để xem lý do</span>}
         </span>
       </Link>
+      {isEditable(status) && (
+        <Link href={`/tin-cua-toi/${id}/sua`} aria-label={`Sửa tin ${title}`} className="flex min-h-12 items-center justify-center border-t border-line font-semibold text-brand">Sửa tin</Link>
+      )}
     </li>
   );
 }

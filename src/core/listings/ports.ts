@@ -65,6 +65,8 @@ export interface OwnListingStore {
   list(ownerId: string): Promise<OwnListing[]>;
   /** `rejectionReason` chỉ có khi tin đang bị từ chối. */
   find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
+  /** Thay toàn bộ nội dung và chuyển tin về chờ duyệt. Trả về false nếu không phải tin của `ownerId` hoặc tin không ở trạng thái sửa được. */
+  update(ownerId: string, id: string, listing: NewListing): Promise<boolean>;
 }
 
 /** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
@@ -73,10 +75,10 @@ export interface ReviewStore {
   listPending(): Promise<PendingListing[]>;
   /** null nếu tin không còn chờ duyệt. */
   findPending(id: string): Promise<ListingDetail | null>;
-  /** Cho tin hiển thị. Trả về false nếu tin không còn chờ duyệt. */
-  approve(id: string): Promise<boolean>;
-  /** Từ chối và lưu lý do. Trả về false nếu tin không còn chờ duyệt. */
-  reject(id: string, reason: string): Promise<boolean>;
+  /** Cho tin hiển thị. `seen` là updatedAt của bản admin đã xem. Trả về false nếu tin không còn chờ duyệt hoặc đã được sửa sau đó. */
+  approve(id: string, seen: Date): Promise<boolean>;
+  /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */
+  reject(id: string, seen: Date, reason: string): Promise<boolean>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

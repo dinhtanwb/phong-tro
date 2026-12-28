@@ -2,7 +2,8 @@ import { and, desc, eq } from "drizzle-orm";
 import { cleanDraft } from "../../core/listings/draft";
 import type { ListingDraftStore } from "../../core/listings/ports";
 import type { Database } from "./client";
-import { listingAmenities, listingDrafts, listingFees, listingImages, listings } from "./schema";
+import { insertListingParts } from "./listing-parts";
+import { listingDrafts, listings } from "./schema";
 import { isUuid } from "./uuid";
 
 /** Câu lệnh nào cũng kèm điều kiện chủ sở hữu. */
@@ -46,9 +47,7 @@ export function createListingDraftStore(db: Database): ListingDraftStore {
         const { fees, imageKeys, amenityCodes, ...columns } = listing;
         const [row] = await tx.insert(listings).values({ ...columns, ownerId, status: "pending" }).returning({ id: listings.id });
         const listingId = row!.id;
-        if (fees.length) await tx.insert(listingFees).values(fees.map((fee) => ({ listingId, ...fee })));
-        if (imageKeys.length) await tx.insert(listingImages).values(imageKeys.map((storageKey, position) => ({ listingId, storageKey, position })));
-        if (amenityCodes.length) await tx.insert(listingAmenities).values(amenityCodes.map((amenityCode) => ({ listingId, amenityCode })));
+        await insertListingParts(tx, listingId, { fees, imageKeys, amenityCodes });
         await tx.delete(listingDrafts).where(owned(ownerId, id));
         return listingId;
       });

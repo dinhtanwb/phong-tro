@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import type { ReviewStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
@@ -8,10 +8,12 @@ import { isUuid } from "./uuid";
 const isWaiting = and(eq(listings.status, "pending"), eq(listings.isSample, false))!;
 
 export function createReviewStore(db: Database): ReviewStore {
-  /** Chỉ đổi được tin còn chờ duyệt, nên hai admin xử lý cùng lúc thì chỉ người đầu tiên thành công. */
-  async function decide(id: string, change: { status: "published" } | { status: "rejected"; rejectionReason: string }) {
-    if (!isUuid(id)) return false;
-    return (await db.update(listings).set(change).where(and(eq(listings.id, id), isWaiting)).returning({ id: listings.id })).length > 0;
+  /** Chỉ đổi được tin còn chờ duyệt và chưa bị sửa từ lúc admin mở xem, nên hai admin xử lý cùng lúc thì chỉ người đầu tiên thành công. */
+  async function decide(id: string, seen: Date, change: { status: "published" } | { status: "rejected"; rejectionReason: string }) {
+    if (!isUuid(id) || Number.isNaN(seen.getTime())) return false;
+    // PostgreSQL lưu tới phần triệu giây, Date của JavaScript chỉ tới phần nghìn.
+    const isSeenVersion = sql`date_trunc('milliseconds', ${listings.updatedAt}) = ${seen.toISOString()}::timestamptz`;
+    return (await db.update(listings).set(change).where(and(eq(listings.id, id), isWaiting, isSeenVersion)).returning({ id: listings.id })).length > 0;
   }
 
   return {
@@ -29,8 +31,8 @@ export function createReviewStore(db: Database): ReviewStore {
 
     findPending: (id) => findDetail(db, id, isWaiting),
 
-    approve: (id) => decide(id, { status: "published" }),
+    approve: (id, seen) => decide(id, seen, { status: "published" }),
 
-    reject: (id, reason) => decide(id, { status: "rejected", rejectionReason: reason }),
+    reject: (id, seen, reason) => decide(id, seen, { status: "rejected", rejectionReason: reason }),
   };
 }

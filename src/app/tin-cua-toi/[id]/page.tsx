@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { isEditable } from "@/core/listings/edit-listing";
 import { toDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingStatus } from "@/core/listings/types";
 import { getContainer, getOwnListings } from "@/server/container";
 import { listingStatusLabels } from "../../labels";
 import { ListingView } from "../../phong/[id]/listing-view";
 import { requirePage } from "../../require-page";
+import { RejectionReason } from "../rejection-reason";
 
 export const metadata: Metadata = { title: "Xem tin của tôi | Phòng trọ TP.HCM" };
 
@@ -29,11 +31,9 @@ export default async function OwnListingPage({ params }: PageProps<"/tin-cua-toi
       <div role="status" className="mb-6 mt-2 rounded-lg border border-line bg-white p-4">
         <p className="font-semibold">{listingStatusLabels[found.status]}</p>
         <p className="text-muted">{statusNotes[found.status]}</p>
-        {found.rejectionReason && (
-          <>
-            <p className="mt-3 text-sm font-medium">Lý do từ chối</p>
-            <p className="whitespace-pre-line break-words">{found.rejectionReason}</p>
-          </>
+        <RejectionReason reason={found.rejectionReason} />
+        {isEditable(found.status) && (
+          <Link href={`/tin-cua-toi/${id}/sua`} className="mt-3 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Sửa tin</Link>
         )}
       </div>
       <ListingView listing={toDetailData(found.detail, getContainer().images)} isPreview />

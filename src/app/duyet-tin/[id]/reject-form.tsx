@@ -7,8 +7,8 @@ import { rejectListingAction, type RejectState } from "./actions";
 
 const INITIAL: RejectState = { attempt: 0, reason: "" };
 
-export function RejectForm({ id }: { id: string }) {
-  const [state, reject, isPending] = useActionState(rejectListingAction.bind(null, id), INITIAL);
+export function RejectForm({ id, seen }: { id: string; seen: number }) {
+  const [state, reject, isPending] = useActionState(rejectListingAction.bind(null, id, seen), INITIAL);
   const formRef = useFocusInvalid(state.attempt);
   return (
     <details>

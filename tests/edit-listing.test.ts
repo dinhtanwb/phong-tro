@@ -1,0 +1,88 @@
+import { expect, test, vi } from "vitest";
+import { cleanDraft, type DraftValues } from "@/core/listings/draft";
+import { editListing, listingToDraft } from "@/core/listings/edit-listing";
+import { newImageKey } from "@/core/listings/images";
+import type { OwnListingStore, RemoveImages } from "@/core/listings/ports";
+import { draftToListing } from "@/core/listings/submit-draft";
+import type { ListingDetail, ListingStatus } from "@/core/listings/types";
+
+const actor = { id: "11111111-1111-4111-8111-111111111111", role: "landlord" as const, emailVerified: true, phone: "0901234567" };
+const amenities = [{ code: "wifi", name: "Wifi" }, { code: "kitchen_private", name: "Bếp riêng" }];
+const known = { wards: ["Phường A", "Phường B"], amenities: amenities.map(({ code }) => code) };
+const [first, second, third, fourth] = [1, 2, 3, 4].map(() => newImageKey(actor.id, "image/jpeg")) as [string, string, string, string];
+const detail: ListingDetail = {
+  id: "tin", title: "Căn hộ mini gần trường", description: "Phòng thoáng, có cửa sổ, gần chợ và trạm xe buýt.", houseRules: "Giữ yên lặng",
+  roomType: "mini_apartment", monthlyRent: 3_500_000, deposit: 0, areaSqm: 20, bedrooms: 2, maxOccupants: 3, houseNumber: "12/5",
+  street: "Lý Thường Kiệt", ward: "Phường A", legacyArea: "Quận 10", latitude: 10.77, longitude: 106.65, isVerified: false, isSample: false,
+  createdAt: new Date(0), updatedAt: new Date(0), landlordName: "An", landlordPhone: actor.phone,
+  fees: [{ type: "electricity", unit: "per_kwh", amount: 3500 }, { type: "water", unit: "per_m3", amount: 0 }],
+  imageKeys: [first, second, third, fourth], amenities: ["Wifi", "Bếp riêng"],
+};
+const values = listingToDraft(detail, amenities);
+
+const setup = ({ status = "published" as ListingStatus, owned = true, updated = true } = {}) => ({
+  own: {
+    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail } : null)),
+    update: vi.fn<OwnListingStore["update"]>(async () => updated),
+  },
+  removeImages: vi.fn<RemoveImages>(async () => {}),
+});
+const edit = (deps: ReturnType<typeof setup>, change: Partial<DraftValues> = {}, who: Parameters<typeof editListing>[1] = actor) =>
+  editListing(deps, who, "tin", cleanDraft({ ...values, ...change }), known);
+
+test("mở form sửa rồi lưu ngay thì nội dung không đổi", () => {
+  expect(values).toMatchObject({ monthlyRent: "3.500.000", deposit: "", electricityAmount: "3.500", waterUnit: "mien_phi", waterAmount: "", parkingUnit: "" });
+  const { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea, fees, imageKeys } = detail;
+  expect(draftToListing(values, known)).toEqual({
+    title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea, fees, imageKeys,
+    latitude: null, longitude: null, amenityCodes: ["wifi", "kitchen_private"],
+  });
+});
+
+test.each(["pending", "published", "rejected"] as const)("chủ tin sửa được tin %s", async (status) => {
+  const deps = setup({ status });
+  expect(await edit(deps, { monthlyRent: "4.000.000", images: [second, first, third] })).toBe("sent");
+  expect(deps.own.update).toHaveBeenCalledWith(actor.id, "tin", expect.objectContaining({ monthlyRent: 4_000_000, imageKeys: [second, first, third] }));
+  expect(deps.removeImages).toHaveBeenCalledWith([fourth]);
+});
+
+test("giữ vị trí khi địa chỉ không đổi, bỏ vị trí khi đổi địa chỉ", async () => {
+  const deps = setup();
+  await edit(deps, { title: "Tiêu đề mới cho phòng" });
+  expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: 10.77, longitude: 106.65 });
+  for (const change of [{ ward: "Phường B" }, { street: "Tô Hiến Thành" }, { houseNumber: "" }]) {
+    await edit(deps, change);
+    expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: null, longitude: null });
+  }
+});
+
+test.each([
+  [null, "sign_in"], [{ ...actor, role: "renter" as const }, "wrong_role"], [{ ...actor, phone: null }, "not_ready"], [{ ...actor, emailVerified: false }, "not_ready"],
+])("không sửa được khi chưa đủ điều kiện %#", async (who, status) => {
+  const deps = setup();
+  expect(await edit(deps, {}, who)).toBe(status);
+  expect(deps.own.update).not.toHaveBeenCalled();
+});
+
+test("không sửa được tin của người khác, kể cả admin, và tin đã ẩn hoặc đã cho thuê", async () => {
+  for (const [deps, who] of [
+    [setup({ owned: false }), actor], [setup({ owned: false }), { ...actor, role: "admin" as const }], [setup({ status: "hidden" }), actor], [setup({ status: "rented" }), actor],
+  ] as const) {
+    expect(await edit(deps, {}, who)).toBe("not_found");
+    expect(deps.own.update).not.toHaveBeenCalled();
+  }
+});
+
+test("thiếu thông tin hoặc dùng ảnh của người khác thì không lưu", async () => {
+  const deps = setup();
+  expect(await edit(deps, { title: "" })).toBe("incomplete");
+  const theirs = newImageKey("22222222-2222-4222-8222-222222222222", "image/jpeg");
+  expect(await edit(deps, { images: [first, second, theirs] })).toBe("incomplete");
+  expect(deps.own.update).not.toHaveBeenCalled();
+});
+
+test("lưu không thành công thì không xóa ảnh cũ", async () => {
+  const deps = setup({ updated: false });
+  expect(await edit(deps, { images: [first, second, third] })).toBe("not_found");
+  expect(deps.removeImages).not.toHaveBeenCalled();
+});

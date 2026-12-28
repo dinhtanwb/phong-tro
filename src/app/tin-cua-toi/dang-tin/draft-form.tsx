@@ -18,20 +18,25 @@ import type { UploadedPhoto } from "./upload-photo";
 import { useArea } from "./use-area";
 
 const failureTexts = {
+  not_editable: "Không tìm thấy tin này, hoặc tin không còn sửa được.",
   not_found: "Không tìm thấy bản nháp này, có thể bạn đã xóa nó.",
   too_many: "Bạn có quá nhiều bản nháp. Xóa bớt rồi lưu lại.",
   failed: "Chưa lưu được. Bạn thử lại sau ít phút.",
+  not_ready: "Bạn cần xác nhận email và thêm số điện thoại ở trang Tài khoản trước.",
+  incomplete: "Chưa lưu được vì còn chỗ thiếu hoặc sai. Bạn kiểm tra lại các ô.",
 };
 
 /** Các danh mục lấy từ máy chủ. */
 export type DraftOptions = { wards: string[]; kitchens: Choice[]; amenities: Choice[] };
 
-export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false }: {
+export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false, editAction }: {
   id: string | null; values: DraftValues; photos?: UploadedPhoto[]; options: DraftOptions; justSaved?: boolean;
   /** Vừa bấm "Xem trước và gửi" ở nháp mới: hiện lỗi ngay khi mở. */
   startChecked?: boolean;
+  /** Có khi sửa tin đã gửi: không có bản nháp, chỉ lưu khi mọi ô đều đúng. */
+  editAction?: (previous: DraftState, request: SaveRequest) => Promise<DraftState>;
 }) {
-  const [{ outcome }, save, isSaving] = useActionState<DraftState, SaveRequest>(saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
+  const [{ outcome }, save, isSaving] = useActionState<DraftState, SaveRequest>(editAction ?? saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
   const formRef = useRef<HTMLFormElement>(null);
   const [ward, setWard] = useState(values.ward);
   const area = useArea(ward);
@@ -94,18 +99,20 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const check = submitter?.value === "kiem_tra";
+    const check = editAction !== undefined || submitter?.value === "kiem_tra";
     const next = read(event.currentTarget);
-    isDirty.current = false;
     setCurrent(next);
     if (check) setChecks((times) => times + 1);
+    if (editAction && Object.keys(draftErrors(next, options.wards)).length > 0) return;
+    isDirty.current = false;
     startTransition(() => save({ values: next, check }));
   };
 
   let status = "";
   if (!isSaving && outcome === "saved") {
     status = checks === 0 ? "Đã lưu nháp." : errorCount > 0 ? `Đã lưu nháp. Còn ${errorCount} chỗ cần sửa.` : "Đã lưu nháp. Thông tin đã đủ.";
-  } else if (!isSaving && outcome && outcome !== "saved") status = failureTexts[outcome];
+  } else if (editAction && checks > 0 && errorCount > 0) status = `Chưa lưu. Còn ${errorCount} chỗ cần sửa.`;
+  else if (!isSaving && outcome && outcome !== "saved") status = failureTexts[outcome === "not_found" && editAction ? "not_editable" : outcome];
 
   return (
     <ShownErrors value={shown}>
@@ -131,12 +138,18 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
         <RulesSection values={values} />
         <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <button disabled={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
-              {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
+          {editAction ? (
+            <button disabled={isWaiting} className="h-12 w-full rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">
+              {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu và gửi duyệt"}
             </button>
-            <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Xem trước và gửi</button>
-          </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              <button disabled={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
+                {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
+              </button>
+              <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Xem trước và gửi</button>
+            </div>
+          )}
         </div>
       </form>
     </ShownErrors>
