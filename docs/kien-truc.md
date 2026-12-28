@@ -1,0 +1,45 @@
+# Kiến trúc: nhà cung cấp phải thay được
+
+## Nguyên tắc
+
+Supabase là nơi thuê PostgreSQL, không phải nền tảng của ứng dụng. Ta chỉ dùng phần có chuẩn chung.
+
+| Nhu cầu | Cách làm | Không dùng |
+|---|---|---|
+| Dữ liệu | PostgreSQL qua chuỗi kết nối, Drizzle ORM | `supabase-js`, Data API |
+| Cấu trúc bảng | File SQL trong `db/migrations` | Sửa bảng bằng tay trên trang quản trị |
+| Phân quyền | Kiểm tra trong `src/core`, chạy trên máy chủ | RLS dựa vào `auth.uid()` |
+| Đăng nhập (Sprint 3) | Thư viện lưu người dùng trong PostgreSQL của mình, dự kiến Better Auth | Supabase Auth |
+| Lưu ảnh (Sprint 3) | Giao thức S3, dữ liệu chỉ lưu khóa ảnh | SDK Storage |
+| Thời gian thực, hàm nền | Chưa cần | Realtime, Edge Functions |
+
+## Các lớp
+
+```
+src/app             giao diện, chỉ gọi core và container
+src/server          container.ts, nơi duy nhất ghép core với nhà cung cấp
+src/core            nghiệp vụ và các "port" (interface), không biết đến vendor
+src/infrastructure  adapter: PostgreSQL, địa chỉ ảnh
+```
+
+ESLint báo lỗi nếu `app` hoặc `core` import thư viện của vendor. Import `@supabase/*` bị chặn trong toàn bộ `src` và `scripts`.
+CI chạy test trên PostgreSQL gốc, không phải Supabase.
+
+## Bảng nằm trong schema `app`
+
+Data API của Supabase mặc định công khai schema `public`. Để bảng trong `app` thì chúng không lộ qua API đó.
+Không thêm `app` vào danh sách schema công khai trên trang quản trị.
+
+## Đổi nhà cung cấp
+
+**Sang PostgreSQL khác** (Neon, RDS, tự cài):
+1. `pg_dump --schema=app --schema=drizzle --no-owner --no-privileges` từ nơi cũ, rồi khôi phục ở nơi mới.
+2. Đổi `DATABASE_URL` và `DATABASE_MIGRATION_URL`.
+3. Không phải sửa code.
+
+**Sang loại cơ sở dữ liệu khác** (MySQL, MongoDB): viết lại phần trong `src/infrastructure/postgres` theo các port ở `src/core`, rồi thay tại `container.ts`. Phải viết lại migration và chuyển dữ liệu.
+
+## Cái giá phải trả
+
+- Phải tự làm đăng nhập và phân quyền, tốn công hơn dùng sẵn Supabase.
+- Không có RLS làm lớp chặn thứ hai. Vì vậy mỗi chức năng sửa dữ liệu phải có test "người khác không sửa được".

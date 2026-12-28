@@ -1,0 +1,182 @@
+# PRD: Web tìm phòng trọ TP.HCM (bản demo)
+
+> Trạng thái: bản nháp 3. Các mục ghi **[Giả định]** là đề xuất, cần bạn xác nhận hoặc sửa.
+
+## 1. Mục tiêu
+
+Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đúng nhu cầu, thấy rõ tổng chi phí mỗi tháng và biết tin nào đã được kiểm tra.
+
+- **Giai đoạn 1 (tài liệu này):** đồ án demo, dùng dữ liệu mẫu.
+- **Giai đoạn 2:** chạy thật, nếu demo đạt các tiêu chí ở mục 10.
+
+**Điểm khác biệt [Giả định]:** hiện tổng chi phí thật, có nhãn "Đã xác minh", tìm theo trường đại học.
+
+## 2. Người dùng
+
+| Vai trò | Nhu cầu chính |
+|---|---|
+| Người thuê (sinh viên, người đi làm) | Tìm phòng vừa túi tiền, gần chỗ học/làm, không bị lừa |
+| Chủ trọ | Đăng tin nhanh, có người liên hệ, dễ báo hết phòng |
+| Admin | Duyệt tin, xử lý báo cáo |
+
+## 3. Phạm vi
+
+**Có trong demo**
+- Tìm kiếm, lọc, xem danh sách và bản đồ
+- Trang chi tiết phòng, tính tổng chi phí mỗi tháng
+- Đăng ký, đăng nhập, lưu tin yêu thích
+- Chủ trọ đăng và quản lý tin
+- Admin duyệt tin và xử lý báo cáo
+
+**Chưa làm**
+- Đặt cọc hoặc thanh toán online
+- Chat trong app (thay bằng gọi điện / Zalo)
+- App mobile riêng (web phải chạy tốt trên điện thoại)
+- Gợi ý bằng AI, tìm người ở ghép
+- Thu thập ảnh CCCD
+
+## 4. Yêu cầu chức năng
+
+### Epic 1: Nền tảng và tài khoản
+- **1.1** Khởi tạo dự án, cơ sở dữ liệu, dữ liệu mẫu, deploy tự động.
+- **1.2** Đăng ký/đăng nhập bằng email, chọn vai trò người thuê hoặc chủ trọ.
+  - Không thể tự chọn vai trò admin.
+  - Người chưa đăng nhập vẫn tìm và xem phòng được.
+
+### Epic 2: Tìm phòng
+- **2.1** Danh sách phòng, có phân trang.
+  - Chỉ hiện tin đã duyệt và còn phòng.
+- **2.2** Lọc theo giá, diện tích, khu vực, loại phòng, tiện ích.
+  - Kết hợp được nhiều bộ lọc.
+  - Bộ lọc nằm trên URL để chia sẻ được.
+  - Không có kết quả thì gợi ý nới bộ lọc.
+- **2.3** Tìm theo trường đại học, sắp xếp theo khoảng cách.
+  - Ghi rõ đây là khoảng cách đường chim bay.
+- **2.4** Xem kết quả trên bản đồ, bấm ghim để xem tóm tắt.
+
+### Epic 3: Chi tiết phòng
+- **3.1** Hiện ảnh, giá, diện tích, địa chỉ, tiện ích, nội quy, ngày cập nhật.
+- **3.2** Tính tổng chi phí mỗi tháng.
+  - Người dùng nhập số kWh điện, lượng nước, số xe, số người ở.
+  - Tổng = tiền phòng + điện + nước + gửi xe + internet + phí dịch vụ.
+  - Tiền cọc hiện riêng, không cộng vào chi phí hằng tháng.
+- **3.3** Nút gọi điện và mở Zalo.
+- **3.4** Lưu tin yêu thích (cần đăng nhập).
+- **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo.
+
+### Epic 4: Chủ trọ
+- **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ, vị trí trên bản đồ.
+  - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
+  - Tin mới ở trạng thái "Chờ duyệt".
+- **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
+  - Chủ trọ chỉ sửa được tin của mình.
+  - Sửa giá, địa chỉ hoặc ảnh thì tin phải duyệt lại.
+
+### Epic 5: Admin
+- **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.
+- **5.2** Gắn hoặc gỡ nhãn "Đã xác minh".
+  - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
+- **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
+
+## 5. Dữ liệu chính
+
+- **profiles:** id, họ tên, số điện thoại, vai trò
+- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
+- **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
+- **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
+- **amenities**, **listing_amenities:** tiện ích
+- **universities:** tên, cơ sở, vĩ độ, kinh độ
+- **favorites:** người dùng, tin
+- **reports:** tin, người báo, lý do, mô tả, trạng thái
+
+**Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
+
+**Lưu ý địa chỉ:** từ 7/2025 TP.HCM không còn cấp quận và nhiều phường đã sáp nhập. Lưu cả phường hiện hành lẫn tên khu vực cũ (ví dụ "Quận 10"), và cho tìm theo cả hai.
+
+## 6. Công nghệ (đã chốt)
+
+- Next.js + TypeScript, Tailwind CSS
+- PostgreSQL, truy cập bằng Drizzle ORM. Supabase chỉ là nơi thuê PostgreSQL, thay được bằng nhà cung cấp khác
+- Đăng nhập (Sprint 3): thư viện lưu người dùng ngay trong PostgreSQL của mình, dự kiến Better Auth, không dùng Supabase Auth
+- Lưu ảnh (Sprint 3): giao thức S3 chuẩn, không dùng SDK của Supabase
+- Không dùng: Data API, Realtime, Edge Functions, Supabase Auth
+- Leaflet + OpenStreetMap cho bản đồ
+- Deploy: Netlify, tự động từ GitHub
+
+## 7. Yêu cầu phi chức năng
+
+- Dùng tốt trên màn hình rộng 360px.
+- Trang danh sách hiện nội dung chính trong khoảng 3 giây trên mạng 4G.
+- Phân quyền được kiểm tra trên máy chủ, trong lớp nghiệp vụ, và câu lệnh sửa dữ liệu luôn kèm điều kiện chủ sở hữu. Không chỉ ẩn nút trên giao diện.
+- Trình duyệt không bao giờ kết nối thẳng tới cơ sở dữ liệu.
+- Code nghiệp vụ không import thư viện của nhà cung cấp; ESLint tự kiểm tra.
+- Khóa bí mật không nằm trong code hoặc trên trình duyệt.
+- Giao diện tiếng Việt, giá theo định dạng 3.500.000 đ.
+
+## 8. Dữ liệu demo
+
+- 60 phòng mẫu, 5 chủ trọ, 8 trường đại học **[Giả định]**.
+- Phạm vi: TP.HCM. Demo dùng địa bàn TP.HCM trước sáp nhập 7/2025 **[Giả định]**; cấu trúc dữ liệu vẫn cho phép mở rộng ra Bình Dương và Bà Rịa - Vũng Tàu cũ.
+- Phòng mẫu tập trung quanh 8 trường, không rải đều, để tìm ở khu vực nào cũng có đủ kết quả.
+- Tên và số điện thoại là giả; nút liên hệ không được gọi tới người thật.
+- Không sao chép tin hoặc ảnh từ web khác. Dùng ảnh tự chụp hoặc ảnh có giấy phép.
+- Trang web ghi rõ "Dữ liệu minh họa". Tin mẫu có cờ riêng để xóa hết khi chạy thật.
+
+## 9. Kế hoạch sprint
+
+Làm một mình, không có hạn chót. Mỗi sprint dự kiến 2 tuần **[Giả định]**, riêng Sprint 0 là 1 tuần.
+
+| Sprint | Mục tiêu | Story | Xong khi |
+|---|---|---|---|
+| 0 | Nền móng | 1.1 | Có link web công khai, cơ sở dữ liệu và 60 phòng mẫu |
+| 1 | Tìm và xem phòng | 2.1, 2.2, 3.1, 3.3 | Người lạ mở link, lọc và xem được phòng trên điện thoại |
+| 2 | Điểm khác biệt | 3.2, 2.3, 2.4 | Tính được tổng chi phí, tìm được theo trường và bản đồ |
+| 3 | Chủ trọ đăng tin | 1.2, 4.1, 4.2 | Chủ trọ đăng được tin và không sửa được tin của người khác |
+| 4 | Duyệt và tin cậy | 5.1, 5.2, 3.4, 3.5, 5.3 | Chạy trọn luồng đăng, duyệt, tìm thấy, báo cáo |
+| 5 | Dùng thử và quyết định | Sửa lỗi từ người dùng thử | Có kết quả đối chiếu với mục 10 |
+
+**Quy tắc mỗi sprint**
+- Cuối sprint phải có bản chạy được trên link công khai.
+- Không kịp thì chuyển story sang sprint sau, không kéo dài sprint.
+- Ý tưởng mới ghi vào backlog, không chen vào sprint đang chạy.
+- Cuối Sprint 2, cho 3-5 sinh viên xem thử trước khi làm tiếp phần chủ trọ.
+
+**Một story được coi là xong khi**
+- Đạt mọi điều kiện ghi ở mục 4
+- Đã thử trên màn hình điện thoại
+- Có xử lý trạng thái đang tải, trống và lỗi
+- Quyền truy cập dữ liệu đã được kiểm tra
+- Đã deploy
+
+## 10. Khi nào chuyển sang làm thật [Giả định]
+
+**Chất lượng**
+- Luồng "chủ trọ đăng → admin duyệt → người thuê tìm thấy" chạy trọn vẹn, không lỗi.
+- Người dùng không sửa được tin của người khác, kể cả khi gọi thẳng API.
+
+**Nhu cầu**
+- Cho 10 người thuê dùng thử: ít nhất 8 người tự tìm được phòng phù hợp trong 3 phút.
+- Ít nhất 5 chủ trọ thật đồng ý đăng phòng.
+
+**Việc phải thêm trước khi chạy thật**
+- Xóa dữ liệu mẫu, tự đi xác minh các phòng đầu tiên
+- Xác thực số điện thoại, chống spam
+- Sao lưu dữ liệu, theo dõi lỗi
+- Kiểm tra giới hạn sử dụng của dịch vụ bản đồ và các gói miễn phí
+- Điều khoản, chính sách riêng tư; tìm hiểu quy định về thương mại điện tử và dữ liệu cá nhân
+
+## 11. Quyết định đã chốt
+
+| Vấn đề | Quyết định |
+|---|---|
+| Thời hạn | Không có, triển khai theo sprint |
+| Nhân lực | Một người |
+| Công nghệ | Theo mục 6 |
+| Supabase | Chỉ là nhà cung cấp PostgreSQL, phải thay được |
+| Yêu cầu từ trường | Không có |
+| Khu vực | TP.HCM |
+
+## 12. Còn cần xác nhận
+
+1. Số giờ làm được mỗi tuần, để chỉnh độ dài sprint.
+2. Địa bàn demo: TP.HCM trước sáp nhập (đang giả định) hay toàn bộ TP.HCM hiện nay.

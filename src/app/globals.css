@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: system-ui, sans-serif;
+}
+@theme {
+  --color-paper: #f6f7f4;
+  --color-ink: #1d2b28;
+  --color-muted: #5a6a66;
+  --color-line: #dbe1dc;
+  --color-brand: #0b6b57;
+}

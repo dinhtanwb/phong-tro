@@ -1,0 +1,142 @@
+import { sql } from "drizzle-orm";
+import {
+  boolean, check, doublePrecision, index, integer, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
+} from "drizzle-orm/pg-core";
+import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
+
+/**
+ * Dùng schema riêng thay cho "public": Data API của Supabase mặc định công khai
+ * "public", nên bảng ở đây không bị lộ qua API đó. Đây vẫn là PostgreSQL chuẩn.
+ */
+export const app = pgSchema("app");
+
+export const userRole = app.enum("user_role", ["renter", "landlord", "admin"]);
+export const roomType = app.enum("room_type", ROOM_TYPES);
+export const listingStatus = app.enum("listing_status", LISTING_STATUSES);
+export const feeType = app.enum("fee_type", ["electricity", "water", "parking", "internet", "service"]);
+export const feeUnit = app.enum("fee_unit", ["per_kwh", "per_m3", "per_person", "per_vehicle", "per_month"]);
+export const reportReason = app.enum("report_reason", ["wrong_price", "already_rented", "fake_photos", "scam", "other"]);
+export const reportStatus = app.enum("report_status", ["open", "resolved", "dismissed"]);
+
+const timestamps = {
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
+};
+
+export const profiles = app.table("profiles", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  fullName: text("full_name").notNull(),
+  phone: text("phone"),
+  role: userRole("role").notNull().default("renter"),
+  isSample: boolean("is_sample").notNull().default(false),
+  ...timestamps,
+});
+
+export const listings = app.table(
+  "listings",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    roomType: roomType("room_type").notNull(),
+    monthlyRent: integer("monthly_rent").notNull(),
+    deposit: integer("deposit").notNull().default(0),
+    areaSqm: smallint("area_sqm").notNull(),
+    maxOccupants: smallint("max_occupants").notNull(),
+    street: text("street").notNull(),
+    ward: text("ward").notNull(),
+    legacyArea: text("legacy_area").notNull(),
+    latitude: doublePrecision("latitude").notNull(),
+    longitude: doublePrecision("longitude").notNull(),
+    status: listingStatus("status").notNull().default("pending"),
+    rejectionReason: text("rejection_reason"),
+    isVerified: boolean("is_verified").notNull().default(false),
+    isSample: boolean("is_sample").notNull().default(false),
+    ...timestamps,
+  },
+  (t) => [
+    index("listings_status_created_idx").on(t.status, t.createdAt.desc()),
+    index("listings_status_rent_idx").on(t.status, t.monthlyRent),
+    index("listings_owner_idx").on(t.ownerId),
+    check("listings_rent_positive", sql`${t.monthlyRent} > 0`),
+    check("listings_deposit_not_negative", sql`${t.deposit} >= 0`),
+    check("listings_area_positive", sql`${t.areaSqm} > 0`),
+    check("listings_occupants_positive", sql`${t.maxOccupants} > 0`),
+    check("listings_latitude_range", sql`${t.latitude} between -90 and 90`),
+    check("listings_longitude_range", sql`${t.longitude} between -180 and 180`),
+  ],
+);
+
+const listingId = () => uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" });
+
+export const listingFees = app.table(
+  "listing_fees",
+  {
+    listingId: listingId(),
+    type: feeType("type").notNull(),
+    unit: feeUnit("unit").notNull(),
+    amount: integer("amount").notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.listingId, t.type] }),
+    check("listing_fees_amount_not_negative", sql`${t.amount} >= 0`),
+  ],
+);
+
+export const listingImages = app.table(
+  "listing_images",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: listingId(),
+    storageKey: text("storage_key").notNull(),
+    position: smallint("position").notNull(),
+  },
+  (t) => [uniqueIndex("listing_images_position_idx").on(t.listingId, t.position)],
+);
+
+export const amenities = app.table("amenities", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+});
+
+export const listingAmenities = app.table(
+  "listing_amenities",
+  {
+    listingId: listingId(),
+    amenityCode: text("amenity_code").notNull().references(() => amenities.code),
+  },
+  (t) => [primaryKey({ columns: [t.listingId, t.amenityCode] })],
+);
+
+export const universities = app.table("universities", {
+  code: text("code").primaryKey(),
+  name: text("name").notNull(),
+  campus: text("campus").notNull(),
+  latitude: doublePrecision("latitude").notNull(),
+  longitude: doublePrecision("longitude").notNull(),
+});
+
+export const favorites = app.table(
+  "favorites",
+  {
+    profileId: uuid("profile_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+    listingId: listingId(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [primaryKey({ columns: [t.profileId, t.listingId] })],
+);
+
+export const reports = app.table(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    listingId: listingId(),
+    reporterId: uuid("reporter_id").references(() => profiles.id, { onDelete: "set null" }),
+    reason: reportReason("reason").notNull(),
+    details: text("details"),
+    status: reportStatus("status").notNull().default("open"),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
+);
