@@ -53,6 +53,8 @@ const baseColumns = {
   street: listings.street,
   ward: listings.ward,
   legacyArea: listings.legacyArea,
+  latitude: listings.latitude,
+  longitude: listings.longitude,
   isVerified: listings.isVerified,
   createdAt: listings.createdAt,
 };

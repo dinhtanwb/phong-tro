@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { getFilterOptions } from "@/core/listings/get-filter-options";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
+import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
 import { toCardData } from "@/core/listings/listing-card-data";
@@ -11,7 +12,7 @@ import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
-  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0), distanceKm: null,
+  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0), distanceKm: null, latitude: 10.77, longitude: 106.66,
 };
 const images = createImageUrls("https://cdn.example.com/");
 
@@ -186,4 +187,12 @@ test("bán kính chỉ nhận mức có sẵn và chỉ khi đã chọn trườn
   expect(parseFilters({ truong: "uit", ban_kinh: "999" }).radiusKm).toBe(3);
   expect(parseFilters({ ban_kinh: "5" }).radiusKm).toBe(3);
   expect(toQuery(parseFilters({ truong: "uit", ban_kinh: "5" }))).toBe("truong=uit&ban_kinh=5");
+});
+
+test("bản đồ lấy mọi phòng khớp bộ lọc, có giới hạn và có tọa độ", async () => {
+  const asked: unknown[] = [];
+  const listings = fakeListings({ findPublished: async (query) => { asked.push(query); return [{ ...base, coverImageKey: null }]; } });
+  const items = await getListingMap({ listings, images }, { ...NO_FILTERS, area: "Phường B" });
+  expect(asked).toEqual([{ filters: { ...NO_FILTERS, area: "Phường B" }, limit: MAP_LIMIT, offset: 0 }]);
+  expect(items[0]).toMatchObject({ latitude: 10.77, longitude: 106.66 });
 });

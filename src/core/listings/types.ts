@@ -27,6 +27,8 @@ export type ListingSummary = {
   ward: string;
   /** Tên khu vực quen dùng trước 7/2025, ví dụ "Quận 10". */
   legacyArea: string;
+  latitude: number;
+  longitude: number;
   isVerified: boolean;
   createdAt: Date;
   /** Khoảng cách đường chim bay tới trường đang chọn. null nếu không chọn trường. */

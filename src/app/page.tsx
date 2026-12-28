@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter-options";
+import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
   activeGroups, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
@@ -9,6 +10,7 @@ import { FilterForm } from "./filter-form";
 import { formatMillion, formatSize, roomTypeLabels } from "./labels";
 import { RememberList } from "./last-list";
 import { ListingCard } from "./listing-card";
+import { ResultsMap } from "./map/results-map";
 import { RecentlyViewed } from "./recently-viewed";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
@@ -17,9 +19,10 @@ export const dynamic = "force-dynamic";
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const params = await searchParams;
   const filters = parseFilters(params);
-  const [{ total, page, totalPages, items, suggestions }, options] = await Promise.all([
+  const [{ total, page, totalPages, items, suggestions }, options, mapItems] = await Promise.all([
     getListingPage(getContainer(), { page: parsePage(params.trang), filters }),
     getFilterOptions(getContainer()),
+    getListingMap(getContainer(), filters),
   ]);
   const groups = activeGroups(filters);
   const isFiltered = groups.length > 0;
@@ -56,6 +59,18 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </Link>
           </li>
         </ul>
+      )}
+
+      {total > 0 && (
+        <>
+          <ResultsMap
+            items={mapItems} radiusKm={filters.radiusKm}
+            university={options.universities.find((u) => u.code === filters.university)}
+          />
+          {total > MAP_LIMIT && (
+            <p className="mt-2 text-sm text-muted">Bản đồ chỉ hiện {MAP_LIMIT} phòng đầu tiên. Bạn lọc thêm để thấy đủ.</p>
+          )}
+        </>
       )}
 
       {total === 0 ? (
