@@ -99,6 +99,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const rows = await repository.findPublished({ filters: { ...NO_FILTERS, university: "uit", sort: "gan_truong" }, limit: 100, offset: 0 });
       const distances = rows.map((r) => distanceKm(all.find((l) => l.id === r.id)!, uit));
       expect(distances.length).toBeGreaterThan(3);
+      rows.forEach((r, i) => expect(r.distanceKm).toBeCloseTo(distances[i]!, 6));
       expect(distances).toEqual(distances.toSorted((a, b) => a - b));
     });
     test("trường không tồn tại thì không có phòng", async () => {

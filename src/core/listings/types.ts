@@ -29,11 +29,13 @@ export type ListingSummary = {
   legacyArea: string;
   isVerified: boolean;
   createdAt: Date;
+  /** Khoảng cách đường chim bay tới trường đang chọn. null nếu không chọn trường. */
+  distanceKm: number | null;
   /** Khóa ảnh, không phải URL, để đổi nơi lưu ảnh mà không sửa dữ liệu. */
   coverImageKey: string | null;
 };
 
-export type ListingDetail = Omit<ListingSummary, "coverImageKey"> & {
+export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;
   /** Mỗi dòng là một nội quy. Trống nếu chủ trọ chưa ghi. */
   houseRules: string;

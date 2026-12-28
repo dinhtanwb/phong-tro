@@ -93,9 +93,13 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         : undefined,
     );
 
-  const selectSummaries = () =>
+  const selectSummaries = (university?: string) =>
     db
-      .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
+      .select({
+        ...baseColumns,
+        coverImageKey: listingImages.storageKey,
+        distanceKm: university === undefined ? sql<number | null>`null` : distanceTo(university),
+      })
       .from(listings)
       .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
 
@@ -106,7 +110,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
     },
 
     findPublished({ filters, limit, offset }) {
-      return selectSummaries()
+      return selectSummaries(filters.university)
         .where(matches(filters))
         .orderBy(...orderFor(filters), desc(listings.createdAt), desc(listings.id))
         .limit(limit)

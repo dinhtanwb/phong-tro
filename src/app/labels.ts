@@ -44,4 +44,9 @@ export const formatDate = (date: Date) => dateFormat.format(date);
 const millionFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 export const formatMillion = (amount: number) => `${millionFormat.format(amount / 1_000_000)} triệu`;
 
+const kmFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+/** Dưới 1 km thì hiện mét, làm tròn 50 m, vì tọa độ không chính xác hơn mức đó. */
+export const formatDistance = (km: number) =>
+  km < 0.975 ? `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m` : `${kmFormat.format(km)} km`;
+
 export const formatSize = (size: number) => `${size} m²`;

@@ -11,7 +11,7 @@ import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
-  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0),
+  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0), distanceKm: null,
 };
 const images = createImageUrls("https://cdn.example.com/");
 
