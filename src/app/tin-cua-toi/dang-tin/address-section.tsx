@@ -1,8 +1,11 @@
 import type { DraftValues } from "@/core/listings/draft";
 import { Section, SelectField, TextField } from "./fields";
+import { StreetField } from "./street-field";
+import type { Area } from "./use-area";
 
-export function AddressSection({ values, wards, streets, onWardChange }: {
-  values: DraftValues; wards: string[]; streets: string[]; onWardChange: (ward: string) => void;
+export function AddressSection({ values, wards, ward, area, street, onWardChange, onStreetChange }: {
+  values: DraftValues; wards: string[]; ward: string; area: Area; street: string;
+  onWardChange: (ward: string) => void; onStreetChange: (street: string) => void;
 }) {
   const isWard = (name: string) => name.startsWith("Phường ");
   return (
@@ -12,8 +15,7 @@ export function AddressSection({ values, wards, streets, onWardChange }: {
         <optgroup label="Phường">{wards.filter(isWard).map((name) => <option key={name}>{name}</option>)}</optgroup>
         <optgroup label="Xã, đặc khu">{wards.filter((name) => !isWard(name)).map((name) => <option key={name}>{name}</option>)}</optgroup>
       </SelectField>
-      <TextField label="Tên đường" name="street" list="goi-y-duong" defaultValue={values.street} hint="Chỉ ghi tên đường, số nhà ghi ở ô dưới. Đường không có trong gợi ý thì cứ gõ vào." />
-      <datalist id="goi-y-duong">{streets.map((name) => <option key={name} value={name} />)}</datalist>
+      <StreetField key={ward} ward={ward} area={area} street={street} onChange={onStreetChange} />
       <TextField label="Số nhà, hẻm" name="houseNumber" defaultValue={values.houseNumber} hint="Không bắt buộc. Nếu ghi thì ai xem tin cũng thấy. Ví dụ: 12/5" />
       <TextField label="Tên quận, huyện cũ" name="legacyArea" defaultValue={values.legacyArea} hint="Không bắt buộc, để người quen tên cũ dễ nhận ra. Ví dụ: Quận 10" />
     </Section>

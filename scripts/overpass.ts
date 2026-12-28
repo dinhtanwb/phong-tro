@@ -1,5 +1,5 @@
 import wards from "../src/infrastructure/areas/hcmc-wards.json";
-import { toBoundary, type OsmElement } from "./osm";
+import { contains, gapBoundary, toBoundary, type OsmElement } from "./osm";
 import { cleanStreet } from "./osm-streets";
 import type { StreetLine } from "./school-streets";
 
@@ -21,6 +21,9 @@ export async function query(body: string): Promise<OsmElement[]> {
   return elements;
 }
 
+/** Bản đồ chưa có ranh giới xã này (gộp từ Hưng Long, Qui Đức, Đa Phước), nên suy ra từ các khu vực xung quanh. */
+const UNMAPPED = { name: "Xã Hưng Long", box: { south: 10.6, west: 106.58, north: 10.71, east: 106.71 }, inside: { latitude: 10.66, longitude: 106.65 } };
+
 /** Ranh giới TP.HCM và các phường, xã, đặc khu. */
 export async function loadBoundaries() {
   const relations = await query(`relation[boundary=administrative][admin_level~"^[46]$"](${CITY_BOX});out geom;`);
@@ -29,6 +32,11 @@ export async function loadBoundaries() {
   const names = new Set(wards.map(({ name }) => name));
   const found = relations.filter(({ tags }) => tags?.admin_level === "6").map(toBoundary).filter(({ name }) => names.has(name));
   if (found.length < 150) throw new Error(`Chỉ có ranh giới của ${found.length} khu vực.`);
+  if (!found.some(({ name }) => name === UNMAPPED.name)) {
+    const gap = gapBoundary(UNMAPPED.name, [cities[0]!, ...found], UNMAPPED.box);
+    if (!contains(gap, UNMAPPED.inside.latitude, UNMAPPED.inside.longitude)) throw new Error(`Không suy ra được ranh giới ${UNMAPPED.name}.`);
+    found.push(gap);
+  }
   return { city: cities[0]!, wards: found };
 }
 

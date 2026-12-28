@@ -4,7 +4,7 @@ import type { School } from "../src/core/listings/types";
 import streetsByWard from "../src/infrastructure/areas/hcmc-streets.json";
 import { contains, outlineOf } from "./osm";
 import { nameKey, schoolTypeOf, splitCampus, withoutDuplicates } from "./osm-schools";
-import { cleanStreet } from "./osm-streets";
+import { cleanStreet, streetKey } from "./osm-streets";
 import { CITY_BOX, loadBoundaries, loadStreets, query } from "./overpass";
 import { createStreetFinder } from "./school-streets";
 
@@ -31,8 +31,8 @@ const findStreets = createStreetFinder(await loadStreets());
 
 /** Viết tên đường đúng như trong bộ lọc của khu vực đó. Đường không có trong bộ lọc thì bỏ. */
 function toWardStreets(ward: string, names: (string | null)[]): string[] {
-  const known = new Map(((streetsByWard as Record<string, string[]>)[ward] ?? []).map((name) => [name.toLowerCase(), name]));
-  return [...new Set(names.flatMap((name) => known.get(name?.toLowerCase() ?? "") ?? []))];
+  const known = new Map(((streetsByWard as Record<string, string[]>)[ward] ?? []).map((name) => [streetKey(name), name]));
+  return [...new Set(names.flatMap((name) => known.get(streetKey(name ?? "")) ?? []))];
 }
 
 const found = elements.flatMap((element): School[] => {

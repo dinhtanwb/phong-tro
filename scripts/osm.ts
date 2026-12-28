@@ -35,6 +35,19 @@ export function contains({ segments }: Boundary, latitude: number, longitude: nu
   return inside;
 }
 
+const segmentKey = ([x1, y1, x2, y2]: Segment) => (x1 < x2 || (x1 === x2 && y1 < y2) ? [x1, y1, x2, y2] : [x2, y2, x1, y1]).join();
+
+/** Ranh giới của khu vực mà bản đồ chưa vẽ: cạnh chung của hai khu vực triệt tiêu nhau, cạnh còn lẻ trong khung là viền của phần trống. */
+export function gapBoundary(name: string, around: Boundary[], box: { south: number; west: number; north: number; east: number }): Boundary {
+  const odd = new Map<string, Segment>();
+  for (const segment of around.flatMap(({ segments }) => segments)) {
+    const key = segmentKey(segment);
+    if (!odd.delete(key)) odd.set(key, segment);
+  }
+  const isInBox = (x: number, y: number) => x >= box.west && x <= box.east && y >= box.south && y <= box.north;
+  return { name, segments: [...odd.values()].filter(([x1, y1, x2, y2]) => isInBox(x1, y1) && isInBox(x2, y2)) };
+}
+
 export type LatLon = { lat: number; lon: number };
 const METERS_PER_DEGREE = 111_320;
 

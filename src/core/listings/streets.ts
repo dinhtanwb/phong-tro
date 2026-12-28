@@ -6,6 +6,13 @@ export type StreetGroup = { label: string; streets: StreetOption[] };
 /** Bỏ chữ "Đường" ở đầu: "Đường Lý Thường Kiệt" thành "Lý Thường Kiệt". Giữ nguyên "Đường số 5" vì "số 5" không rõ nghĩa. */
 export const streetName = (street: string) => street.normalize("NFC").trim().replace(/^đường\s+(?!số\s|\d)/iu, "");
 
+/** Tên trong danh mục ứng với tên đã nhập, không phân biệt hoa thường và chữ "Đường" ở đầu. */
+export function findStreet(streets: readonly string[], typed: string): string | undefined {
+  const keyOf = (name: string) => name.normalize("NFC").trim().toLocaleLowerCase("vi").replace(/^đường\s+/u, "");
+  const key = keyOf(typed);
+  return streets.find((name) => keyOf(name) === key);
+}
+
 /** Chưa chọn khu vực: các đường đang có phòng, xếp theo khu vực. Đã chọn: mọi đường của khu vực đó, đường có phòng lên trước. */
 export function groupStreets(streets: StreetOption[], { area }: Pick<ListingFilters, "area">): StreetGroup[] {
   if (area === undefined) {
