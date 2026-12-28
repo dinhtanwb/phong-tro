@@ -69,6 +69,16 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
   }, [outcome]);
 
   const read = (form: HTMLFormElement) => formToDraft(new FormData(form));
+  // Trình duyệt điền lại form khi bấm Quay lại, hoặc chủ trọ chọn phường trước khi trang chạy xong: React không nhận được thay đổi đó.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      if (!formRef.current) return;
+      const shownNow = formToDraft(new FormData(formRef.current));
+      setWard(shownNow.ward);
+      setCurrent((previous) => ({ ...shownNow, images: previous.images }));
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const touch = (field: string) => setTouched((previous) => new Set(previous).add(field));
 
   const changeStreet = (next: string) => {

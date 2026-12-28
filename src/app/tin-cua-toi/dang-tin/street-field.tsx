@@ -28,7 +28,6 @@ export function StreetField({ ward, area: { info, isFailed }, street, onChange }
             <select
               // Khi tự nhập, ô chữ bên dưới mới là ô mang tên đường.
               {...(showsInput ? { className: props.className.replace("border-red-700", "border-line"), "aria-label": "Chọn tên đường" } : props)}
-              disabled={!ward && !street && !showsInput}
               value={showsInput ? OTHER : (listed ?? street)}
               onChange={({ target: { value } }) => {
                 setIsTyping(value === OTHER);
