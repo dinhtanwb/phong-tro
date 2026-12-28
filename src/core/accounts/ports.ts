@@ -1,3 +1,4 @@
+import type { RateRule } from "./rate-limit";
 import type { SignUpRole, UserRole } from "./roles";
 
 export interface NewAccount {
@@ -32,4 +33,11 @@ export interface SessionGateway {
   findUser(token: string): Promise<CurrentUser | null>;
   /** Hủy đúng phiên này. Các thiết bị khác của cùng tài khoản vẫn đăng nhập. */
   close(token: string): Promise<void>;
+}
+
+export interface RateLimiter {
+  /** Ghi nhận một lần thử. Trả về null nếu được thử, hoặc thời điểm được thử lại nếu đang bị khóa. */
+  take(key: string, rule: RateRule): Promise<Date | null>;
+  /** Đếm lại từ đầu, dùng khi đã nhập đúng. */
+  clear(key: string): Promise<void>;
 }

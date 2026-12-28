@@ -5,6 +5,7 @@ import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 // Chỉ giữ kết nối khi Next.js nạp lại code lúc phát triển. Không giữ các adapter,
@@ -49,4 +50,10 @@ let accounts: ReturnType<typeof createAccountGateway> | undefined;
 /** Tách khỏi container: thiếu AUTH_SECRET thì chỉ phần tài khoản lỗi, vẫn tìm và xem phòng được. */
 export function getAccounts() {
   return (accounts ??= createAccountGateway(getDatabase(), getAuthSecret()));
+}
+
+let limiter: ReturnType<typeof createRateLimiter> | undefined;
+
+export function getRateLimiter() {
+  return (limiter ??= createRateLimiter(getDatabase()));
 }

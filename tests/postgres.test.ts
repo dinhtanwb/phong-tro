@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm } from "@/core/geo";
@@ -9,11 +9,12 @@ import { KITCHEN_CODES } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
+import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listings, profiles, sessions } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -263,6 +264,35 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.findUser(phone!.token)).toBeNull();
       expect(await gateway.findUser(laptop!.token)).not.toBeNull();
       expect(await gateway.findUser(other!.token)).not.toBeNull();
+    });
+  });
+
+  describe("giới hạn số lần thử", () => {
+    const limiter = createRateLimiter(db);
+    const rule = { max: 3, minutes: 15 };
+    const ago = (minutes: number) => sql`now() - make_interval(mins => ${minutes}::int)`;
+    afterAll(() => db.delete(rateLimits));
+
+    test("gửi cùng lúc vẫn chỉ được đúng số lần cho phép", async () => {
+      const results = await Promise.all(Array.from({ length: 10 }, () => limiter.take("cung-luc", rule)));
+      expect(results.filter((r) => r === null)).toHaveLength(3);
+      expect(await limiter.take("nguoi-khac", rule)).toBeNull();
+    });
+
+    test("thử tiếp khi bị khóa không kéo dài thời gian khóa", async () => {
+      for (let i = 0; i < 3; i++) expect(await limiter.take("khoa", rule)).toBeNull();
+      await db.update(rateLimits).set({ lastAt: ago(10) }).where(eq(rateLimits.key, "khoa"));
+      const first = await limiter.take("khoa", rule);
+      expect((first!.getTime() - Date.now()) / 60_000).toBeCloseTo(5, 0);
+      expect(await limiter.take("khoa", rule)).toEqual(first);
+    });
+
+    test("hết giờ khóa hoặc nhập đúng thì đếm lại từ đầu", async () => {
+      await db.update(rateLimits).set({ lastAt: ago(16) }).where(eq(rateLimits.key, "khoa"));
+      for (let i = 0; i < 3; i++) expect(await limiter.take("khoa", rule)).toBeNull();
+      expect(await limiter.take("khoa", rule)).not.toBeNull();
+      await limiter.clear("khoa");
+      expect(await limiter.take("khoa", rule)).toBeNull();
     });
   });
 

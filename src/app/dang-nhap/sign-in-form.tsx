@@ -13,7 +13,7 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
   const { errors } = state;
 
   useEffect(() => {
-    if (state.errors.form) formRef.current?.querySelector<HTMLInputElement>('[name="mat_khau"]')?.focus();
+    if (state.errors.form || state.errors.lockedMinutes) formRef.current?.querySelector<HTMLInputElement>('[name="mat_khau"]')?.focus();
     else formRef.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
   }, [state]);
 
@@ -31,6 +31,9 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
           error={errors.password && "Bạn chưa nhập mật khẩu."}
         />
         {errors.form && <p role="alert" className="font-medium text-red-700">Email hoặc mật khẩu chưa đúng.</p>}
+        {errors.lockedMinutes && (
+          <p role="alert" className="font-medium text-red-700">Email này đã nhập sai quá nhiều lần. Bạn thử lại sau {errors.lockedMinutes} phút.</p>
+        )}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa đăng nhập được. Bạn thử lại sau ít phút.</p>}
         <button disabled={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white disabled:opacity-60">
           {isPending ? "Đang đăng nhập…" : "Đăng nhập"}

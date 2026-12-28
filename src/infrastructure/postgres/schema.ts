@@ -88,6 +88,17 @@ export const verifications = app.table(
   (t) => [index("verifications_identifier_idx").on(t.identifier)],
 );
 
+/** Đếm số lần thử, ví dụ nhập sai mật khẩu. Khóa gồm loại việc và email. */
+export const rateLimits = app.table(
+  "rate_limits",
+  {
+    key: text("key").primaryKey(),
+    attempts: integer("attempts").notNull().default(1),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("rate_limits_last_at_idx").on(t.lastAt)],
+);
+
 export const listings = app.table(
   "listings",
   {

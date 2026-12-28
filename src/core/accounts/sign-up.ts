@@ -4,7 +4,7 @@ import { isSignUpRole } from "./roles";
 export const MAX_NAME_LENGTH = 100;
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_PASSWORD_LENGTH = 128;
-const MAX_EMAIL_LENGTH = 254;
+export const MAX_EMAIL_LENGTH = 254;
 
 /** Dữ liệu thô từ form: vai trò có thể là bất kỳ chuỗi nào. */
 export type SignUpInput = Omit<NewAccount, "role"> & { role: string };
