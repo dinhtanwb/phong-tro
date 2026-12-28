@@ -21,10 +21,12 @@ type MapViewProps = {
   circle?: MapCircle;
   selectedId?: string;
   onSelect?: (id: string) => void;
+  /** Bản đồ nhỏ nằm giữa trang: trên điện thoại, vuốt một ngón vẫn cuộn trang, hai ngón mới phóng to. */
+  embedded?: boolean;
   className: string;
 };
 
-export function MapView({ label, markers, circle, selectedId, onSelect, className }: MapViewProps) {
+export function MapView({ label, markers, circle, selectedId, onSelect, embedded = false, className }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ L: typeof Leaflet; map: Leaflet.Map } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -37,7 +39,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, classNam
     import("leaflet")
       .then((L) => {
         if (cancelled || !container.current) return;
-        map = L.map(container.current, { scrollWheelZoom: false });
+        map = L.map(container.current, { scrollWheelZoom: false, dragging: !(embedded && L.Browser.mobile) });
         L.tileLayer(TILES.url, { attribution: TILES.attribution, maxZoom: TILES.maxZoom }).addTo(map);
         setLoaded({ L, map });
       })
@@ -47,7 +49,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, classNam
       setLoaded(null);
       map?.remove();
     };
-  }, []);
+  }, [embedded]);
 
   useEffect(() => {
     if (!loaded) return;

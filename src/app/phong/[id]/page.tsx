@@ -14,6 +14,7 @@ import { ShareButton } from "./share-button";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
+import { LocationMap } from "../../map/location-map";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
 const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
@@ -79,6 +80,9 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
             ? `Gồm tiền phòng tháng đầu ${formatVnd(listing.monthlyRent)} và tiền cọc ${formatVnd(listing.deposit)}.`
             : "Chỉ gồm tiền phòng tháng đầu, phòng này không cần cọc."}
         </p>
+      </Section>
+      <Section title="Vị trí">
+        <LocationMap title={listing.title} latitude={listing.latitude} longitude={listing.longitude} />
       </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>

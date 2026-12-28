@@ -74,7 +74,7 @@
 - [x] **S1-34** Bản đồ kết quả
 - [x] **S1-35** Bấm ghim trên bản đồ để xem tóm tắt
 - [x] **S1-36** Chuyển qua lại giữa danh sách và bản đồ
-- [ ] **S1-37** Bản đồ vị trí ở trang chi tiết
+- [x] **S1-37** Bản đồ vị trí ở trang chi tiết
 - [ ] **S1-38** Các trường gần phòng ở trang chi tiết +
 - [ ] **S1-39** Nút chỉ đường tới phòng +
 - [ ] **S1-40** Thanh điều hướng chung cho mọi trang +

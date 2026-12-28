@@ -76,6 +76,7 @@ test("chi tiết phòng giữ thứ tự ảnh, không có thì trả null", asy
   });
   const detail = await getListingDetail({ listings, images }, "1");
   expect(detail?.imageUrls).toEqual(["https://cdn.example.com/b.jpg", "https://cdn.example.com/a.jpg"]);
+  expect(detail).toMatchObject({ latitude: 10.77, longitude: 106.66 });
   expect(detail?.contact).toEqual({ status: "available", landlordName: "Cô Hạnh", phone: "0901234567" });
   expect(await getListingDetail({ listings, images }, "2")).toBeNull();
 });
