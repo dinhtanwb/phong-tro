@@ -1,3 +1,4 @@
+import { shortSchoolName } from "../school-name";
 import type { ListingRepository, WardDirectory } from "./ports";
 import { isKitchenCode, KITCHEN_CODES } from "./types";
 
@@ -21,7 +22,7 @@ export async function getFilterOptions(deps: { listings: ListingRepository; ward
       { label: "Phường", areas: areas.filter(isWard) },
       { label: "Xã, đặc khu", areas: areas.filter((area) => !isWard(area)) },
     ],
-    universities: universities.map((u) => ({ ...u, ward: deps.wards.wardOfUniversity(u.code) })).toSorted(byName),
+    universities: universities.map((u) => ({ ...u, name: shortSchoolName(u.name), ward: deps.wards.wardOfUniversity(u.code) })).toSorted(byName),
     kitchens: KITCHEN_CODES.flatMap((code) => {
       const name = amenities.find((amenity) => amenity.code === code)?.name;
       return name ? [{ code, name }] : [];

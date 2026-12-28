@@ -1,5 +1,6 @@
 import { and, eq, notExists, sql } from "drizzle-orm";
 import type { KitchenCode, RoomType } from "../../core/listings/types";
+import { shortSchoolName } from "../../core/school-name";
 import type { Database } from "./client";
 import * as t from "./schema";
 
@@ -109,7 +110,7 @@ export async function seedSampleData(db: Database) {
       const createdAt = new Date(now - i * 9 * 3_600_000);
       return {
         ownerId: at(owners, i).id,
-        title: `${kind.label} gần ${area.name}`,
+        title: `${kind.label} gần ${shortSchoolName(area.name)}`,
         description: `${kind.label} trên đường ${street}, lối đi riêng, phù hợp sinh viên và người đi làm. Đây là tin minh họa cho bản demo.`,
         houseRules: at(HOUSE_RULES, i),
         roomType: kind.type,
