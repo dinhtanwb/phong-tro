@@ -70,6 +70,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(expected.length).toBeLessThan(54);
     };
 
+    test("từ khóa khớp mọi từ, ở tiêu đề hoặc địa chỉ", () =>
+      expectSame({ keyword: "căn hộ Thủ Đức" }, (r) => {
+        const text = `${r.title} ${r.street} ${r.ward} ${r.legacyArea}`.toLowerCase();
+        return ["căn", "hộ", "thủ", "đức"].every((word) => text.includes(word));
+      }));
+    test.each(["%", "_", "\\"])("ký tự đặc biệt %s không khớp mọi thứ", async (keyword) => {
+      expect(await repository.countPublished({ ...NO_FILTERS, keyword })).toBe(0);
+    });
     test("phường hiện hành", () => expectSame({ area: "Phường Linh Xuân" }, (r) => r.ward === "Phường Linh Xuân"));
     test("giá, tính cả hai đầu", async () => {
       const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });

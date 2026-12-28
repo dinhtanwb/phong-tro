@@ -93,6 +93,7 @@ function describeRange(min: number | undefined, max: number | undefined, format:
 
 function describe(group: FilterGroup, filters: ListingFilters, options: FilterOptions): string {
   switch (group) {
+    case "keyword": return `Từ khóa “${filters.keyword}”`;
     case "area": return filters.area ?? "";
     case "bedrooms": return filters.bedrooms.map((n) => `${n} PN`).join(" hoặc ");
     case "rent": return `Giá ${describeRange(filters.minRent, filters.maxRent, formatMillion)}`;

@@ -8,6 +8,10 @@ const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
+const searchText = sql`concat_ws(' ', ${listings.title}, ${listings.street}, ${listings.ward}, ${listings.legacyArea})`;
+// Người dùng gõ % hoặc _ thì tìm đúng ký tự đó.
+const escapeLike = (word: string) => word.replace(/[\\%_]/g, "\\$&");
+
 const orderFor: Record<ListingSort, SQL[]> = {
   gia_giam: [desc(listings.monthlyRent)],
   gia_tang: [asc(listings.monthlyRent)],
@@ -32,6 +36,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
   const matches = (f: ListingFilters) =>
     and(
       isPublished,
+      ...(f.keyword?.split(" ") ?? []).map((word) => sql`${searchText} ilike ${`%${escapeLike(word)}%`}`),
       f.area === undefined ? undefined : eq(listings.ward, f.area),
       f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
       f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),

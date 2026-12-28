@@ -70,6 +70,14 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
       className="mt-8 rounded-lg border border-line bg-white p-4 sm:p-5"
     >
       <div className="grid gap-5 sm:grid-cols-2 sm:gap-8">
+        <label className="text-sm font-medium sm:col-span-2">
+          Từ khóa
+          <input
+            type="search" name="tu_khoa" value={draft.keyword ?? ""} maxLength={100} placeholder="Tên đường, trường, loại phòng"
+            onChange={(event) => update({ keyword: event.target.value })}
+            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted"
+          />
+        </label>
         <label className="min-w-0 text-sm font-medium">
           Khu vực
           <select

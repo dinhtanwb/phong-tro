@@ -164,3 +164,10 @@ test("nhãn Mới đăng chỉ dành cho tin trong vòng 3 ngày", () => {
   expect(isNew("2026-12-25T12:00:01Z")).toBe(true);
   expect(isNew("2026-12-25T12:00:00Z")).toBe(false);
 });
+
+test("từ khóa: gọn khoảng trắng, URL không đổi khi đang gõ dấu cách", () => {
+  expect(parseFilters({ tu_khoa: "  Lý   Thường  " }).keyword).toBe("Lý Thường");
+  expect(parseFilters({ tu_khoa: "   " }).keyword).toBeUndefined();
+  expect(toQuery({ ...NO_FILTERS, keyword: "wifi " })).toBe(toQuery({ ...NO_FILTERS, keyword: "wifi" }));
+  expect(toQuery({ ...NO_FILTERS, keyword: " " })).toBe("");
+});
