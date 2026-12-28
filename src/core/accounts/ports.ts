@@ -61,6 +61,8 @@ export interface AccountStore {
   verifyEmail(code: string): Promise<boolean>;
   /** Đặt mật khẩu mới bằng mã gửi qua email và hủy mọi phiên. Trả về email của tài khoản, hoặc null nếu mã không dùng được. */
   resetPassword(code: string, password: string): Promise<string | null>;
+  /** Khóa mọi ảnh trong tin và nháp của người này. */
+  imageKeysOf(userId: string): Promise<string[]>;
   /** Xóa tài khoản cùng tin đã đăng, tin đã lưu và mọi phiên. Trả về false nếu mật khẩu không đúng. */
   deleteAccount(userId: string, password: string): Promise<boolean>;
 }

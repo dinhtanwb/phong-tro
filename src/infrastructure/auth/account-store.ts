@@ -3,7 +3,9 @@ import { hashPassword, verifyPassword } from "better-auth/crypto";
 import { and, eq, gt, like, lt, ne, or } from "drizzle-orm";
 import type { AccountStore, CodePurpose } from "@/core/accounts/ports";
 import type { Database } from "@/infrastructure/postgres/client";
-import { accounts, profiles, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { cleanDraft } from "@/core/listings/draft";
+import { isOwnImage } from "@/core/listings/images";
+import { accounts, listingDrafts, listingImages, listings, profiles, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -82,6 +84,15 @@ export function createAccountStore(db: Database): AccountStore {
         await tx.delete(sessions).where(eq(sessions.userId, userId));
         return profile.email;
       });
+    },
+
+    async imageKeysOf(userId) {
+      const [drafts, images] = await Promise.all([
+        db.select({ values: listingDrafts.values }).from(listingDrafts).where(eq(listingDrafts.ownerId, userId)),
+        db.select({ key: listingImages.storageKey }).from(listingImages).innerJoin(listings, eq(listings.id, listingImages.listingId)).where(eq(listings.ownerId, userId)),
+      ]);
+      const keys = [...drafts.flatMap(({ values }) => cleanDraft(values).images), ...images.map(({ key }) => key)];
+      return [...new Set(keys)].filter((key) => isOwnImage(userId, key));
     },
 
     async deleteAccount(userId, password) {

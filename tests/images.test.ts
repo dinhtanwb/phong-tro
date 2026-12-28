@@ -63,6 +63,10 @@ test("lưu ảnh trên máy, không ghi hay đọc ra ngoài thư mục", async 
     const key = newImageKey(an, "image/jpeg");
     await storage.put(key, jpeg, "image/jpeg");
     expect(new Uint8Array((await storage.read(key))!)).toEqual(jpeg);
+    await storage.remove(key);
+    await storage.remove(key);
+    expect(await storage.read(key)).toBeNull();
+    await expect(storage.remove("../ngoai.jpg")).rejects.toThrow();
     await expect(storage.put("../ngoai.jpg", jpeg, "image/jpeg")).rejects.toThrow();
     expect(await storage.read("../../etc/passwd")).toBeNull();
     expect(await readdir(folder)).toEqual(["tin"]);

@@ -10,7 +10,7 @@ import { createDatabase, type Database } from "@/infrastructure/postgres/client"
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
-import type { ImageStorage } from "@/core/listings/ports";
+import type { ImageStorage, RemoveImages } from "@/core/listings/ports";
 import { createLocalStorage } from "@/infrastructure/storage/local-storage";
 import { createS3Storage } from "@/infrastructure/storage/s3-storage";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
@@ -94,3 +94,15 @@ export function getImageStorage(): ImageStorage {
 }
 
 export const readLocalImage = async (key: string) => (usesLocalImages() ? localImages.read(key) : null);
+
+export const removeImages: RemoveImages = async (keys) => {
+  if (keys.length === 0) return;
+  try {
+    const storage = getImageStorage();
+    const results = await Promise.allSettled(keys.map((key) => storage.remove(key)));
+    const failed = results.filter(({ status }) => status === "rejected").length;
+    if (failed > 0) console.error(`Còn ${failed}/${keys.length} tệp ảnh chưa xóa được.`);
+  } catch (error) {
+    console.error("Xóa ảnh lỗi:", error instanceof Error ? error.message : "không rõ");
+  }
+};

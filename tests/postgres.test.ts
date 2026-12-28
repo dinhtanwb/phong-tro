@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm } from "@/core/geo";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
+import { newImageKey } from "@/core/listings/images";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES } from "@/core/listings/types";
@@ -309,6 +310,15 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.open(an.email, "mat-khau-moi")).not.toBeNull();
       expect(await gateway.findUser(binh.token)).not.toBeNull();
       expect(await gateway.open(binh.email, password)).not.toBeNull();
+    });
+
+    test("tìm đúng ảnh trong nháp của mình", async () => {
+      const [an, binh] = await twoPeople("anh");
+      const [mine, theirs] = [newImageKey(an.id, "image/jpeg"), newImageKey(binh.id, "image/jpeg")];
+      const drafts = createListingDraftStore(db);
+      await drafts.create(an.id, cleanDraft({ images: [mine, theirs] }));
+      await drafts.create(binh.id, cleanDraft({ images: [theirs] }));
+      expect(await store.imageKeysOf(an.id)).toEqual([mine]);
     });
 
     test("xóa tài khoản xóa luôn tin của mình, giữ nguyên người khác", async () => {

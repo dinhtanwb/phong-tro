@@ -18,6 +18,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   const [notice, setNotice] = useState("");
   const error = useErrorText("images");
   const input = useRef<HTMLInputElement>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
 
   const keys = photos.flatMap((photo) => (photo.status === "done" ? [photo.key] : [])).join(" ");
   const isBusy = photos.some(({ status }) => status === "uploading");
@@ -36,6 +37,15 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   function move(from: number, to: number) {
     setPhotos((all) => moveItem(all, from, to));
     setNotice(to === 0 ? `Ảnh ${from + 1} đã thành ảnh bìa.` : `Đã chuyển ảnh ${from + 1} sang vị trí ${to + 1}.`);
+  }
+
+  function remove(photo: Photo, position: number) {
+    if (!window.confirm(`Xóa ảnh ${position}?`)) return;
+    if (photo.url.startsWith("blob:")) URL.revokeObjectURL(photo.url);
+    setPhotos((all) => all.filter(({ id }) => id !== photo.id));
+    setNotice(`Đã xóa ảnh ${position}.`);
+    // Nút vừa bấm đã biến mất, nên đưa con trỏ về chỗ gần nhất cho người dùng bàn phím.
+    addButton.current?.focus({ preventScroll: true });
   }
 
   async function upload(id: string, url: string, file: File) {
@@ -72,11 +82,12 @@ export function PhotoSection({ initial, onChange, onBusy }: {
                 {photo.status === "uploading" && <span className="absolute inset-0 grid place-items-center text-sm font-medium">Đang tải…</span>}
               </div>
               {photo.status === "done" && <input type="hidden" name="images" value={photo.key} />}
-              {photos.length > 1 && (
+              {photo.status !== "uploading" && (
                 <div className="flex">
                   <ToolButton label={`Chuyển ảnh ${i + 1} lên trước`} disabled={i === 0} onClick={() => move(i, i - 1)}>←</ToolButton>
                   <ToolButton label={`Chuyển ảnh ${i + 1} ra sau`} disabled={i === photos.length - 1} onClick={() => move(i, i + 1)}>→</ToolButton>
-                  {i > 0 && <ToolButton label={`Đặt ảnh ${i + 1} làm ảnh bìa`} onClick={() => move(i, 0)}>Làm bìa</ToolButton>}
+                  {i > 0 && <ToolButton label={`Đặt ảnh ${i + 1} làm ảnh bìa`} onClick={() => move(i, 0)}>Bìa</ToolButton>}
+                  <ToolButton danger label={`Xóa ảnh ${i + 1}`} onClick={() => remove(photo, i + 1)}>Xóa</ToolButton>
                 </div>
               )}
               {photo.status === "failed" && (
@@ -100,7 +111,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
           }}
         />
         <button
-          type="button" disabled={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
+          ref={addButton} type="button" disabled={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
           data-invalid={error !== undefined} aria-describedby={error ? "anh-ghi-chu" : undefined}
           className={`min-h-12 w-full cursor-pointer rounded-lg border bg-white px-4 font-medium disabled:opacity-60 ${error ? "border-red-700 text-red-700" : "border-brand text-brand"}`}
         >
@@ -113,9 +124,9 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   );
 }
 
-function ToolButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick: () => void; children: React.ReactNode }) {
+function ToolButton({ label, disabled, danger, onClick, children }: { label: string; disabled?: boolean; danger?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className="min-h-12 flex-1 cursor-pointer text-sm font-medium text-brand hover:bg-paper disabled:opacity-30">
+    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className={`min-h-12 flex-1 cursor-pointer text-sm font-medium hover:bg-paper disabled:opacity-30 ${danger ? "text-red-700" : "text-brand"}`}>
       {children}
     </button>
   );

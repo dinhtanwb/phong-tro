@@ -41,7 +41,12 @@ export interface StreetDirectory {
 /** Nơi chứa ảnh chủ trọ tải lên. */
 export interface ImageStorage {
   put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;
+  /** Không báo lỗi nếu ảnh không còn. */
+  remove(key: string): Promise<void>;
 }
+
+/** Xóa tệp ảnh không còn dùng. Không bao giờ ném lỗi: sót một tệp thừa còn hơn làm hỏng việc chính. */
+export type RemoveImages = (keys: string[]) => Promise<void>;
 
 export interface ImageUrls {
   toPublicUrl(key: string): string;

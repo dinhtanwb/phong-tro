@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { cleanDraft, type DraftValues } from "@/core/listings/draft";
 import { saveDraft } from "@/core/listings/save-draft";
-import { getDrafts } from "@/server/container";
+import { getDrafts, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 
 export interface DraftState {
@@ -21,7 +21,7 @@ export async function saveDraftAction(id: string | null, _: DraftState, { values
   let result;
   try {
     // Dữ liệu từ trình duyệt có thể bị sửa, nên làm sạch lại trên máy chủ.
-    result = await saveDraft(getDrafts(), await getCurrentUser(), typeof id === "string" ? id : null, cleanDraft({ ...values }));
+    result = await saveDraft({ drafts: getDrafts(), removeImages }, await getCurrentUser(), typeof id === "string" ? id : null, cleanDraft({ ...values }));
   } catch (error) {
     console.error("Lưu nháp lỗi:", error instanceof Error ? error.message : "không rõ");
     return { outcome: "failed" };

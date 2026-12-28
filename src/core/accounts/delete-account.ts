@@ -1,3 +1,4 @@
+import type { RemoveImages } from "../listings/ports";
 import type { AccountStore, CurrentUser, RateLimiter } from "./ports";
 import { PASSWORD_RULE, passwordKey, takeAttempt } from "./rate-limit";
 import { MAX_PASSWORD_LENGTH } from "./sign-up";
@@ -8,7 +9,7 @@ export type DeleteAccountResult = { status: "deleted" | "signed_out" | "forbidde
 
 /** Xóa hẳn tài khoản của chính mình cùng mọi tin đã đăng, không khôi phục được. */
 export async function deleteAccount(
-  { store, limiter }: { store: Pick<AccountStore, "deleteAccount">; limiter: RateLimiter },
+  { store, limiter, removeImages }: { store: Pick<AccountStore, "deleteAccount" | "imageKeysOf">; limiter: RateLimiter; removeImages: RemoveImages },
   actor: Pick<CurrentUser, "id" | "email" | "role"> | null,
   password: string,
 ): Promise<DeleteAccountResult> {
@@ -20,7 +21,10 @@ export async function deleteAccount(
 
   const lockedMinutes = await takeAttempt(limiter, passwordKey(actor.email), PASSWORD_RULE);
   if (lockedMinutes > 0) return { status: "invalid", errors: { lockedMinutes } };
+  // Lấy trước, vì xóa tài khoản xong thì không còn biết ảnh nào của ai.
+  const images = await store.imageKeysOf(actor.id);
   if (!(await store.deleteAccount(actor.id, password))) return { status: "invalid", errors: { password: "wrong" } };
+  await removeImages(images);
   await limiter.clear(passwordKey(actor.email));
   return { status: "deleted" };
 }

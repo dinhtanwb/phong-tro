@@ -23,5 +23,7 @@ export function createS3Storage({ endpoint, region, bucket, accessKeyId, secretA
     // Mỗi ảnh có khóa riêng và không bao giờ bị ghi đè, nên cho trình duyệt giữ lâu.
     put: (key, bytes, type) =>
       send(key, { method: "PUT", body: bytes, headers: { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } }),
+    // S3 trả về thành công cả khi ảnh không tồn tại.
+    remove: (key) => send(key, { method: "DELETE" }),
   };
 }
