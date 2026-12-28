@@ -115,7 +115,7 @@
 - [ ] **S2-21** Xóa ảnh đã tải +
 - [x] **S2-22** Chọn tiện ích và kiểu bếp
 - [x] **S2-23** Nhập nội quy
-- [ ] **S2-24** Báo lỗi ngay tại trường nhập sai
+- [x] **S2-24** Báo lỗi ngay tại trường nhập sai
 - [x] **S2-25** Lưu nháp tin đang viết +
 - [ ] **S2-26** Xem trước rồi gửi duyệt +
 

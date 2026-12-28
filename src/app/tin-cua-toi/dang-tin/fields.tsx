@@ -1,22 +1,25 @@
 "use client";
 
 import type { ReactNode } from "react";
-import type { DraftTextField } from "@/core/listings/draft";
+import type { DraftErrorField } from "@/core/listings/draft-errors";
+import { useErrorText } from "./error-texts";
 
-type ControlProps = { id: string; name: string; className: string; "aria-describedby"?: string };
-type ShellProps = { label: string; name: DraftTextField; hint?: ReactNode };
+type ControlProps = { id: string; name: string; className: string; "aria-describedby"?: string; "aria-invalid": boolean };
+type ShellProps = { label: string; name: DraftErrorField; hint?: ReactNode };
 
 /** Nhãn, ghi chú và kiểu dáng chung cho mọi loại ô trong form đăng tin. */
 export function FieldShell({ label, name, hint, children }: ShellProps & { children: (props: ControlProps) => ReactNode }) {
+  const error = useErrorText(name);
+  const note = error ?? hint;
   const noteId = `${name}-ghi-chu`;
   return (
     <div className="min-w-0">
       <label htmlFor={name} className="text-sm font-medium">{label}</label>
       {children({
-        id: name, name, "aria-describedby": hint ? noteId : undefined,
-        className: "mt-1 min-h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink",
+        id: name, name, "aria-describedby": note ? noteId : undefined, "aria-invalid": error !== undefined,
+        className: `mt-1 min-h-12 w-full rounded-lg border bg-white px-3 text-base text-ink ${error ? "border-red-700" : "border-line"}`,
       })}
-      {hint && <p id={noteId} className="mt-1 text-sm text-muted">{hint}</p>}
+      {note && <p id={noteId} className={`mt-1 text-sm ${error ? "font-medium text-red-700" : "text-muted"}`}>{note}</p>}
     </div>
   );
 }

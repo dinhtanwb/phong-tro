@@ -11,7 +11,13 @@ export interface DraftState {
   outcome?: "saved" | "not_found" | "too_many" | "failed";
 }
 
-export async function saveDraftAction(id: string | null, _: DraftState, values: DraftValues): Promise<DraftState> {
+export interface SaveRequest {
+  values: DraftValues;
+  /** Người dùng muốn xem các chỗ còn thiếu sau khi lưu. */
+  check: boolean;
+}
+
+export async function saveDraftAction(id: string | null, _: DraftState, { values, check }: SaveRequest): Promise<DraftState> {
   let result;
   try {
     // Dữ liệu từ trình duyệt có thể bị sửa, nên làm sạch lại trên máy chủ.
@@ -24,7 +30,7 @@ export async function saveDraftAction(id: string | null, _: DraftState, values: 
   if (result.status === "wrong_role") redirect("/khong-co-quyen");
   if (result.status !== "saved") return { outcome: result.status };
   // Nháp mới: chuyển sang địa chỉ riêng của nó, để lần lưu sau không tạo thêm bản nữa.
-  if (id === null) redirect(`/tin-cua-toi/dang-tin/${result.id}?da_luu=1`);
+  if (id === null) redirect(`/tin-cua-toi/dang-tin/${result.id}?da_luu=1${check ? "&kiem_tra=1" : ""}`);
   refresh();
   return { outcome: "saved" };
 }
