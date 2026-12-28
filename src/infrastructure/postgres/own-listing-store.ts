@@ -1,0 +1,29 @@
+import { and, desc, eq } from "drizzle-orm";
+import type { OwnListingStore } from "../../core/listings/ports";
+import type { Database } from "./client";
+import { findDetail } from "./listing-repository";
+import { listingImages, listings } from "./schema";
+import { isUuid } from "./uuid";
+
+/** Câu lệnh nào cũng kèm điều kiện chủ sở hữu. */
+export function createOwnListingStore(db: Database): OwnListingStore {
+  return {
+    list: (ownerId) =>
+      db
+        .select({
+          id: listings.id, title: listings.title, status: listings.status, monthlyRent: listings.monthlyRent,
+          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, coverImageKey: listingImages.storageKey,
+        })
+        .from(listings)
+        .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
+        .where(eq(listings.ownerId, ownerId))
+        .orderBy(desc(listings.createdAt), desc(listings.id)),
+
+    async find(ownerId, id) {
+      if (!isUuid(id)) return null;
+      const [row] = await db.select({ status: listings.status }).from(listings).where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
+      const detail = row && (await findDetail(db, id, eq(listings.ownerId, ownerId)));
+      return detail ? { status: row.status, detail } : null;
+    },
+  };
+}

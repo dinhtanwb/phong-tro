@@ -1,7 +1,7 @@
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ListingDetail, ListingSummary, RoomType, School } from "./types";
+import type { ListingDetail, ListingStatus, ListingSummary, OwnListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -58,6 +58,13 @@ export type NewListing = Pick<
   "title" | "description" | "houseRules" | "roomType" | "monthlyRent" | "deposit" | "areaSqm" | "bedrooms" | "maxOccupants"
   | "houseNumber" | "street" | "ward" | "legacyArea" | "latitude" | "longitude" | "fees"
 > & { imageKeys: string[]; amenityCodes: string[] };
+
+/** Tin đã gửi, ở mọi trạng thái. `ownerId` luôn là người đang đăng nhập; tin của người khác coi như không tồn tại. */
+export interface OwnListingStore {
+  /** Tin gửi gần nhất trước. */
+  list(ownerId: string): Promise<OwnListing[]>;
+  find(ownerId: string, id: string): Promise<{ status: ListingStatus; detail: ListingDetail } | null>;
+}
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
 export interface ListingDraftStore {

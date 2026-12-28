@@ -2,6 +2,7 @@ import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from 
 import type { Point } from "../../core/geo";
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository, SchoolDirectory } from "../../core/listings/ports";
+import type { ListingDetail } from "../../core/listings/types";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 import { isUuid } from "./uuid";
@@ -41,6 +42,47 @@ const baseColumns = {
   isVerified: listings.isVerified,
   createdAt: listings.createdAt,
 };
+
+/** Đủ nội dung một tin. `condition` quyết định ai được xem tin nào. */
+export async function findDetail(db: Database, id: string, condition: SQL): Promise<ListingDetail | null> {
+  if (!isUuid(id)) return null;
+  const [[listing], images, amenityRows, fees] = await Promise.all([
+    db
+      .select({
+        ...baseColumns,
+        description: listings.description,
+        houseNumber: listings.houseNumber,
+        houseRules: listings.houseRules,
+        deposit: listings.deposit,
+        maxOccupants: listings.maxOccupants,
+        updatedAt: listings.updatedAt,
+        isSample: listings.isSample,
+        landlordName: profiles.fullName,
+        landlordPhone: profiles.phone,
+      })
+      .from(listings)
+      .innerJoin(profiles, eq(profiles.id, listings.ownerId))
+      .where(and(eq(listings.id, id), condition)),
+    db
+      .select({ key: listingImages.storageKey })
+      .from(listingImages)
+      .where(eq(listingImages.listingId, id))
+      .orderBy(asc(listingImages.position)),
+    db
+      .select({ name: amenities.name })
+      .from(listingAmenities)
+      .innerJoin(amenities, eq(amenities.code, listingAmenities.amenityCode))
+      .where(eq(listingAmenities.listingId, id))
+      .orderBy(asc(amenities.name)),
+    db
+      .select({ type: listingFees.type, unit: listingFees.unit, amount: listingFees.amount })
+      .from(listingFees)
+      .where(eq(listingFees.listingId, id))
+      .orderBy(asc(listingFees.type)),
+  ]);
+  if (!listing) return null;
+  return { ...listing, fees, imageKeys: images.map((i) => i.key), amenities: amenityRows.map((a) => a.name) };
+}
 
 export function createPostgresListingRepository(db: Database, schools: SchoolDirectory): ListingRepository {
   const schoolOf = (filters: ListingFilters) => (filters.school === undefined ? null : schools.find(filters.school));
@@ -135,44 +177,6 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
       return db.select({ code: amenities.code, name: amenities.name }).from(amenities);
     },
 
-    async findPublishedById(id) {
-      if (!isUuid(id)) return null;
-      const [[listing], images, amenityRows, fees] = await Promise.all([
-        db
-          .select({
-            ...baseColumns,
-            description: listings.description,
-            houseNumber: listings.houseNumber,
-            houseRules: listings.houseRules,
-            deposit: listings.deposit,
-            maxOccupants: listings.maxOccupants,
-            updatedAt: listings.updatedAt,
-            isSample: listings.isSample,
-            landlordName: profiles.fullName,
-            landlordPhone: profiles.phone,
-          })
-          .from(listings)
-          .innerJoin(profiles, eq(profiles.id, listings.ownerId))
-          .where(and(eq(listings.id, id), isPublished)),
-        db
-          .select({ key: listingImages.storageKey })
-          .from(listingImages)
-          .where(eq(listingImages.listingId, id))
-          .orderBy(asc(listingImages.position)),
-        db
-          .select({ name: amenities.name })
-          .from(listingAmenities)
-          .innerJoin(amenities, eq(amenities.code, listingAmenities.amenityCode))
-          .where(eq(listingAmenities.listingId, id))
-          .orderBy(asc(amenities.name)),
-        db
-          .select({ type: listingFees.type, unit: listingFees.unit, amount: listingFees.amount })
-          .from(listingFees)
-          .where(eq(listingFees.listingId, id))
-          .orderBy(asc(listingFees.type)),
-      ]);
-      if (!listing) return null;
-      return { ...listing, fees, imageKeys: images.map((i) => i.key), amenities: amenityRows.map((a) => a.name) };
-    },
+    findPublishedById: (id) => findDetail(db, id, isPublished),
   };
 }

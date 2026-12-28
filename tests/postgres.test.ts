@@ -17,6 +17,7 @@ import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
 import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
@@ -439,6 +440,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
 
       // Chưa duyệt thì không ai thấy. Duyệt rồi thì đủ ảnh, phí và tiện ích.
       expect(await repository.findPublishedById(listingId!)).toBeNull();
+
+      // Chủ trọ thấy tin của mình ở mọi trạng thái, người khác thì không.
+      const own = createOwnListingStore(db);
+      expect(await own.list(an)).toMatchObject([{ id: listingId, title: "Phòng chờ duyệt", status: "pending", coverImageKey: images[0] }]);
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "pending", detail: { houseNumber: "12/5", imageKeys: images } });
+      expect(await own.list(binh)).toEqual([]);
+      expect(await own.find(binh, listingId!)).toBeNull();
+      expect(await own.find(an, "sai-dinh-dang")).toBeNull();
       await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));
       expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"], latitude: null, longitude: null });
       // Tin chưa có vị trí vẫn tìm thấy theo khu vực, nhưng không nằm trong bán kính của trường nào.

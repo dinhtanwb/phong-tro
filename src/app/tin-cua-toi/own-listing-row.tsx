@@ -1,0 +1,25 @@
+import Link from "next/link";
+import type { OwnListing } from "@/core/listings/types";
+import { formatDate, formatVnd, listingStatusLabels } from "../labels";
+
+export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imageUrl: string | null }) {
+  const { id, title, status, monthlyRent, street, ward, createdAt } = listing;
+  return (
+    <li>
+      {/* Tin chưa hiển thị thì trang công khai không mở được, nên xem ở trang riêng của chủ trọ. */}
+      <Link href={status === "published" ? `/phong/${id}` : `/tin-cua-toi/${id}`} className="flex gap-3 rounded-lg border border-line bg-white p-3 hover:text-brand">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {imageUrl && <img src={imageUrl} alt="" className="size-20 shrink-0 rounded-md object-cover" />}
+        <span className="min-w-0 flex-1">
+          <span className="block break-words font-semibold">{title}</span>
+          <span className="block text-sm">{formatVnd(monthlyRent)}/tháng</span>
+          <span className="block break-words text-sm text-muted">{street}, {ward}</span>
+          <span className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">
+            <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${status === "published" ? "border-brand text-brand" : "border-line text-ink"}`}>{listingStatusLabels[status]}</span>
+            Gửi ngày {formatDate(createdAt)}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
+}
