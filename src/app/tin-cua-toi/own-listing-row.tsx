@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { changesFrom, type StatusChange } from "@/core/listings/change-status";
 import { isEditable } from "@/core/listings/edit-listing";
 import type { OwnListing } from "@/core/listings/types";
 import { formatDate, formatVnd, listingStatusLabels } from "../labels";
+import { ActionButton } from "./action-button";
+import { changeStatusAction } from "./actions";
+
+const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại" };
 
 export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imageUrl: string | null }) {
   const { id, title, status, monthlyRent, street, ward, createdAt } = listing;
@@ -22,9 +27,14 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
           {status === "rejected" && <span className="mt-1 block text-sm font-medium text-red-700">Bấm để xem lý do</span>}
         </span>
       </Link>
-      {isEditable(status) && (
-        <Link href={`/tin-cua-toi/${id}/sua`} aria-label={`Sửa tin ${title}`} className="flex min-h-12 items-center justify-center border-t border-line font-semibold text-brand">Sửa tin</Link>
-      )}
+      <div className="flex flex-wrap border-t border-line">
+        {isEditable(status) && (
+          <Link href={`/tin-cua-toi/${id}/sua`} aria-label={`Sửa tin ${title}`} className="inline-flex min-h-12 items-center px-3 font-medium text-brand hover:underline">Sửa tin</Link>
+        )}
+        {changesFrom(status).map((change) => (
+          <ActionButton key={change} action={changeStatusAction.bind(null, id, change)} label={changeLabels[change]} name={title} pendingText="Đang đổi…" />
+        ))}
+      </div>
     </li>
   );
 }

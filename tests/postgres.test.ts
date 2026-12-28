@@ -8,7 +8,7 @@ import { newImageKey } from "@/core/listings/images";
 import type { NewListing } from "@/core/listings/ports";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { streetName } from "@/core/listings/streets";
-import { KITCHEN_CODES } from "@/core/listings/types";
+import { KITCHEN_CODES, type ListingStatus } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
@@ -515,6 +515,34 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await drafts.count(binh)).toBe(2);
       await drafts.remove(binh, id);
       expect((await drafts.list(binh)).map((row) => row.id)).toEqual([newer]);
+    });
+  });
+
+  describe("quản lý tin đã gửi", () => {
+    const own = createOwnListingStore(db);
+    let an: string, binh: string;
+    const add = async (ownerId: string, title: string, status: ListingStatus = "published") => {
+      const [row] = await db.insert(listings).values({
+        ownerId, title, status, description: "Mô tả", roomType: "room", monthlyRent: 3_000_000, areaSqm: 20, maxOccupants: 2, street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "",
+      }).returning();
+      return row!.id;
+    };
+    beforeAll(async () => {
+      const people = await db.insert(profiles).values(["An", "Bình"].map((fullName) => ({ fullName, role: "landlord" as const }))).returning();
+      [an, binh] = people.map(({ id }) => id) as [string, string];
+    });
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("đổi trạng thái: chỉ chủ tin, và chỉ từ trạng thái cho phép", async () => {
+      const id = await add(an, "Đổi trạng thái");
+      expect(await own.changeStatus(binh, id, ["published"], "hidden")).toBe(false);
+      expect(await own.changeStatus(an, "sai-dinh-dang", ["published"], "hidden")).toBe(false);
+      expect(await repository.findPublishedById(id)).not.toBeNull();
+      expect(await own.changeStatus(an, id, ["published"], "hidden")).toBe(true);
+      expect(await repository.findPublishedById(id)).toBeNull();
+      expect(await own.changeStatus(an, id, ["published"], "hidden")).toBe(false);
+      expect(await own.changeStatus(an, id, ["hidden"], "published")).toBe(true);
+      expect(await repository.findPublishedById(id)).not.toBeNull();
     });
   });
 

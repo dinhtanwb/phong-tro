@@ -70,6 +70,8 @@ export interface OwnListingStore {
    * Trả về false nếu không phải tin của `ownerId` hoặc tin không ở trạng thái sửa được.
    */
   update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published"): Promise<boolean>;
+  /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
+  changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
 }
 
 /** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */

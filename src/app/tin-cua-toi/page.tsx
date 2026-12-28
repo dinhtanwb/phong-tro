@@ -3,8 +3,9 @@ import Link from "next/link";
 import { getContainer, getDrafts, getOwnListings } from "@/server/container";
 import { formatDate } from "../labels";
 import { requirePage } from "../require-page";
+import { ActionButton } from "./action-button";
+import { removeDraftAction } from "./actions";
 import { OwnListingRow } from "./own-listing-row";
-import { RemoveDraftButton } from "./remove-draft-button";
 import { parseStatus } from "./status-filter";
 import { StatusNav } from "./status-nav";
 
@@ -49,7 +50,10 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
                 <span className="block break-words font-semibold">{name}</span>
                 <span className="block text-sm text-muted">Sửa lần cuối {formatDate(updatedAt)}, bấm để viết tiếp</span>
               </Link>
-              <RemoveDraftButton id={id} title={name} />
+              <ActionButton
+                action={removeDraftAction.bind(null, id)} label="Xóa" name={`bản nháp ${name}`} pendingText="Đang xóa…" danger
+                confirmText={`Xóa bản nháp "${name}"? Không khôi phục được.`}
+              />
             </li>
           );
         })}

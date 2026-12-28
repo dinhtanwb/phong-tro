@@ -48,5 +48,15 @@ export function createOwnListingStore(db: Database): OwnListingStore {
         return true;
       });
     },
+
+    async changeStatus(ownerId, id, from, to) {
+      if (!isUuid(id)) return false;
+      const rows = await db
+        .update(listings)
+        .set({ status: to })
+        .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...from])))
+        .returning({ id: listings.id });
+      return rows.length > 0;
+    },
   };
 }
