@@ -13,6 +13,7 @@ export const STATUS_CHANGES = {
   hide: { from: ["published"], to: "hidden" },
   show: { from: ["hidden"], to: "published" },
   mark_rented: { from: ["published", "hidden"], to: "rented" },
+  reopen: { from: ["rented"], to: "published" },
 } as const satisfies Record<string, { from: readonly ListingStatus[]; to: ListingStatus }>;
 export type StatusChange = keyof typeof STATUS_CHANGES;
 
