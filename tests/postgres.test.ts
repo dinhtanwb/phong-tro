@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm } from "@/core/geo";
@@ -8,11 +8,14 @@ import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
+import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
+import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { amenities, listingAmenities, listings, profiles } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -185,6 +188,223 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
     expect(await repository.findPublishedByIds(["abc", first!.id])).toEqual([first]);
     expect(await repository.findPublishedById("00000000-0000-0000-0000-000000000000")).toBeNull();
+  });
+
+  describe("đăng ký", () => {
+    const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+    const input = { fullName: "Nguyễn Văn An", email: "An@Example.com", password: "mat-khau-dai", role: "renter" as const };
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("tạo người thuê, email chữ thường, mật khẩu đã băm", async () => {
+      expect(await gateway.register(input)).toBe("created");
+      const [profile] = await db.select().from(profiles).where(eq(profiles.email, "an@example.com"));
+      expect(profile).toMatchObject({ fullName: "Nguyễn Văn An", role: "renter", emailVerified: false, isSample: false });
+      const [account] = await db.select().from(accounts).where(eq(accounts.userId, profile!.id));
+      expect(account!.providerId).toBe("credential");
+      expect(account!.password).toBeTruthy();
+      expect(account!.password).not.toContain(input.password);
+    });
+
+    test("email đã dùng thì không tạo thêm và không đổi tài khoản cũ", async () => {
+      expect(await gateway.register({ fullName: "Người Khác", email: "AN@example.com", password: "mat-khau-khac", role: "landlord" })).toBe("email_taken");
+      const rows = await db.select().from(profiles).where(eq(profiles.email, "an@example.com"));
+      expect(rows.map((r) => r.fullName)).toEqual(["Nguyễn Văn An"]);
+    });
+
+    test("hai yêu cầu cùng lúc chỉ tạo một tài khoản", async () => {
+      const twice = { ...input, email: "cung-luc@example.com" };
+      const results = await Promise.all([gateway.register(twice), gateway.register(twice)]);
+      expect(results.toSorted()).toEqual(["created", "email_taken"]);
+      expect(await db.$count(profiles, eq(profiles.email, twice.email))).toBe(1);
+    });
+
+    test("lưu đúng vai trò chủ trọ", async () => {
+      expect(await gateway.register({ ...input, email: "chu-tro@example.com", role: "landlord" })).toBe("created");
+      const [profile] = await db.select().from(profiles).where(eq(profiles.email, "chu-tro@example.com"));
+      expect(profile!.role).toBe("landlord");
+    });
+
+    test("gọi thẳng adapter với vai trò admin cũng không tạo được admin", async () => {
+      const sneaky = { ...input, email: "admin-gia@example.com", role: "admin" as "renter" };
+      expect(await gateway.register(sneaky)).toBe("created");
+      const [profile] = await db.select().from(profiles).where(eq(profiles.email, sneaky.email));
+      expect(profile!.role).toBe("renter");
+    });
+
+    test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
+      const session = await gateway.open("chu-tro@example.com", input.password);
+      expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", emailVerified: false, phone: null, role: "landlord" });
+    });
+
+    test.each([
+      ["an@example.com", "sai-mat-khau"],
+      ["khong-co@example.com", "mat-khau-dai"],
+      ["khong-phai-email", "mat-khau-dai"],
+    ])("đăng nhập sai không mở phiên: %s", async (email, password) => {
+      const before = await db.$count(sessions);
+      expect(await gateway.open(email, password)).toBeNull();
+      expect(await db.$count(sessions)).toBe(before);
+    });
+
+    test("phiên giả hoặc hết hạn không đọc được người dùng", async () => {
+      expect(await gateway.findUser("phien-gia")).toBeNull();
+      const session = await gateway.open("an@example.com", input.password);
+      await db.update(sessions).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(sessions.token, session!.token));
+      expect(await gateway.findUser(session!.token)).toBeNull();
+    });
+
+    test("đăng xuất chỉ hủy đúng phiên đó, gọi lại không lỗi", async () => {
+      const [phone, laptop, other] = await Promise.all([
+        gateway.open("an@example.com", input.password),
+        gateway.open("an@example.com", input.password),
+        gateway.open("chu-tro@example.com", input.password),
+      ]);
+      await gateway.close(phone!.token);
+      await gateway.close(phone!.token);
+      expect(await gateway.findUser(phone!.token)).toBeNull();
+      expect(await gateway.findUser(laptop!.token)).not.toBeNull();
+      expect(await gateway.findUser(other!.token)).not.toBeNull();
+    });
+  });
+
+  describe("quản lý tài khoản", () => {
+    const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+    const store = createAccountStore(db);
+    const password = "mat-khau-dai";
+    type Person = { email: string; token: string; id: string };
+    /** Mỗi test dùng hai người mới, để chắc rằng thao tác của An không đụng tới Bình. */
+    async function twoPeople(name: string) {
+      const people: Person[] = [];
+      for (const who of ["an", "binh"]) {
+        const email = `${name}-${who}@example.com`;
+        await gateway.register({ fullName: who, email, password, role: "landlord" });
+        const { token } = (await gateway.open(email, password))!;
+        people.push({ email, token, id: (await gateway.findUser(token))!.id });
+      }
+      return people as [Person, Person];
+    }
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("sửa hồ sơ không đổi hồ sơ người khác", async () => {
+      const [an, binh] = await twoPeople("ho-so");
+      await store.updateProfile(an.id, { fullName: "Tên Mới", phone: "0901234567" });
+      expect(await gateway.findUser(an.token)).toMatchObject({ fullName: "Tên Mới", phone: "0901234567", role: "landlord" });
+      expect(await gateway.findUser(binh.token)).toMatchObject({ fullName: "binh", phone: null });
+    });
+
+    test("đổi mật khẩu hủy các phiên khác của mình, không đụng người khác", async () => {
+      const [an, binh] = await twoPeople("doi-mk");
+      const phone = (await gateway.open(an.email, password))!;
+      const change = { current: password, next: "mat-khau-moi", sessionToken: an.token };
+      expect(await store.changePassword(an.id, { ...change, current: "sai-mat-khau" })).toBe(false);
+      expect(await gateway.findUser(phone.token)).not.toBeNull();
+
+      expect(await store.changePassword(an.id, change)).toBe(true);
+      expect(await gateway.findUser(an.token)).not.toBeNull();
+      expect(await gateway.findUser(phone.token)).toBeNull();
+      expect(await gateway.open(an.email, password)).toBeNull();
+      expect(await gateway.open(an.email, "mat-khau-moi")).not.toBeNull();
+      expect(await gateway.findUser(binh.token)).not.toBeNull();
+      expect(await gateway.open(binh.email, password)).not.toBeNull();
+    });
+
+    test("xóa tài khoản xóa luôn tin của mình, giữ nguyên người khác", async () => {
+      const [an, binh] = await twoPeople("xoa");
+      for (const { id } of [an, binh]) {
+        await db.insert(listings).values({
+          ownerId: id, title: "Phòng thử", description: "Thử", roomType: "room", monthlyRent: 1, areaSqm: 10, maxOccupants: 1,
+          street: "Thử", ward: "Thử", legacyArea: "Thử", latitude: 10, longitude: 106,
+        });
+      }
+      expect(await store.deleteAccount(an.id, "sai-mat-khau")).toBe(false);
+      expect(await gateway.findUser(an.token)).not.toBeNull();
+      expect(await store.deleteAccount(an.id, password)).toBe(true);
+      expect(await gateway.findUser(an.token)).toBeNull();
+      expect(await gateway.open(an.email, password)).toBeNull();
+      expect(await db.$count(listings, eq(listings.ownerId, an.id))).toBe(0);
+      expect(await gateway.findUser(binh.token)).not.toBeNull();
+      expect(await db.$count(listings, eq(listings.ownerId, binh.id))).toBe(1);
+    });
+  });
+
+  describe("mã gửi qua email", () => {
+    const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+    const store = createAccountStore(db);
+    const password = "mat-khau-dai";
+    const isVerified = async (email: string) => (await db.select().from(profiles).where(eq(profiles.email, email)))[0]!.emailVerified;
+    beforeAll(async () => {
+      for (const who of ["an", "binh"]) await gateway.register({ fullName: who, email: `${who}@example.com`, password, role: "renter" });
+    });
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("mã xác nhận chỉ dùng một lần, chỉ xác nhận đúng người", async () => {
+      const code = (await store.createCode("verify_email", "an@example.com", 60))!;
+      expect(JSON.stringify(await db.select().from(verifications))).not.toContain(code);
+      expect(await store.verifyEmail("ma-sai")).toBe(false);
+      const results = await Promise.all([store.verifyEmail(code), store.verifyEmail(code)]);
+      expect(results.toSorted()).toEqual([false, true]);
+      expect(await isVerified("an@example.com")).toBe(true);
+      expect(await isVerified("binh@example.com")).toBe(false);
+    });
+
+    test("mã cũ, mã hết hạn hoặc mã khác mục đích không dùng được", async () => {
+      const old = (await store.createCode("verify_email", "binh@example.com", 60))!;
+      const reset = (await store.createCode("reset_password", "binh@example.com", 60))!;
+      const expired = (await store.createCode("verify_email", "binh@example.com", -1))!;
+      for (const code of [old, reset, expired]) expect(await store.verifyEmail(code)).toBe(false);
+      expect(await store.createCode("verify_email", "khong-co@example.com", 60)).toBeNull();
+    });
+
+    test("đặt lại mật khẩu hủy mọi phiên của đúng người đó, mã chỉ dùng một lần", async () => {
+      const an = (await gateway.open("an@example.com", password))!;
+      const binh = (await gateway.open("binh@example.com", password))!;
+      const code = (await store.createCode("reset_password", "an@example.com", 30))!;
+      expect(await store.resetPassword(code, "mat-khau-moi")).toBe("an@example.com");
+      expect(await store.resetPassword(code, "mat-khau-khac")).toBeNull();
+      expect(await gateway.findUser(an.token)).toBeNull();
+      expect(await gateway.open("an@example.com", password)).toBeNull();
+      expect(await gateway.open("an@example.com", "mat-khau-moi")).not.toBeNull();
+      expect(await gateway.findUser(binh.token)).not.toBeNull();
+      expect(await gateway.open("binh@example.com", password)).not.toBeNull();
+    });
+
+    test("tự đổi mật khẩu thì liên kết đặt lại đã gửi hết hiệu lực", async () => {
+      const { token } = (await gateway.open("binh@example.com", password))!;
+      const { id } = (await gateway.findUser(token))!;
+      const code = (await store.createCode("reset_password", "binh@example.com", 30))!;
+      expect(await store.changePassword(id, { current: password, next: "mat-khau-moi", sessionToken: token })).toBe(true);
+      expect(await store.resetPassword(code, "mat-khau-khac")).toBeNull();
+    });
+  });
+
+  describe("giới hạn số lần thử", () => {
+    const limiter = createRateLimiter(db);
+    const rule = { max: 3, minutes: 15 };
+    const ago = (minutes: number) => sql`now() - make_interval(mins => ${minutes}::int)`;
+    afterAll(() => db.delete(rateLimits));
+
+    test("gửi cùng lúc vẫn chỉ được đúng số lần cho phép", async () => {
+      const results = await Promise.all(Array.from({ length: 10 }, () => limiter.take("cung-luc", rule)));
+      expect(results.filter((r) => r === null)).toHaveLength(3);
+      expect(await limiter.take("nguoi-khac", rule)).toBeNull();
+    });
+
+    test("thử tiếp khi bị khóa không kéo dài thời gian khóa", async () => {
+      for (let i = 0; i < 3; i++) expect(await limiter.take("khoa", rule)).toBeNull();
+      await db.update(rateLimits).set({ lastAt: ago(10) }).where(eq(rateLimits.key, "khoa"));
+      const first = await limiter.take("khoa", rule);
+      expect((first!.getTime() - Date.now()) / 60_000).toBeCloseTo(5, 0);
+      expect(await limiter.take("khoa", rule)).toEqual(first);
+    });
+
+    test("hết giờ khóa hoặc nhập đúng thì đếm lại từ đầu", async () => {
+      await db.update(rateLimits).set({ lastAt: ago(16) }).where(eq(rateLimits.key, "khoa"));
+      for (let i = 0; i < 3; i++) expect(await limiter.take("khoa", rule)).toBeNull();
+      expect(await limiter.take("khoa", rule)).not.toBeNull();
+      await limiter.clear("khoa");
+      expect(await limiter.take("khoa", rule)).toBeNull();
+    });
   });
 
   test("xóa dữ liệu mẫu không đụng dữ liệu thật", async () => {

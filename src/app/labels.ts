@@ -1,3 +1,4 @@
+import type { UserRole } from "@/core/accounts/roles";
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
 import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
 import type { RoomType, SchoolType } from "@/core/listings/types";
@@ -61,3 +62,5 @@ export const formatDistance = (km: number) =>
   km < 0.975 ? `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m` : `${kmFormat.format(km)} km`;
 
 export const formatSize = (size: number) => `${size} m²`;
+
+export const userRoleLabels: Record<UserRole, string> = { renter: "Người thuê", landlord: "Chủ trọ", admin: "Quản trị" };

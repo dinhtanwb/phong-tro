@@ -1,0 +1,15 @@
+import { USER_ROLES, type UserRole } from "@/core/accounts/roles";
+
+/** Các trang phải đăng nhập và vai trò được vào. Trang riêng mới phải khai báo ở đây rồi gọi requirePage. */
+export const PRIVATE_PAGES = {
+  "/tai-khoan": { label: "Tài khoản", roles: USER_ROLES },
+  "/tin-cua-toi": { label: "Tin của tôi", roles: ["landlord"] },
+} as const satisfies Record<string, { label: string; roles: readonly UserRole[] }>;
+
+export type PrivatePage = keyof typeof PRIVATE_PAGES;
+
+/** Các mục trong menu tài khoản của một vai trò: đúng những trang vai trò đó vào được. */
+export const linksFor = (role: UserRole) =>
+  Object.entries(PRIVATE_PAGES)
+    .filter(([, page]) => (page.roles as readonly UserRole[]).includes(role))
+    .map(([href, { label }]) => ({ href, label }));

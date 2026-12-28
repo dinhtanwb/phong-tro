@@ -85,18 +85,18 @@
 
 ### MR 2.1: Tài khoản (12 func)
 
-- [ ] **S2-01** Đăng ký bằng email
-- [ ] **S2-02** Chọn vai trò người thuê hoặc chủ trọ, không tự chọn được admin
-- [ ] **S2-03** Đăng nhập
-- [ ] **S2-04** Đăng xuất
-- [ ] **S2-05** Xác nhận email +
-- [ ] **S2-06** Quên mật khẩu +
-- [ ] **S2-07** Đổi mật khẩu +
-- [ ] **S2-08** Sửa họ tên và số điện thoại
-- [ ] **S2-09** Menu theo vai trò +
-- [ ] **S2-10** Chặn trang không đúng vai trò
-- [ ] **S2-11** Khóa tạm khi đăng nhập sai nhiều lần +
-- [ ] **S2-12** Xóa tài khoản +
+- [x] **S2-01** Đăng ký bằng email
+- [x] **S2-02** Chọn vai trò người thuê hoặc chủ trọ, không tự chọn được admin
+- [x] **S2-03** Đăng nhập
+- [x] **S2-04** Đăng xuất
+- [x] **S2-05** Xác nhận email +
+- [x] **S2-06** Quên mật khẩu +
+- [x] **S2-07** Đổi mật khẩu +
+- [x] **S2-08** Sửa họ tên và số điện thoại
+- [x] **S2-09** Menu theo vai trò +
+- [x] **S2-10** Chặn trang không đúng vai trò
+- [x] **S2-11** Khóa tạm khi đăng nhập sai nhiều lần +
+- [x] **S2-12** Xóa tài khoản +
 
 ### MR 2.2: Đăng tin (14 func)
 

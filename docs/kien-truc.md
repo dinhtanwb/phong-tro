@@ -9,7 +9,8 @@ Supabase là nơi thuê PostgreSQL, không phải nền tảng của ứng dụn
 | Dữ liệu | PostgreSQL qua chuỗi kết nối, Drizzle ORM | `supabase-js`, Data API |
 | Cấu trúc bảng | File SQL trong `db/migrations` | Sửa bảng bằng tay trên trang quản trị |
 | Phân quyền | Kiểm tra trong `src/core`, chạy trên máy chủ | RLS dựa vào `auth.uid()` |
-| Đăng nhập (Sprint 2) | Thư viện lưu người dùng trong PostgreSQL của mình, dự kiến Better Auth | Supabase Auth |
+| Đăng nhập | Better Auth, lưu người dùng trong PostgreSQL của mình, chỉ gọi từ máy chủ | Supabase Auth |
+| Gửi email | Giao thức SMTP, đổi nhà cung cấp chỉ cần đổi `SMTP_URL` | SDK của dịch vụ email |
 | Lưu ảnh (Sprint 2) | Giao thức S3, dữ liệu chỉ lưu khóa ảnh | SDK Storage |
 | Thời gian thực, hàm nền | Chưa cần | Realtime, Edge Functions |
 
@@ -19,7 +20,7 @@ Supabase là nơi thuê PostgreSQL, không phải nền tảng của ứng dụn
 src/app             giao diện, chỉ gọi core và container
 src/server          container.ts, nơi duy nhất ghép core với nhà cung cấp
 src/core            nghiệp vụ và các "port" (interface), không biết đến vendor
-src/infrastructure  adapter: PostgreSQL, địa chỉ ảnh
+src/infrastructure  adapter: PostgreSQL, tài khoản, gửi email, địa chỉ ảnh
 ```
 
 ESLint báo lỗi nếu `app` hoặc `core` import thư viện của vendor. Import `@supabase/*` bị chặn trong toàn bộ `src` và `scripts`.

@@ -1,9 +1,14 @@
 import "server-only";
+import type { Mailer } from "@/core/accounts/ports";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
+import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
+import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createConsoleMailer, createSmtpMailer } from "@/infrastructure/email/smtp-mailer";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 // Chỉ giữ kết nối khi Next.js nạp lại code lúc phát triển. Không giữ các adapter,
@@ -14,6 +19,12 @@ function getDatabase(): Database {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("Thiếu DATABASE_URL. Xem .env.example.");
   return (globalStore.__database ??= createDatabase(url).db);
+}
+
+function getAuthSecret(): string {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("Thiếu AUTH_SECRET. Xem .env.example.");
+  return secret;
 }
 
 /**
@@ -35,4 +46,29 @@ let container: ReturnType<typeof createContainer> | undefined;
 
 export function getContainer() {
   return (container ??= createContainer());
+}
+
+let accounts: ReturnType<typeof createAccountGateway> | undefined;
+
+/** Tách khỏi container: thiếu AUTH_SECRET thì chỉ phần tài khoản lỗi, vẫn tìm và xem phòng được. */
+export function getAccounts() {
+  return (accounts ??= createAccountGateway(getDatabase(), getAuthSecret()));
+}
+
+let limiter: ReturnType<typeof createRateLimiter> | undefined;
+
+export function getRateLimiter() {
+  return (limiter ??= createRateLimiter(getDatabase()));
+}
+
+export const getAccountStore = () => createAccountStore(getDatabase());
+
+let mailer: Mailer | undefined;
+
+export function getMailer(): Mailer {
+  if (mailer) return mailer;
+  const { SMTP_URL, MAIL_FROM, NODE_ENV } = process.env;
+  if (SMTP_URL && MAIL_FROM) return (mailer = createSmtpMailer(SMTP_URL, MAIL_FROM));
+  if (NODE_ENV === "production") throw new Error("Thiếu SMTP_URL hoặc MAIL_FROM. Xem .env.example.");
+  return (mailer = createConsoleMailer());
 }
