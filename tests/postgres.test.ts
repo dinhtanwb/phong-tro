@@ -13,6 +13,7 @@ import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createReviewStore } from "@/infrastructure/postgres/review-store";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
@@ -446,6 +447,10 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.list(an)).toMatchObject([{ id: listingId, title: "Phòng chờ duyệt", status: "pending", coverImageKey: images[0] }]);
       expect(await own.find(an, listingId!)).toMatchObject({ status: "pending", detail: { houseNumber: "12/5", imageKeys: images } });
       expect(await own.list(binh)).toEqual([]);
+      // Admin chỉ thấy tin thật đang chờ, dữ liệu mẫu chờ duyệt không lẫn vào.
+      const reviews = createReviewStore(db);
+      expect(await db.$count(listings, eq(listings.status, "pending"))).toBeGreaterThan(1);
+      expect(await reviews.listPending()).toMatchObject([{ id: listingId, landlordName: "An", coverImageKey: images[0] }]);
       expect(await own.find(binh, listingId!)).toBeNull();
       expect(await own.find(an, "sai-dinh-dang")).toBeNull();
       await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));

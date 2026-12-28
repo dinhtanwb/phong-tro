@@ -32,4 +32,6 @@ test("menu chỉ hiện trang mà vai trò đó vào được", () => {
   expect(hrefs("landlord")).toContain("/tin-cua-toi");
   expect(hrefs("renter")).not.toContain("/tin-cua-toi");
   expect(hrefs("admin")).not.toContain("/tin-cua-toi");
+  expect(hrefs("admin")).toContain("/duyet-tin");
+  expect([...hrefs("landlord"), ...hrefs("renter")]).not.toContain("/duyet-tin");
 });

@@ -10,6 +10,7 @@ import { createDatabase, type Database } from "@/infrastructure/postgres/client"
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
+import { createReviewStore } from "@/infrastructure/postgres/review-store";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import type { ImageStorage, RemoveImages } from "@/core/listings/ports";
 import { createLocalStorage } from "@/infrastructure/storage/local-storage";
@@ -79,6 +80,8 @@ export function getMailer(): Mailer {
 }
 
 export const getOwnListings = () => createOwnListingStore(getDatabase());
+
+export const getReviews = () => createReviewStore(getDatabase());
 
 export const getDrafts = () => createListingDraftStore(getDatabase());
 
