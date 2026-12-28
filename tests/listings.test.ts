@@ -27,7 +27,7 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   countPublished: async () => 0,
   findPublished: async () => [],
   findPublishedById: async () => null,
-  countPublishedByWard: async () => [],
+  countPublishedByStreet: async () => [],
   findSimilar: async () => [],
   findPublishedByIds: async () => [],
   findAmenities: async () => [],
@@ -120,11 +120,14 @@ test("không có kết quả thì chỉ gợi ý điều kiện bỏ đi sẽ ra
 
 test("khu vực gồm đủ 168 phường, xã, đặc khu hiện hành, kèm số phòng", async () => {
   const listings = fakeListings({
-    countPublishedByWard: async () => [
-      { ward: "Phường Thủ Đức", total: 3 },
+    countPublishedByStreet: async () => [
+      { ward: "Phường Thủ Đức", street: "Đường Võ Văn Ngân", total: 1 },
+      { ward: "Phường Thủ Đức", street: "Võ Văn Ngân", total: 1 },
+      { ward: "Phường Thủ Đức", street: "Đường số 5", total: 1 },
     ],
   });
-  const { areaGroups } = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools }, NO_FILTERS);
+  const { areaGroups, streets } = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools }, NO_FILTERS);
+  expect(streets).toEqual([{ ward: "Phường Thủ Đức", name: "Đường số 5", total: 1 }, { ward: "Phường Thủ Đức", name: "Võ Văn Ngân", total: 2 }]);
   const [wards, communes] = areaGroups.map((group) => group.areas);
   expect([wards!.length, communes!.length]).toEqual([113, 55]);
   expect(wards).toContainEqual({ name: "Phường Thủ Đức", total: 3 });
@@ -173,11 +176,12 @@ test("nhãn Mới đăng chỉ dành cho tin trong vòng 3 ngày", () => {
   expect(isNew("2026-12-25T12:00:00Z")).toBe(false);
 });
 
-test("từ khóa: gọn khoảng trắng, URL không đổi khi đang gõ dấu cách", () => {
-  expect(parseFilters({ tu_khoa: "  Lý   Thường  " }).keyword).toBe("Lý Thường");
-  expect(parseFilters({ tu_khoa: "   " }).keyword).toBeUndefined();
-  expect(toQuery({ ...NO_FILTERS, keyword: "wifi " })).toBe(toQuery({ ...NO_FILTERS, keyword: "wifi" }));
-  expect(toQuery({ ...NO_FILTERS, keyword: " " })).toBe("");
+test("tên đường nằm trên URL và bỏ được riêng", () => {
+  const filters = parseFilters({ duong: "Võ Văn Ngân", khu_vuc: "Phường Thủ Đức" });
+  expect(filters).toMatchObject({ street: "Võ Văn Ngân", area: "Phường Thủ Đức" });
+  expect(parseFilters(Object.fromEntries(new URLSearchParams(toQuery(filters))))).toEqual(filters);
+  expect(withoutGroup(filters, "street")).toEqual({ ...NO_FILTERS, area: "Phường Thủ Đức" });
+  expect(parseFilters({ duong: "a\0b" }).street).toBeUndefined();
 });
 
 test("xếp theo khoảng cách chỉ có nghĩa khi đã chọn trường", () => {

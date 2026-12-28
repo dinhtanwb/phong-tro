@@ -4,8 +4,8 @@ import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm } from "@/core/geo";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
+import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES } from "@/core/listings/types";
-import { searchWords } from "@/core/text";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase } from "@/infrastructure/postgres/client";
@@ -74,21 +74,12 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(expected.length).toBeLessThan(54);
     };
 
-    const words = (r: typeof listings.$inferSelect) => searchWords(`${r.title} ${r.street} ${r.ward} ${r.legacyArea}`);
-    test("từ khóa khớp mọi từ, ở tiêu đề hoặc địa chỉ", () =>
-      expectSame({ keyword: "căn hộ Thủ Đức" }, (r) => ["can", "ho", "thu", "duc"].every((word) => words(r).includes(word))));
-    test("từ cuối đang gõ dở vẫn khớp", () =>
-      expectSame({ keyword: "căn hộ thủ đ" }, (r) => ["can", "ho", "thu"].every((w) => words(r).includes(w)) && words(r).some((w) => w.startsWith("d"))));
-    test.each([
-      ["ly thuong kiet", "Đường Lý Thường Kiệt"], ["LÝ THƯỜNG KIỆT", "Đường Lý Thường Kiệt"], ["dien bien phu", null], ["dinh chieu", "Đường Nguyễn Đình Chiểu"],
-    ])("gõ %s ra đúng đường", async (keyword, street) => {
-      const rows = await repository.findPublished({ filters: { ...NO_FILTERS, keyword }, limit: 100, offset: 0 });
-      const all = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
-      expect(rows.length).toBe(all.filter((r) => r.street === street).length);
-      expect(rows.every((r) => r.street === street)).toBe(true);
-    });
-    test.each(["%", "_", "\\"])("ký tự đặc biệt %s không khớp mọi thứ", async (keyword) => {
-      expect(await repository.countPublished({ ...NO_FILTERS, keyword })).toBe(0);
+    test("tên đường, địa chỉ có hay không có chữ Đường", () =>
+      expectSame({ street: "Lý Thường Kiệt" }, (r) => r.street === "Đường Lý Thường Kiệt"));
+    test("mọi lựa chọn tên đường đều ra đúng số phòng đã ghi", async () => {
+      for (const { street, ward, total } of await repository.countPublishedByStreet()) {
+        expect(await repository.countPublished({ ...NO_FILTERS, area: ward, street: streetName(street) })).toBe(total);
+      }
     });
     test("gần trường: khớp với cách tính trong core", async () => {
       const hcmut = schools.find("hcmut")!;
@@ -139,7 +130,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
   });
 
   test("đếm theo phường đủ mọi tin, phường mẫu có trong danh mục hiện hành", async () => {
-    const areas = await repository.countPublishedByWard();
+    const areas = await repository.countPublishedByStreet();
     expect(areas.reduce((sum, area) => sum + area.total, 0)).toBe(await repository.countPublished(NO_FILTERS));
     const known = new Set(createWardDirectory().wardNames());
     expect(areas.filter((area) => !known.has(area.ward))).toEqual([]);

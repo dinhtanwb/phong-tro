@@ -1,6 +1,5 @@
 import { expect, test } from "vitest";
-import { NO_FILTERS, withSchool } from "@/core/listings/listing-filters";
-import { groupSchools, withArea } from "@/core/listings/schools-by-area";
+import { groupSchools } from "@/core/listings/schools-by-area";
 import { school } from "./fake-schools";
 
 const schools = [
@@ -17,11 +16,4 @@ test("đã chọn khu vực: mọi cấp học của khu vực đó", () => {
   expect(show({ area: "Phường A" })).toEqual([["Phường A", "dai_hoc", ["a1"]], ["Phường A", "cao_dang", ["a2"]], ["Phường A", "mam_non", ["a3"]]]);
   expect(show({ area: "Phường C" })).toEqual([]);
   expect(show({ area: "Phường A", school: "b" }).at(-1)).toEqual(["Phường B", "dai_hoc", ["b"]]);
-});
-
-test("đổi khu vực chỉ bỏ trường khi trường nằm ở khu vực khác", () => {
-  const chosen = withSchool(NO_FILTERS, "b");
-  expect(withArea(chosen, "Phường B", schools)).toEqual({ ...chosen, area: "Phường B" });
-  expect(withArea(chosen, undefined, schools)).toEqual({ ...chosen, area: undefined });
-  expect(withArea(chosen, "Phường A", schools)).toEqual({ ...NO_FILTERS, area: "Phường A" });
 });

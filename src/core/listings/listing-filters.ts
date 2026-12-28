@@ -19,10 +19,10 @@ export type ListingFilters = {
   /** Thứ tự kết quả. Không phải điều kiện lọc nên không nằm trong FilterGroup. */
   sort: ListingSort;
   view: ListingView;
-  /** Tìm trong tiêu đề và địa chỉ. Phải khớp mọi từ. */
-  keyword?: string;
   /** Tên phường, xã, đặc khu hiện hành. */
   area?: string;
+  /** Tên đường, không có chữ "Đường" ở đầu. Xem streetName. */
+  street?: string;
   /** Mã trường. Chỉ lấy phòng trong bán kính radiusKm, tính theo đường chim bay. */
   school?: string;
   /** Chỉ có tác dụng khi đã chọn trường. */
@@ -42,7 +42,7 @@ export type ListingFilters = {
 };
 
 /** Mỗi nhóm được hiện và bỏ đi như một điều kiện. */
-export type FilterGroup = "keyword" | "area" | "school" | "bedrooms" | "rent" | "size" | "roomTypes" | "kitchens" | "amenities";
+export type FilterGroup = "area" | "street" | "school" | "bedrooms" | "rent" | "size" | "roomTypes" | "kitchens" | "amenities";
 
 export const RADIUS_CHOICES = [1, 2, 3, 5, 10];
 const DEFAULT_RADIUS_KM = 3;
@@ -57,13 +57,13 @@ const MAX_SIZE = 10_000;
 
 export type RawParams = Record<string, string | string[] | undefined>;
 
-/** Dùng cả khi đọc lẫn khi ghi URL, để gõ dở dấu cách không làm URL lệch với ô nhập. */
-function cleanKeyword(value: string | string[] | undefined): string | undefined {
-  if (typeof value !== "string") return undefined;
-  return value.replaceAll("\0", "").normalize("NFC").replace(/\s+/g, " ").trim().slice(0, 100).trim() || undefined;
-}
-
 const list = (value: string | string[] | undefined) => [...new Set([value ?? []].flat())];
+
+function parseText(value: string | string[] | undefined): string | undefined {
+  const text = typeof value === "string" ? value.trim() : "";
+  // PostgreSQL không nhận ký tự \0 trong chuỗi.
+  return text && text.length <= 100 && !text.includes("\0") ? text : undefined;
+}
 
 function parseNumber(value: string | string[] | undefined, max: number): number | undefined {
   if (typeof value !== "string" || !/^[1-9]\d*$/.test(value)) return undefined;
@@ -80,7 +80,6 @@ function parseRange(from: string | string[] | undefined, to: string | string[] |
 export function parseFilters(params: RawParams): ListingFilters {
   const [minRent, maxRent] = parseRange(params.gia_tu, params.gia_den, MAX_RENT);
   const [minSize, maxSize] = parseRange(params.dt_tu, params.dt_den, MAX_SIZE);
-  const area = typeof params.khu_vuc === "string" ? params.khu_vuc.trim() : "";
   const types = list(params.loai);
   const bedrooms = list(params.pn);
   const kitchens = list(params.bep);
@@ -89,9 +88,8 @@ export function parseFilters(params: RawParams): ListingFilters {
   return {
     sort: sort === "gan_truong" && !school ? DEFAULT_SORT : sort,
     view: VIEWS.find((view) => view === params.xem) ?? VIEWS[0],
-    keyword: cleanKeyword(params.tu_khoa),
-    // PostgreSQL không nhận ký tự \0 trong chuỗi.
-    area: area && area.length <= 100 && !area.includes("\0") ? area : undefined,
+    area: parseText(params.khu_vuc),
+    street: parseText(params.duong),
     school,
     radiusKm: (school && RADIUS_CHOICES.find((km) => String(km) === params.ban_kinh)) || DEFAULT_RADIUS_KM,
     minRent,
@@ -111,8 +109,8 @@ export function toQuery(filters: ListingFilters, page = 1): string {
   const add = (name: string, value: string | number | undefined) => {
     if (value !== undefined) query.append(name, String(value));
   };
-  add("tu_khoa", cleanKeyword(filters.keyword));
   add("khu_vuc", filters.area);
+  add("duong", filters.street);
   add("truong", filters.school);
   if (filters.school && filters.radiusKm !== DEFAULT_RADIUS_KM) add("ban_kinh", filters.radiusKm);
   filters.bedrooms.forEach((n) => add("pn", n));
@@ -131,8 +129,8 @@ export function toQuery(filters: ListingFilters, page = 1): string {
 
 export function activeGroups(filters: ListingFilters): FilterGroup[] {
   const groups: [FilterGroup, boolean][] = [
-    ["keyword", filters.keyword !== undefined],
     ["area", filters.area !== undefined],
+    ["street", filters.street !== undefined],
     ["school", filters.school !== undefined],
     ["bedrooms", filters.bedrooms.length > 0],
     ["rent", filters.minRent !== undefined || filters.maxRent !== undefined],
@@ -146,8 +144,8 @@ export function activeGroups(filters: ListingFilters): FilterGroup[] {
 
 export function withoutGroup(filters: ListingFilters, group: FilterGroup): ListingFilters {
   switch (group) {
-    case "keyword": return { ...filters, keyword: undefined };
     case "area": return { ...filters, area: undefined };
+    case "street": return { ...filters, street: undefined };
     case "school": return withSchool(filters, undefined);
     case "bedrooms": return { ...filters, bedrooms: [] };
     case "rent": return { ...filters, minRent: undefined, maxRent: undefined };

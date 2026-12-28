@@ -15,7 +15,8 @@ export interface ListingRepository {
     id: string; ward: string; roomType: RoomType; monthlyRent: number; minRent: number; maxRent: number; limit: number;
   }): Promise<ListingSummary[]>;
   /** Số tin đang hiển thị ở từng phường. */
-  countPublishedByWard(): Promise<{ ward: string; total: number }[]>;
+  /** street là địa chỉ nguyên văn trong tin. */
+  countPublishedByStreet(): Promise<{ ward: string; street: string; total: number }[]>;
   findAmenities(): Promise<{ code: string; name: string }[]>;
 }
 

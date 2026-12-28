@@ -1,5 +1,5 @@
 import { distanceKm } from "../src/core/geo";
-import { stripAccents } from "../src/core/text";
+import { stripAccents } from "./text";
 import type { School, SchoolType } from "../src/core/listings/types";
 
 /** Một phần tử của Overpass API, chỉ gồm các trường được dùng. */

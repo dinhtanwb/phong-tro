@@ -123,8 +123,8 @@ function describeRange(min: number | undefined, max: number | undefined, format:
 
 function describe(group: FilterGroup, filters: ListingFilters, options: FilterOptions): string {
   switch (group) {
-    case "keyword": return `Từ khóa “${filters.keyword}”`;
     case "area": return filters.area ?? "";
+    case "street": return /^đường /iu.test(filters.street ?? "") ? (filters.street ?? "") : `Đường ${filters.street}`;
     case "school": {
       const name = options.schools.find((u) => u.code === filters.school)?.name ?? "trường đã chọn";
       return `Cách ${name} tối đa ${filters.radiusKm} km`;

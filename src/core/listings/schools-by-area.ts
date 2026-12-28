@@ -1,4 +1,4 @@
-import { withSchool, type ListingFilters } from "./listing-filters";
+import type { ListingFilters } from "./listing-filters";
 import { SCHOOL_TYPES, type School } from "./types";
 
 type Choice = Pick<ListingFilters, "area" | "school">;
@@ -24,11 +24,4 @@ export function groupSchools(schools: School[], choice: Choice): SchoolGroup[] {
   return wards.flatMap((ward) =>
     SCHOOL_TYPES.map((type) => ({ ward, type, schools: visible.filter((s) => s.ward === ward && s.type === type) })).filter((group) => group.schools.length > 0),
   );
-}
-
-/** Đổi khu vực thì bỏ trường đang chọn nếu trường đó nằm ở khu vực khác. */
-export function withArea(filters: ListingFilters, area: string | undefined, schools: School[]): ListingFilters {
-  const ward = schools.find(({ code }) => code === filters.school)?.ward;
-  const keeps = area === undefined || ward === area;
-  return { ...(keeps ? filters : withSchool(filters, undefined)), area };
 }

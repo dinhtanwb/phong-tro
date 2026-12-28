@@ -5,8 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { FilterOptions } from "@/core/listings/get-filter-options";
 import { BEDROOM_CHOICES, RADIUS_CHOICES, SORTS, toQuery, withSchool, type ListingFilters } from "@/core/listings/listing-filters";
-import { groupSchools, withArea } from "@/core/listings/schools-by-area";
+import { groupSchools } from "@/core/listings/schools-by-area";
+import { groupStreets } from "@/core/listings/streets";
 import { ROOM_TYPES } from "@/core/listings/types";
+import { withArea } from "@/core/listings/with-area";
 import { formatMillion, formatSize, roomTypeLabels, schoolTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
 
@@ -63,6 +65,8 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
   const { draft, update, isUpdating } = useAutoApply(filters);
 
   const isListed = options.areaGroups.some(({ areas }) => areas.some(({ name }) => name === draft.area));
+  const streetGroups = groupStreets(options.streets, draft);
+  const isStreetListed = streetGroups.some(({ streets }) => streets.some(({ name }) => name === draft.street));
   const schoolGroups = groupSchools(options.schools, draft);
   // Các cấp học dưới cao đẳng chỉ có sau khi máy chủ trả về khu vực vừa chọn.
   const isLoadingSchools = draft.area !== undefined && draft.area !== options.schoolsArea;
@@ -74,18 +78,10 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
       className="mt-8 rounded-lg border border-line bg-white p-4 sm:p-5"
     >
       <div className="grid gap-5 sm:grid-cols-2 sm:gap-8">
-        <label className="text-sm font-medium sm:col-span-2">
-          Từ khóa
-          <input
-            type="search" name="tu_khoa" value={draft.keyword ?? ""} maxLength={100} placeholder="Ví dụ: ly thuong kiet"
-            onChange={(event) => update({ keyword: event.target.value })}
-            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink placeholder:text-muted"
-          />
-        </label>
         <label className="min-w-0 text-sm font-medium">
           Khu vực
           <select
-            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update(withArea(draft, event.target.value || undefined, options.schools))}
+            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update(withArea(draft, event.target.value || undefined, options))}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
           >
             <option value="">Tất cả khu vực</option>
@@ -95,6 +91,22 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
                 {areas.map(({ name, total }) => (
                   <option key={name} value={name}>{total > 0 ? `${name} (${total} phòng)` : name}</option>
                 ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+        <label className="min-w-0 text-sm font-medium">
+          Tên đường
+          <select
+            name="duong" disabled={streetGroups.length === 0 && draft.street === undefined}
+            value={draft.street ?? ""} onChange={(event) => update({ street: event.target.value || undefined })}
+            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
+          >
+            <option value="">{streetGroups.length > 0 ? "Tất cả các đường" : "Khu vực này chưa có phòng"}</option>
+            {draft.street !== undefined && !isStreetListed && <option value={draft.street}>{draft.street}</option>}
+            {streetGroups.map(({ label, streets }) => (
+              <optgroup key={label} label={label}>
+                {streets.map(({ name, total }) => <option key={name} value={name}>{total > 0 ? `${name} (${total} phòng)` : name}</option>)}
               </optgroup>
             ))}
           </select>
