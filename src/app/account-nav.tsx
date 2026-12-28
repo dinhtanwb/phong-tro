@@ -2,6 +2,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { getCurrentUser } from "@/server/session";
 import { userRoleLabels } from "./labels";
+import { nameInitial } from "./name-initial";
 import { signOutAction } from "./sign-out-action";
 
 const linkStyle = "min-h-12 items-center px-2 font-medium text-brand hover:underline sm:px-3";
@@ -18,16 +19,18 @@ async function findUser() {
   }
 }
 
-/** Tên và vai trò của tài khoản đang dùng. Tên dài thì cắt bớt, vai trò luôn hiện đủ. */
-export async function AccountName() {
+/** Chữ cái đại diện cho tài khoản đang dùng. Tên đầy đủ vẫn có khi rê chuột và cho trình đọc màn hình. */
+export async function AccountAvatar() {
   const user = await findUser();
   if (!user) return null;
+  const description = `Đang đăng nhập: ${user.fullName}, ${userRoleLabels[user.role]}`;
   return (
-    <p className="flex min-w-0 flex-1 justify-end gap-1 text-sm sm:order-last sm:max-w-64 sm:flex-initial">
-      <span className="sr-only">Đang đăng nhập: </span>
-      <span className="truncate font-medium" title={user.fullName}>{user.fullName}</span>
-      <span className="shrink-0 text-muted">· {userRoleLabels[user.role]}</span>
-    </p>
+    <span
+      role="img" aria-label={description} title={description}
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand font-semibold text-white sm:order-last"
+    >
+      {nameInitial(user.fullName)}
+    </span>
   );
 }
 
