@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { userRoleLabels } from "../labels";
 import { requirePage } from "../require-page";
+import { DeleteForm } from "./delete-form";
 import { PasswordForm } from "./password-form";
 import { ProfileForm } from "./profile-form";
 import { VerifyEmailNotice } from "./verify-email-notice";
@@ -23,6 +24,7 @@ export default async function AccountPage() {
         <ProfileForm fullName={user.fullName} phone={user.phone ?? ""} isLandlord={user.role === "landlord"} />
       </Section>
       <Section title="Đổi mật khẩu"><PasswordForm /></Section>
+      {user.role !== "admin" && <Section title="Xóa tài khoản"><DeleteForm isLandlord={user.role === "landlord"} /></Section>}
     </main>
   );
 }

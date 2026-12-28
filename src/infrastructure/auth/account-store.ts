@@ -83,5 +83,14 @@ export function createAccountStore(db: Database): AccountStore {
         return profile.email;
       });
     },
+
+    async deleteAccount(userId, password) {
+      if (!(await verify(userId, password))) return false;
+      return db.transaction(async (tx) => {
+        await tx.delete(verifications).where(eq(verifications.value, userId));
+        // Tin, tin đã lưu, phiên và mật khẩu bị xóa theo nhờ khóa ngoại. Báo cáo đã gửi được giữ lại nhưng không còn tên người gửi.
+        return (await tx.delete(profiles).where(eq(profiles.id, userId)).returning()).length > 0;
+      });
+    },
   };
 }

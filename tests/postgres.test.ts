@@ -308,6 +308,24 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.findUser(binh.token)).not.toBeNull();
       expect(await gateway.open(binh.email, password)).not.toBeNull();
     });
+
+    test("xóa tài khoản xóa luôn tin của mình, giữ nguyên người khác", async () => {
+      const [an, binh] = await twoPeople("xoa");
+      for (const { id } of [an, binh]) {
+        await db.insert(listings).values({
+          ownerId: id, title: "Phòng thử", description: "Thử", roomType: "room", monthlyRent: 1, areaSqm: 10, maxOccupants: 1,
+          street: "Thử", ward: "Thử", legacyArea: "Thử", latitude: 10, longitude: 106,
+        });
+      }
+      expect(await store.deleteAccount(an.id, "sai-mat-khau")).toBe(false);
+      expect(await gateway.findUser(an.token)).not.toBeNull();
+      expect(await store.deleteAccount(an.id, password)).toBe(true);
+      expect(await gateway.findUser(an.token)).toBeNull();
+      expect(await gateway.open(an.email, password)).toBeNull();
+      expect(await db.$count(listings, eq(listings.ownerId, an.id))).toBe(0);
+      expect(await gateway.findUser(binh.token)).not.toBeNull();
+      expect(await db.$count(listings, eq(listings.ownerId, binh.id))).toBe(1);
+    });
   });
 
   describe("mã gửi qua email", () => {

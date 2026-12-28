@@ -96,7 +96,7 @@
 - [x] **S2-09** Menu theo vai trò +
 - [x] **S2-10** Chặn trang không đúng vai trò
 - [x] **S2-11** Khóa tạm khi đăng nhập sai nhiều lần +
-- [ ] **S2-12** Xóa tài khoản +
+- [x] **S2-12** Xóa tài khoản +
 
 ### MR 2.2: Đăng tin (14 func)
 
