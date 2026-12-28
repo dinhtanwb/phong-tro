@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo } from "react";
+import Link from "next/link";
+import { useMemo, useState } from "react";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import type { University } from "@/core/listings/types";
-import { formatMillion } from "../labels";
+import { formatDistance, formatMillion, formatSize, formatVnd, roomTypeLabels } from "../labels";
 import { MapView, type MapMarker } from "./map-view";
 
 export function ResultsMap({ items, university, radiusKm }: {
   items: ListingCardData[]; university: University | undefined; radiusKm: number;
 }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Đổi bộ lọc làm phòng đang chọn biến mất thì phần tóm tắt cũng tự ẩn.
+  const selected = items.find((item) => item.id === selectedId);
+
   const markers = useMemo(() => {
     const result: MapMarker[] = items.map(({ id, title, latitude, longitude, monthlyRent }) => ({
       id, title, latitude, longitude, label: formatMillion(monthlyRent), kind: "listing",
@@ -24,5 +29,40 @@ export function ResultsMap({ items, university, radiusKm }: {
     [university, radiusKm],
   );
 
-  return <MapView label="Bản đồ kết quả" markers={markers} circle={circle} className="mt-5 h-[65dvh] min-h-80" />;
+  return (
+    <div className="mt-5">
+      <MapView
+        label="Bản đồ kết quả" markers={markers} circle={circle} selectedId={selected?.id} onSelect={setSelectedId}
+        className="h-[65dvh] min-h-80"
+      />
+      <div aria-live="polite" className="mt-3">
+        {selected ? <Summary listing={selected} onClose={() => setSelectedId(null)} /> : (
+          <p className="text-sm text-muted">Bấm vào một mức giá trên bản đồ để xem tóm tắt phòng.</p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Summary({ listing, onClose }: { listing: ListingCardData; onClose: () => void }) {
+  return (
+    <div className="flex gap-4 rounded-lg border border-line bg-white p-3">
+      {listing.coverImageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={listing.coverImageUrl} alt="" className="size-24 shrink-0 rounded-md object-cover sm:size-28" />
+      )}
+      <div className="min-w-0 flex-1">
+        <p className="font-bold">{formatVnd(listing.monthlyRent)}<span className="text-sm font-normal text-muted">/tháng</span></p>
+        <p className="font-medium">{listing.title}</p>
+        <p className="text-sm text-muted">
+          {roomTypeLabels[listing.roomType]}, {listing.bedrooms} phòng ngủ, {formatSize(listing.areaSqm)}
+          {listing.distanceKm !== null && `, cách trường ${formatDistance(listing.distanceKm)}`}
+        </p>
+        <div className="mt-1 flex gap-5">
+          <Link href={`/phong/${listing.id}`} className="py-2 font-semibold text-brand underline">Xem phòng</Link>
+          <button type="button" onClick={onClose} className="py-2 text-muted hover:underline">Đóng</button>
+        </div>
+      </div>
+    </div>
+  );
 }

@@ -19,11 +19,12 @@ type MapViewProps = {
   label: string;
   markers: MapMarker[];
   circle?: MapCircle;
+  selectedId?: string;
   onSelect?: (id: string) => void;
   className: string;
 };
 
-export function MapView({ label, markers, circle, onSelect, className }: MapViewProps) {
+export function MapView({ label, markers, circle, selectedId, onSelect, className }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ L: typeof Leaflet; map: Leaflet.Map } | null>(null);
   const [failed, setFailed] = useState(false);
@@ -63,6 +64,7 @@ export function MapView({ label, markers, circle, onSelect, className }: MapView
       const pin = document.createElement("span");
       pin.className = `map-pin map-pin-${marker.kind}`;
       pin.textContent = marker.label;
+      pin.dataset.id = marker.id;
       const icon = L.divIcon({ className: "", html: pin, iconSize: [0, 0] });
       L.marker([marker.latitude, marker.longitude], {
         icon, title: marker.title, interactive: marker.kind === "listing", keyboard: marker.kind === "listing", riseOnHover: true,
@@ -78,6 +80,14 @@ export function MapView({ label, markers, circle, onSelect, className }: MapView
       layer.remove();
     };
   }, [loaded, markers, circle]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    // Chỉ đổi màu ghim, không vẽ lại, để bản đồ giữ nguyên vị trí đang xem.
+    for (const pin of loaded.map.getPane("markerPane")?.querySelectorAll<HTMLElement>(".map-pin") ?? []) {
+      pin.classList.toggle("map-pin-selected", pin.dataset.id === selectedId);
+    }
+  }, [loaded, markers, circle, selectedId]);
 
   // isolate: các lớp của Leaflet có z-index cao, không để chúng đè lên phần khác của trang.
   return (

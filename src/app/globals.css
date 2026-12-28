@@ -87,6 +87,13 @@
 .map-pin-listing {
   background: var(--color-brand);
 }
+.map-pin-selected {
+  background: #b3400e;
+}
+/* Ghim đang chọn nằm trên các ghim khác. */
+.leaflet-marker-icon:has(.map-pin-selected) {
+  z-index: 10000 !important;
+}
 .map-pin-place {
   background: var(--color-ink);
 }
