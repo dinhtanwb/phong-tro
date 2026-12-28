@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 import { cleanDraft, EMPTY_DRAFT, MAX_DESCRIPTION_LENGTH } from "@/core/listings/draft";
+import { newImageKey } from "@/core/listings/images";
 import type { ListingDraftStore } from "@/core/listings/ports";
 import { removeDraft } from "@/core/listings/remove-draft";
 import { MAX_DRAFTS, saveDraft } from "@/core/listings/save-draft";
@@ -56,4 +57,11 @@ test("tiện ích: bỏ mã trùng và giá trị không phải chữ", () => {
 
 test("nội quy: mỗi dòng một điều, bỏ dòng trống", () => {
   expect(cleanDraft({ houseRules: " Không hút thuốc \r\n\r\n  Giữ yên lặng" }).houseRules).toBe("Không hút thuốc\nGiữ yên lặng");
+});
+
+test("không gắn được ảnh của người khác vào tin của mình", async () => {
+  const [mine, theirs] = ["11111111-1111-4111-8111-111111111111", "22222222-2222-4222-8222-222222222222"].map((id) => newImageKey(id, "image/jpeg")) as [string, string];
+  const drafts = fake();
+  await saveDraft(drafts, { id: "11111111-1111-4111-8111-111111111111", role: "landlord" }, null, { ...EMPTY_DRAFT, images: [theirs, mine] });
+  expect(drafts.create.mock.calls[0]![1].images).toEqual([mine]);
 });

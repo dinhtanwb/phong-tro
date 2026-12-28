@@ -2,7 +2,7 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 
 const vendorPackages = {
-  group: ["@supabase/*", "drizzle-orm", "drizzle-orm/*", "@aws-sdk/*", "better-auth", "better-auth/*", "nodemailer", "nodemailer/*"],
+  group: ["@supabase/*", "drizzle-orm", "drizzle-orm/*", "@aws-sdk/*", "better-auth", "better-auth/*", "nodemailer", "nodemailer/*", "aws4fetch"],
   message: "Thư viện của nhà cung cấp chỉ được dùng trong src/infrastructure.",
 };
 // "postgres" phải khớp chính xác, nếu không sẽ chặn nhầm thư mục infrastructure/postgres.

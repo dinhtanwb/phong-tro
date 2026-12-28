@@ -1,4 +1,5 @@
 import type { Point } from "../geo";
+import { isImageKey, MAX_IMAGES } from "./images";
 import { FEE_TYPES, type FeeType } from "./fees";
 
 const FEE_FIELDS = FEE_TYPES.flatMap((type): (`${FeeType}Unit` | `${FeeType}Amount`)[] => [`${type}Unit`, `${type}Amount`]);
@@ -14,6 +15,8 @@ export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 export type DraftValues = Record<DraftTextField, string> & {
   /** Mã tiện ích và kiểu bếp, chung một danh sách như trong dữ liệu. */
   amenities: string[];
+  /** Khóa ảnh theo thứ tự hiển thị, ảnh đầu là ảnh bìa. */
+  images: string[];
 };
 
 export const MAX_TITLE_LENGTH = 100;
@@ -25,15 +28,18 @@ const DEFAULT_MAX_LENGTH = 200;
 const cleanText = (value: unknown, max: number) =>
   typeof value === "string" ? value.normalize("NFC").replace(/\r\n?/g, "\n").trim().slice(0, max) : "";
 
+/** Bỏ giá trị trống, trùng hoặc không phải chữ. */
+const cleanList = (value: unknown) =>
+  Array.isArray(value) ? [...new Set(value.map((item) => cleanText(item, DEFAULT_MAX_LENGTH)).filter(Boolean))] : [];
+
 /** Nhận dữ liệu từ form hoặc từ bản nháp cũ thiếu ô. Bỏ mọi thứ không thuộc danh sách ô ở trên. */
 export function cleanDraft(raw: Record<string, unknown>): DraftValues {
   const texts = Object.fromEntries(
     DRAFT_TEXT_FIELDS.map((field) => [field, cleanText(raw[field], MAX_LENGTH[field] ?? DEFAULT_MAX_LENGTH)]),
   ) as Record<DraftTextField, string>;
-  const codes = Array.isArray(raw.amenities) ? raw.amenities.map((code) => cleanText(code, 50)).filter(Boolean) : [];
   // Mỗi dòng là một nội quy, nên bỏ dòng trống.
   texts.houseRules = texts.houseRules.split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
-  return { ...texts, amenities: [...new Set(codes)].slice(0, 50) };
+  return { ...texts, amenities: cleanList(raw.amenities).slice(0, 50), images: cleanList(raw.images).filter(isImageKey).slice(0, MAX_IMAGES) };
 }
 
 export const EMPTY_DRAFT: DraftValues = { ...cleanDraft({}), bedrooms: "1" };

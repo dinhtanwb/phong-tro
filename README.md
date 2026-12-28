@@ -23,6 +23,7 @@ Cần Node.js 22 trở lên.
 2. Trên Netlify, chọn nhập dự án từ GitHub. Cấu hình build đã có trong `netlify.toml`.
 3. Thêm biến môi trường `DATABASE_URL` và `AUTH_SECRET` (tạo khóa mới, khác khóa trên máy). Không cần đưa `DATABASE_MIGRATION_URL` lên Netlify.
    Để gửi được thư xác nhận email và đặt lại mật khẩu, thêm `APP_URL` (địa chỉ trang web), `SMTP_URL` và `MAIL_FROM`.
+   Để chủ trọ tải ảnh lên được, thêm `IMAGE_BASE_URL` và các biến `S3_*`.
 4. Deploy. Từ đó, mỗi lần đẩy code lên nhánh chính, web tự cập nhật.
 
 Khi có migration mới, chạy `npm run db:migrate` trên máy trước khi đẩy code.

@@ -1,4 +1,5 @@
 import type { DraftValues } from "./draft";
+import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
 import type { ListingDetail, ListingSummary, RoomType, School } from "./types";
 
@@ -35,6 +36,11 @@ export interface SchoolDirectory {
 /** Tên đường ở từng khu vực, viết theo streetName. */
 export interface StreetDirectory {
   inWard(ward: string): string[];
+}
+
+/** Nơi chứa ảnh chủ trọ tải lên. */
+export interface ImageStorage {
+  put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;
 }
 
 export interface ImageUrls {

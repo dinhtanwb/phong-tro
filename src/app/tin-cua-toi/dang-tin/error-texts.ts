@@ -4,6 +4,7 @@ import { createContext, useContext } from "react";
 import {
   MIN_DESCRIPTION_LENGTH, MIN_TITLE_LENGTH, RANGES, type DraftErrorCode, type DraftErrorField, type DraftErrors,
 } from "@/core/listings/draft-errors";
+import { MIN_IMAGES } from "@/core/listings/images";
 import { formatVnd } from "../../labels";
 
 type Texts = Partial<Record<DraftErrorCode, string>>;
@@ -29,6 +30,7 @@ const texts: Partial<Record<DraftErrorField, Texts>> = {
   deposit: money("", RANGES.deposit),
   ward: { required: "Bạn chưa chọn phường, xã." },
   street: { required: "Bạn chưa nhập tên đường." },
+  images: { too_few: `Cần ít nhất ${MIN_IMAGES} ảnh.` },
   location: { required: "Bạn chưa đặt ghim trên bản đồ.", invalid: "Ghim đang nằm ngoài TP.HCM." },
 };
 

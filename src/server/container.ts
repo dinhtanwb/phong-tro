@@ -10,6 +10,9 @@ import { createDatabase, type Database } from "@/infrastructure/postgres/client"
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
+import type { ImageStorage } from "@/core/listings/ports";
+import { createLocalStorage } from "@/infrastructure/storage/local-storage";
+import { createS3Storage } from "@/infrastructure/storage/s3-storage";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 // Chỉ giữ kết nối khi Next.js nạp lại code lúc phát triển. Không giữ các adapter,
@@ -75,3 +78,19 @@ export function getMailer(): Mailer {
 }
 
 export const getDrafts = () => createListingDraftStore(getDatabase());
+
+const localImages = createLocalStorage(".data/anh");
+const usesLocalImages = () => process.env.NODE_ENV !== "production" && !process.env.S3_ENDPOINT;
+
+export function getImageStorage(): ImageStorage {
+  if (usesLocalImages()) return localImages;
+  const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, IMAGE_BASE_URL } = process.env;
+  if (!S3_ENDPOINT || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY || !IMAGE_BASE_URL) {
+    throw new Error("Thiếu cấu hình nơi lưu ảnh (S3_*, IMAGE_BASE_URL). Xem .env.example.");
+  }
+  return createS3Storage({
+    endpoint: S3_ENDPOINT, region: S3_REGION || "auto", bucket: S3_BUCKET, accessKeyId: S3_ACCESS_KEY_ID, secretAccessKey: S3_SECRET_ACCESS_KEY,
+  });
+}
+
+export const readLocalImage = async (key: string) => (usesLocalImages() ? localImages.read(key) : null);

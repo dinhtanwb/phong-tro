@@ -22,6 +22,7 @@
     "streets:sync": "tsx scripts/sync-streets.ts"
   },
   "dependencies": {
+    "aws4fetch": "^1.0.20",
     "better-auth": "^1.7.32",
     "drizzle-orm": "^0.45.4",
     "leaflet": "^1.9.4",

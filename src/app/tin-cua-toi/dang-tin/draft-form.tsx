@@ -11,8 +11,10 @@ import { ShownErrors } from "./error-texts";
 import { FeeSection } from "./fee-section";
 import { formToDraft } from "./form-to-draft";
 import { LocationSection } from "./location-section";
+import { PhotoSection } from "./photo-section";
 import { PriceSection } from "./price-section";
 import { RulesSection } from "./rules-section";
+import type { UploadedPhoto } from "./upload-photo";
 import { useArea } from "./use-area";
 
 const failureTexts = {
@@ -24,8 +26,8 @@ const failureTexts = {
 /** Các danh mục lấy từ máy chủ. */
 export type DraftOptions = { wards: string[]; kitchens: Choice[]; amenities: Choice[] };
 
-export function DraftForm({ id, values, options, justSaved = false, startChecked = false }: {
-  id: string | null; values: DraftValues; options: DraftOptions; justSaved?: boolean;
+export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false }: {
+  id: string | null; values: DraftValues; photos?: UploadedPhoto[]; options: DraftOptions; justSaved?: boolean;
   /** Vừa bấm "Lưu và kiểm tra" ở nháp mới: hiện lỗi ngay khi mở. */
   startChecked?: boolean;
 }) {
@@ -33,6 +35,8 @@ export function DraftForm({ id, values, options, justSaved = false, startChecked
   const formRef = useRef<HTMLFormElement>(null);
   const [ward, setWard] = useState(values.ward);
   const area = useArea(ward);
+  const [isUploading, setIsUploading] = useState(false);
+  const isWaiting = isSaving || isUploading;
 
   // Chỉ báo lỗi ở ô đã nhập xong, hoặc ở mọi ô sau khi bấm kiểm tra. Không báo khi chủ trọ chưa kịp gõ.
   const [current, setCurrent] = useState(values);
@@ -95,6 +99,10 @@ export function DraftForm({ id, values, options, justSaved = false, startChecked
         }}
       >
         <BasicSection values={values} />
+        <PhotoSection
+          initial={photos} onBusy={setIsUploading}
+          onChange={(images) => { isDirty.current = true; setCurrent((previous) => ({ ...previous, images })); touch("images"); }}
+        />
         <PriceSection values={values} />
         <FeeSection values={values} />
         <AddressSection values={values} wards={options.wards} streets={area?.streets ?? []} onWardChange={setWard} />
@@ -108,10 +116,10 @@ export function DraftForm({ id, values, options, justSaved = false, startChecked
         <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
           <div className="grid grid-cols-2 gap-3">
-            <button disabled={isSaving} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
-              {isSaving ? "Đang lưu…" : "Lưu nháp"}
+            <button disabled={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
+              {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
             </button>
-            <button disabled={isSaving} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Lưu và kiểm tra</button>
+            <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Lưu và kiểm tra</button>
           </div>
         </div>
       </form>

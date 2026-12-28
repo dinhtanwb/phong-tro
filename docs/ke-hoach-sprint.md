@@ -109,7 +109,7 @@
 - [x] **S2-15** Nhập các loại phí và cách tính
 - [x] **S2-16** Chọn phường và nhập địa chỉ
 - [x] **S2-17** Ghim vị trí phòng trên bản đồ
-- [ ] **S2-18** Tải ảnh lên, tối thiểu 3 ảnh
+- [x] **S2-18** Tải ảnh lên, tối thiểu 3 ảnh
 - [ ] **S2-19** Tự thu nhỏ ảnh trước khi tải lên +
 - [ ] **S2-20** Đổi thứ tự ảnh, chọn ảnh bìa +
 - [ ] **S2-21** Xóa ảnh đã tải +
