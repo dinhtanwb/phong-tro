@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm, pointOf } from "@/core/geo";
@@ -451,6 +451,10 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const reviews = createReviewStore(db);
       expect(await db.$count(listings, eq(listings.status, "pending"))).toBeGreaterThan(1);
       expect(await reviews.listPending()).toMatchObject([{ id: listingId, landlordName: "An", coverImageKey: images[0] }]);
+      expect(await reviews.findPending(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, amenities: ["Wifi"] });
+      const [sample] = await db.select({ id: listings.id }).from(listings).where(and(eq(listings.status, "pending"), eq(listings.isSample, true)));
+      expect(await reviews.findPending(sample!.id)).toBeNull();
+      expect(await reviews.findPending("sai-dinh-dang")).toBeNull();
       expect(await own.find(binh, listingId!)).toBeNull();
       expect(await own.find(an, "sai-dinh-dang")).toBeNull();
       await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));

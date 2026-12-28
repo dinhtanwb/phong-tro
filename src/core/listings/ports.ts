@@ -70,6 +70,8 @@ export interface OwnListingStore {
 export interface ReviewStore {
   /** Tin chờ lâu nhất trước. */
   listPending(): Promise<PendingListing[]>;
+  /** null nếu tin không còn chờ duyệt. */
+  findPending(id: string): Promise<ListingDetail | null>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
