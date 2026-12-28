@@ -86,7 +86,7 @@ test("đọc bộ lọc từ URL rồi ghi lại ra đúng URL cũ", () => {
     loai: ["room", "dorm_bed"], bep: ["kitchen_private", "x"], tien_ich: ["wifi", "kitchen_shared"],
   });
   expect(filters).toEqual({
-    sort: "gia_giam", radiusKm: 3, area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
+    sort: "gia_giam", view: "danh_sach", radiusKm: 3, area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
     roomTypes: ["room", "dorm_bed"], kitchens: ["kitchen_private"], amenities: ["wifi"],
   });
   const query = new URLSearchParams(toQuery(filters, 2));
@@ -195,4 +195,10 @@ test("bản đồ lấy mọi phòng khớp bộ lọc, có giới hạn và có
   const items = await getListingMap({ listings, images }, { ...NO_FILTERS, area: "Phường B" });
   expect(asked).toEqual([{ filters: { ...NO_FILTERS, area: "Phường B" }, limit: MAP_LIMIT, offset: 0 }]);
   expect(items[0]).toMatchObject({ latitude: 10.77, longitude: 106.66 });
+});
+
+test("cách xem nằm trên URL và được giữ khi bỏ bộ lọc", () => {
+  const filters = parseFilters({ xem: "ban_do", khu_vuc: "Phường B" });
+  expect(toQuery(withoutGroup(filters, "area"))).toBe("xem=ban_do");
+  expect(parseFilters({ xem: "abc" }).view).toBe("danh_sach");
 });

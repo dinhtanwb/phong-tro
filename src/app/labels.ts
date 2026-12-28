@@ -1,5 +1,5 @@
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
-import type { ListingSort } from "@/core/listings/listing-filters";
+import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
 import type { RoomType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
@@ -24,6 +24,8 @@ export const feeUnitLabels: Record<FeeUnit, string> = {
   per_vehicle: "/xe/tháng",
   per_month: "/tháng",
 };
+
+export const viewLabels: Record<ListingView, string> = { danh_sach: "Danh sách", ban_do: "Bản đồ" };
 
 export const sortLabels: Record<ListingSort, string> = {
   gia_giam: "Giá giảm dần",

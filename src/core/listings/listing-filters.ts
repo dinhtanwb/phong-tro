@@ -1,5 +1,9 @@
 import { isKitchenCode, KITCHEN_CODES, ROOM_TYPES, type KitchenCode, type RoomType } from "./types";
 
+/** Cách xem kết quả. Giá trị đầu là mặc định và không ghi lên URL. */
+export const VIEWS = ["danh_sach", "ban_do"] as const;
+export type ListingView = (typeof VIEWS)[number];
+
 /** Giá trị đầu là mặc định và không ghi lên URL. */
 export const SORTS = ["gia_giam", "gia_tang", "moi_nhat", "gan_truong"] as const;
 export type ListingSort = (typeof SORTS)[number];
@@ -14,6 +18,7 @@ export function withUniversity(filters: ListingFilters, university: string | und
 export type ListingFilters = {
   /** Thứ tự kết quả. Không phải điều kiện lọc nên không nằm trong FilterGroup. */
   sort: ListingSort;
+  view: ListingView;
   /** Tìm trong tiêu đề và địa chỉ. Phải khớp mọi từ. */
   keyword?: string;
   /** Tên phường, xã, đặc khu hiện hành. */
@@ -42,7 +47,7 @@ export type FilterGroup = "keyword" | "area" | "university" | "bedrooms" | "rent
 export const RADIUS_CHOICES = [1, 2, 3, 5, 10];
 const DEFAULT_RADIUS_KM = 3;
 
-export const NO_FILTERS: ListingFilters = { sort: DEFAULT_SORT, radiusKm: DEFAULT_RADIUS_KM, bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
+export const NO_FILTERS: ListingFilters = { sort: DEFAULT_SORT, view: VIEWS[0], radiusKm: DEFAULT_RADIUS_KM, bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
 
 export const BEDROOM_CHOICES = [1, 2, 3];
 
@@ -83,6 +88,7 @@ export function parseFilters(params: RawParams): ListingFilters {
   const sort = SORTS.find((value) => value === params.sap_xep) ?? DEFAULT_SORT;
   return {
     sort: sort === "gan_truong" && !university ? DEFAULT_SORT : sort,
+    view: VIEWS.find((view) => view === params.xem) ?? VIEWS[0],
     keyword: cleanKeyword(params.tu_khoa),
     // PostgreSQL không nhận ký tự \0 trong chuỗi.
     area: area && area.length <= 100 && !area.includes("\0") ? area : undefined,
@@ -118,6 +124,7 @@ export function toQuery(filters: ListingFilters, page = 1): string {
   filters.kitchens.forEach((code) => add("bep", code));
   filters.amenities.forEach((code) => add("tien_ich", code));
   if (filters.sort !== DEFAULT_SORT) add("sap_xep", filters.sort);
+  if (filters.view !== VIEWS[0]) add("xem", filters.view);
   if (page > 1) add("trang", page);
   return query.toString();
 }

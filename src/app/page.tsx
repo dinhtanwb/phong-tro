@@ -3,11 +3,11 @@ import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter
 import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
-  activeGroups, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
+  activeGroups, parseFilters, toQuery, VIEWS, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
-import { formatMillion, formatSize, roomTypeLabels } from "./labels";
+import { formatMillion, formatSize, roomTypeLabels, viewLabels } from "./labels";
 import { RememberList } from "./last-list";
 import { ListingCard } from "./listing-card";
 import { ResultsMap } from "./map/results-map";
@@ -22,7 +22,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const [{ total, page, totalPages, items, suggestions }, options, mapItems] = await Promise.all([
     getListingPage(getContainer(), { page: parsePage(params.trang), filters }),
     getFilterOptions(getContainer()),
-    getListingMap(getContainer(), filters),
+    filters.view === "ban_do" ? getListingMap(getContainer(), filters) : [],
   ]);
   const groups = activeGroups(filters);
   const isFiltered = groups.length > 0;
@@ -36,9 +36,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <RememberList href={listHref(filters, page)} />
       <FilterForm filters={filters} options={options} total={total} />
 
-      <h2 id="ket-qua" className="mt-10 scroll-mt-4 text-xl font-semibold">
-        {isFiltered ? `${total} phòng phù hợp` : `${total} phòng đang hiển thị`}
-      </h2>
+      <div id="ket-qua" className="mt-10 flex scroll-mt-4 flex-wrap items-center justify-between gap-3">
+        <h2 className="text-xl font-semibold">{total} phòng {isFiltered ? "phù hợp" : "đang hiển thị"}</h2>
+        <ViewSwitch filters={filters} />
+      </div>
       {isFiltered && (
         <ul aria-label="Điều kiện đang lọc" className="mt-3 flex flex-wrap gap-2">
           {groups.map((group) => (
@@ -61,7 +62,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </ul>
       )}
 
-      {total > 0 && (
+      {total === 0 ? (
+        isFiltered ? (
+          <NoResults filters={filters} options={options} suggestions={suggestions} />
+        ) : (
+          <p className="mt-4 text-muted">Chưa có phòng nào đang hiển thị.</p>
+        )
+      ) : filters.view === "ban_do" ? (
         <>
           <ResultsMap
             items={mapItems} radiusKm={filters.radiusKm}
@@ -71,14 +78,6 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <p className="mt-2 text-sm text-muted">Bản đồ chỉ hiện {MAP_LIMIT} phòng đầu tiên. Bạn lọc thêm để thấy đủ.</p>
           )}
         </>
-      )}
-
-      {total === 0 ? (
-        isFiltered ? (
-          <NoResults filters={filters} options={options} suggestions={suggestions} />
-        ) : (
-          <p className="mt-4 text-muted">Chưa có phòng nào đang hiển thị.</p>
-        )
       ) : items.length === 0 ? (
         <p className="mt-4 text-muted">
           Không có trang {page}. <Link href={listHref(filters)} className="font-semibold text-brand underline">Về trang đầu</Link>
@@ -94,6 +93,21 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
       <RecentlyViewed />
     </main>
+  );
+}
+
+function ViewSwitch({ filters }: { filters: ListingFilters }) {
+  return (
+    <nav aria-label="Cách xem kết quả" className="flex rounded-lg border border-line bg-white p-1">
+      {VIEWS.map((view) => (
+        <Link
+          key={view} href={listHref({ ...filters, view })} scroll={false} aria-current={view === filters.view ? "true" : undefined}
+          className="inline-flex min-h-10 items-center rounded-md px-4 font-semibold text-brand aria-[current]:bg-brand aria-[current]:text-white"
+        >
+          {viewLabels[view]}
+        </Link>
+      ))}
+    </nav>
   );
 }
 
