@@ -232,7 +232,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
       const session = await gateway.open("chu-tro@example.com", input.password);
       expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
-      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", role: "landlord" });
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", role: "landlord" });
     });
 
     test.each([

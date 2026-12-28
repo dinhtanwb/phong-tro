@@ -66,11 +66,12 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
 
     async findUser(token) {
       const [user] = await db
-        .select({ id: profiles.id, fullName: profiles.fullName, role: profiles.role })
+        .select({ id: profiles.id, fullName: profiles.fullName, email: profiles.email, role: profiles.role })
         .from(sessions)
         .innerJoin(profiles, eq(profiles.id, sessions.userId))
         .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())));
-      return user ?? null;
+      // Tài khoản đăng nhập được thì luôn có email, chỉ chủ trọ mẫu là không.
+      return user?.email ? { ...user, email: user.email } : null;
     },
 
     async close(token) {

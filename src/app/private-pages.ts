@@ -6,3 +6,9 @@ export const PRIVATE_PAGES = {
 } as const satisfies Record<string, { label: string; roles: readonly UserRole[] }>;
 
 export type PrivatePage = keyof typeof PRIVATE_PAGES;
+
+/** Các mục trong menu tài khoản của một vai trò: đúng những trang vai trò đó vào được. */
+export const linksFor = (role: UserRole) =>
+  Object.entries(PRIVATE_PAGES)
+    .filter(([, page]) => (page.roles as readonly UserRole[]).includes(role))
+    .map(([href, { label }]) => ({ href, label }));
