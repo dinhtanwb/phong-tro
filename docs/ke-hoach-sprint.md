@@ -114,7 +114,7 @@
 - [ ] **S2-20** Đổi thứ tự ảnh, chọn ảnh bìa +
 - [ ] **S2-21** Xóa ảnh đã tải +
 - [x] **S2-22** Chọn tiện ích và kiểu bếp
-- [ ] **S2-23** Nhập nội quy
+- [x] **S2-23** Nhập nội quy
 - [ ] **S2-24** Báo lỗi ngay tại trường nhập sai
 - [x] **S2-25** Lưu nháp tin đang viết +
 - [ ] **S2-26** Xem trước rồi gửi duyệt +

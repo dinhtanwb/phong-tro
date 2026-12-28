@@ -7,7 +7,7 @@ const FEE_FIELDS = FEE_TYPES.flatMap((type): (`${FeeType}Unit` | `${FeeType}Amou
 export const DRAFT_TEXT_FIELDS = [
   "title", "roomType", "areaSqm", "bedrooms", "maxOccupants", "description",
   "monthlyRent", "deposit", ...FEE_FIELDS,
-  "ward", "street", "houseNumber", "legacyArea", "latitude", "longitude",
+  "ward", "street", "houseNumber", "legacyArea", "latitude", "longitude", "houseRules",
 ] as const;
 export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 
@@ -18,7 +18,8 @@ export type DraftValues = Record<DraftTextField, string> & {
 
 export const MAX_TITLE_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 5000;
-const MAX_LENGTH: Partial<Record<DraftTextField, number>> = { description: MAX_DESCRIPTION_LENGTH };
+export const MAX_RULES_LENGTH = 2000;
+const MAX_LENGTH: Partial<Record<DraftTextField, number>> = { description: MAX_DESCRIPTION_LENGTH, houseRules: MAX_RULES_LENGTH };
 const DEFAULT_MAX_LENGTH = 200;
 
 const cleanText = (value: unknown, max: number) =>
@@ -30,6 +31,8 @@ export function cleanDraft(raw: Record<string, unknown>): DraftValues {
     DRAFT_TEXT_FIELDS.map((field) => [field, cleanText(raw[field], MAX_LENGTH[field] ?? DEFAULT_MAX_LENGTH)]),
   ) as Record<DraftTextField, string>;
   const codes = Array.isArray(raw.amenities) ? raw.amenities.map((code) => cleanText(code, 50)).filter(Boolean) : [];
+  // Mỗi dòng là một nội quy, nên bỏ dòng trống.
+  texts.houseRules = texts.houseRules.split("\n").map((line) => line.trim()).filter(Boolean).join("\n");
   return { ...texts, amenities: [...new Set(codes)].slice(0, 50) };
 }
 

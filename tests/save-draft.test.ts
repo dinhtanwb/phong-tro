@@ -53,3 +53,7 @@ test("tiện ích: bỏ mã trùng và giá trị không phải chữ", () => {
   expect(cleanDraft({ amenities: ["wifi", "wifi", " kitchen_private ", 5, ""] }).amenities).toEqual(["wifi", "kitchen_private"]);
   expect(cleanDraft({ amenities: "wifi" }).amenities).toEqual([]);
 });
+
+test("nội quy: mỗi dòng một điều, bỏ dòng trống", () => {
+  expect(cleanDraft({ houseRules: " Không hút thuốc \r\n\r\n  Giữ yên lặng" }).houseRules).toBe("Không hút thuốc\nGiữ yên lặng");
+});

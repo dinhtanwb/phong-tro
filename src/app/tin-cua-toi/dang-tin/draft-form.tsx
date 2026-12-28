@@ -10,6 +10,7 @@ import { FeeSection } from "./fee-section";
 import { formToDraft } from "./form-to-draft";
 import { LocationSection } from "./location-section";
 import { PriceSection } from "./price-section";
+import { RulesSection } from "./rules-section";
 import { useArea } from "./use-area";
 
 const outcomeTexts: Record<NonNullable<DraftState["outcome"]>, string> = {
@@ -60,6 +61,7 @@ export function DraftForm({ id, values, options, justSaved = false }: {
       <AddressSection values={values} wards={options.wards} streets={area?.streets ?? []} onWardChange={setWard} />
       <LocationSection values={values} center={area?.center ?? null} onChange={() => { isDirty.current = true; }} />
       <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
+      <RulesSection values={values} />
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 py-3">
         <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>
           {!isSaving && outcome && outcomeTexts[outcome]}
