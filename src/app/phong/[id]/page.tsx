@@ -9,6 +9,7 @@ import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
+import { ShareButton } from "./share-button";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
@@ -48,6 +49,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       {listing.isVerified && <p className="mt-2 font-semibold text-brand">Đã xác minh</p>}
 
       <ContactButtons contact={listing.contact} />
+      <div className="mt-3"><ShareButton title={listing.title} /></div>
 
       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {facts.map(([label, value]) => (
