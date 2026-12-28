@@ -459,6 +459,17 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.find(an, "sai-dinh-dang")).toBeNull();
       expect(await reviews.approve(sample!.id)).toBe(false);
       expect(await reviews.approve("sai-dinh-dang")).toBe(false);
+      expect(await reviews.reject(sample!.id, "Ảnh mờ")).toBe(false);
+      expect(await reviews.reject("sai-dinh-dang", "Ảnh mờ")).toBe(false);
+      // Từ chối thì lưu lý do, rời danh sách chờ và không ai duyệt hay từ chối lại được.
+      expect(await reviews.reject(listingId!, "Ảnh mờ")).toBe(true);
+      const [rejected] = await db.select().from(listings).where(eq(listings.id, listingId!));
+      expect(rejected).toMatchObject({ status: "rejected", rejectionReason: "Ảnh mờ" });
+      expect(await reviews.listPending()).toEqual([]);
+      expect(await repository.findPublishedById(listingId!)).toBeNull();
+      expect(await reviews.reject(listingId!, "Lý do khác")).toBe(false);
+      expect(await reviews.approve(listingId!)).toBe(false);
+      await db.update(listings).set({ status: "pending", rejectionReason: null }).where(eq(listings.id, listingId!));
       expect((await Promise.all([reviews.approve(listingId!), reviews.approve(listingId!)])).toSorted()).toEqual([false, true]);
       expect(await reviews.listPending()).toEqual([]);
       expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"], latitude: null, longitude: null });

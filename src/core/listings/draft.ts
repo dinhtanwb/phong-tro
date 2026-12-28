@@ -24,7 +24,7 @@ export const MAX_RULES_LENGTH = 2000;
 const MAX_LENGTH: Partial<Record<DraftTextField, number>> = { description: MAX_DESCRIPTION_LENGTH, houseRules: MAX_RULES_LENGTH };
 const DEFAULT_MAX_LENGTH = 200;
 
-const cleanText = (value: unknown, max: number) =>
+export const cleanText = (value: unknown, max: number) =>
   typeof value === "string" ? value.normalize("NFC").replace(/\r\n?/g, "\n").trim().slice(0, max) : "";
 
 /** Bỏ giá trị trống, trùng hoặc không phải chữ. */

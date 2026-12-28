@@ -74,6 +74,8 @@ export interface ReviewStore {
   findPending(id: string): Promise<ListingDetail | null>;
   /** Cho tin hiển thị. Trả về false nếu tin không còn chờ duyệt. */
   approve(id: string): Promise<boolean>;
+  /** Từ chối và lưu lý do. Trả về false nếu tin không còn chờ duyệt. */
+  reject(id: string, reason: string): Promise<boolean>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

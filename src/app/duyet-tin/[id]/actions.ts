@@ -2,8 +2,12 @@
 
 import { redirect } from "next/navigation";
 import { approveListing } from "@/core/listings/approve-listing";
+import { rejectListing } from "@/core/listings/reject-listing";
 import { getReviews } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { readText } from "../../read-text";
+
+const NOT_WAITING = "Tin này không còn chờ duyệt. Có thể người khác vừa xử lý xong.";
 
 /** Trả về câu báo lỗi. Duyệt được thì về danh sách chờ duyệt. */
 export async function approveListingAction(id: string): Promise<string> {
@@ -18,6 +22,29 @@ export async function approveListingAction(id: string): Promise<string> {
     case "approved": redirect(`/duyet-tin?da_duyet=${encodeURIComponent(id)}`);
     case "sign_in": redirect("/dang-nhap?tiep=/duyet-tin");
     case "wrong_role": redirect("/khong-co-quyen");
-    case "not_found": return "Tin này không còn chờ duyệt. Có thể người khác vừa xử lý xong.";
+    case "not_found": return NOT_WAITING;
+  }
+}
+
+/** `reason` giữ lại chữ đã gõ, vì React xóa trắng form sau mỗi lần gửi. */
+export type RejectState = { attempt: number; reason: string; reasonError?: string; error?: string };
+
+/** Từ chối được thì về danh sách chờ duyệt. */
+export async function rejectListingAction(id: string, previous: RejectState, form: FormData): Promise<RejectState> {
+  const reason = readText(form, "reason");
+  const state = { attempt: previous.attempt + 1, reason };
+  let result;
+  try {
+    result = await rejectListing(getReviews(), await getCurrentUser(), String(id), reason);
+  } catch (error) {
+    console.error("Từ chối tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    return { ...state, error: "Chưa từ chối được. Bạn thử lại sau ít phút." };
+  }
+  switch (result) {
+    case "rejected": redirect("/duyet-tin?tu_choi=1");
+    case "sign_in": redirect("/dang-nhap?tiep=/duyet-tin");
+    case "wrong_role": redirect("/khong-co-quyen");
+    case "reason_required": return { ...state, reasonError: "Bạn cần ghi lý do từ chối." };
+    case "not_found": return { ...state, error: NOT_WAITING };
   }
 }
