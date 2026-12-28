@@ -11,7 +11,10 @@ export const DRAFT_TEXT_FIELDS = [
 ] as const;
 export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 
-export type DraftValues = Record<DraftTextField, string>;
+export type DraftValues = Record<DraftTextField, string> & {
+  /** Mã tiện ích và kiểu bếp, chung một danh sách như trong dữ liệu. */
+  amenities: string[];
+};
 
 export const MAX_TITLE_LENGTH = 100;
 export const MAX_DESCRIPTION_LENGTH = 5000;
@@ -23,9 +26,11 @@ const cleanText = (value: unknown, max: number) =>
 
 /** Nhận dữ liệu từ form hoặc từ bản nháp cũ thiếu ô. Bỏ mọi thứ không thuộc danh sách ô ở trên. */
 export function cleanDraft(raw: Record<string, unknown>): DraftValues {
-  return Object.fromEntries(
+  const texts = Object.fromEntries(
     DRAFT_TEXT_FIELDS.map((field) => [field, cleanText(raw[field], MAX_LENGTH[field] ?? DEFAULT_MAX_LENGTH)]),
-  ) as DraftValues;
+  ) as Record<DraftTextField, string>;
+  const codes = Array.isArray(raw.amenities) ? raw.amenities.map((code) => cleanText(code, 50)).filter(Boolean) : [];
+  return { ...texts, amenities: [...new Set(codes)].slice(0, 50) };
 }
 
 export const EMPTY_DRAFT: DraftValues = { ...cleanDraft({}), bedrooms: "1" };

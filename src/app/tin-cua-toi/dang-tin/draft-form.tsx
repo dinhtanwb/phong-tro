@@ -4,6 +4,7 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import type { DraftValues } from "@/core/listings/draft";
 import { saveDraftAction, type DraftState } from "./actions";
 import { AddressSection } from "./address-section";
+import { AmenitySection, type Choice } from "./amenity-section";
 import { BasicSection } from "./basic-section";
 import { FeeSection } from "./fee-section";
 import { formToDraft } from "./form-to-draft";
@@ -19,7 +20,7 @@ const outcomeTexts: Record<NonNullable<DraftState["outcome"]>, string> = {
 };
 
 /** Các danh mục lấy từ máy chủ. */
-export type DraftOptions = { wards: string[] };
+export type DraftOptions = { wards: string[]; kitchens: Choice[]; amenities: Choice[] };
 
 export function DraftForm({ id, values, options, justSaved = false }: {
   id: string | null; values: DraftValues; options: DraftOptions; justSaved?: boolean;
@@ -58,6 +59,7 @@ export function DraftForm({ id, values, options, justSaved = false }: {
       <FeeSection values={values} />
       <AddressSection values={values} wards={options.wards} streets={area?.streets ?? []} onWardChange={setWard} />
       <LocationSection values={values} center={area?.center ?? null} onChange={() => { isDirty.current = true; }} />
+      <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 py-3">
         <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>
           {!isSaving && outcome && outcomeTexts[outcome]}

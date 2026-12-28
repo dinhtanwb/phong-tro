@@ -48,3 +48,8 @@ test("chỉ chủ trọ đang đăng nhập xóa được nháp của mình", as
   expect(await removeDraft(drafts, landlord, "cu")).toBe("removed");
   expect(drafts.remove).toHaveBeenCalledWith("an", "cu");
 });
+
+test("tiện ích: bỏ mã trùng và giá trị không phải chữ", () => {
+  expect(cleanDraft({ amenities: ["wifi", "wifi", " kitchen_private ", 5, ""] }).amenities).toEqual(["wifi", "kitchen_private"]);
+  expect(cleanDraft({ amenities: "wifi" }).amenities).toEqual([]);
+});

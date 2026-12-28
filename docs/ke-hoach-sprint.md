@@ -24,7 +24,11 @@
 | 2 | Tài khoản và chủ trọ đăng tin | 38 | 3 |
 | 3 | Duyệt tin và độ tin cậy | 36 | 3 |
 | 4 | Dùng thử và chuẩn bị chạy thật | 35 | 3 |
-| **Tổng** | | **149** | **12** |
+| 5 | Chưa chốt nội dung | - | - |
+| 6 | Chưa chốt nội dung | - | - |
+| **Tổng (Sprint 1-4)** | | **149** | **12** |
+
+**Mốc MVP:** xong Sprint 6.
 
 ## Sprint 1: Tìm và xem phòng
 
@@ -109,7 +113,7 @@
 - [ ] **S2-19** Tự thu nhỏ ảnh trước khi tải lên +
 - [ ] **S2-20** Đổi thứ tự ảnh, chọn ảnh bìa +
 - [ ] **S2-21** Xóa ảnh đã tải +
-- [ ] **S2-22** Chọn tiện ích và kiểu bếp
+- [x] **S2-22** Chọn tiện ích và kiểu bếp
 - [ ] **S2-23** Nhập nội quy
 - [ ] **S2-24** Báo lỗi ngay tại trường nhập sai
 - [x] **S2-25** Lưu nháp tin đang viết +
