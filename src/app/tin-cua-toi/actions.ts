@@ -3,9 +3,10 @@
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { changeStatus, type StatusChange } from "@/core/listings/change-status";
+import { duplicateListing } from "@/core/listings/duplicate-listing";
 import { removeDraft } from "@/core/listings/remove-draft";
 import { removeListing } from "@/core/listings/remove-listing";
-import { getDrafts, getOwnListings, removeImages } from "@/server/container";
+import { getContainer, getDrafts, getOwnListings, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 
 /** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã xóa. */
@@ -51,4 +52,23 @@ export async function removeListingAction(id: string): Promise<string> {
   if (result === "wrong_role") redirect("/khong-co-quyen");
   refresh();
   return "";
+}
+
+/** Trả về câu báo lỗi. Chép được thì mở bản nháp mới. */
+export async function duplicateListingAction(id: string): Promise<string> {
+  let result;
+  try {
+    const amenities = await getContainer().listings.findAmenities();
+    result = await duplicateListing({ own: getOwnListings(), drafts: getDrafts() }, await getCurrentUser(), String(id), amenities);
+  } catch (error) {
+    console.error("Nhân bản tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    return "Chưa nhân bản được. Bạn thử lại sau ít phút.";
+  }
+  switch (result.status) {
+    case "created": redirect(`/tin-cua-toi/dang-tin/${result.id}?nhan_ban=1`);
+    case "sign_in": redirect("/dang-nhap?tiep=/tin-cua-toi");
+    case "wrong_role": redirect("/khong-co-quyen");
+    case "not_found": return "Không tìm thấy tin này, có thể bạn đã xóa nó.";
+    case "too_many": return "Bạn có quá nhiều bản nháp. Xóa bớt rồi thử lại.";
+  }
 }

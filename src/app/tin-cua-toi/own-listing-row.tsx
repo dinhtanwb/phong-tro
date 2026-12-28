@@ -4,7 +4,7 @@ import { isEditable } from "@/core/listings/edit-listing";
 import type { OwnListing } from "@/core/listings/types";
 import { formatDate, formatVnd, listingStatusLabels } from "../labels";
 import { ActionButton } from "./action-button";
-import { changeStatusAction, removeListingAction } from "./actions";
+import { changeStatusAction, duplicateListingAction, removeListingAction } from "./actions";
 
 const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại", mark_rented: "Đánh dấu đã cho thuê", reopen: "Cho thuê lại" };
 
@@ -34,6 +34,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
         {changesFrom(status).map((change) => (
           <ActionButton key={change} action={changeStatusAction.bind(null, id, change)} label={changeLabels[change]} name={title} pendingText="Đang đổi…" />
         ))}
+        <ActionButton action={duplicateListingAction.bind(null, id)} label="Nhân bản" name={title} pendingText="Đang chép…" />
         <ActionButton
           action={removeListingAction.bind(null, id)} label="Xóa" name={title} pendingText="Đang xóa…" danger
           confirmText={`Xóa tin "${title}" cùng toàn bộ ảnh? Không khôi phục được.`}
