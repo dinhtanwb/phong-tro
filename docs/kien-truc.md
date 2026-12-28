@@ -9,8 +9,8 @@ Supabase là nơi thuê PostgreSQL, không phải nền tảng của ứng dụn
 | Dữ liệu | PostgreSQL qua chuỗi kết nối, Drizzle ORM | `supabase-js`, Data API |
 | Cấu trúc bảng | File SQL trong `db/migrations` | Sửa bảng bằng tay trên trang quản trị |
 | Phân quyền | Kiểm tra trong `src/core`, chạy trên máy chủ | RLS dựa vào `auth.uid()` |
-| Đăng nhập (Sprint 3) | Thư viện lưu người dùng trong PostgreSQL của mình, dự kiến Better Auth | Supabase Auth |
-| Lưu ảnh (Sprint 3) | Giao thức S3, dữ liệu chỉ lưu khóa ảnh | SDK Storage |
+| Đăng nhập (Sprint 2) | Thư viện lưu người dùng trong PostgreSQL của mình, dự kiến Better Auth | Supabase Auth |
+| Lưu ảnh (Sprint 2) | Giao thức S3, dữ liệu chỉ lưu khóa ảnh | SDK Storage |
 | Thời gian thực, hàm nền | Chưa cần | Realtime, Edge Functions |
 
 ## Các lớp

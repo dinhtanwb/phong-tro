@@ -1,12 +1,18 @@
-import { and, asc, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
-import type { ListingFilters } from "../../core/listings/listing-filters";
+import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
+import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import type { Database } from "./client";
-import { amenities, listingAmenities, listingImages, listings } from "./schema";
+import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 
 const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const orderFor: Record<ListingSort, SQL[]> = {
+  gia_giam: [desc(listings.monthlyRent)],
+  gia_tang: [asc(listings.monthlyRent)],
+  moi_nhat: [],
+};
 
 const baseColumns = {
   id: listings.id,
@@ -19,6 +25,7 @@ const baseColumns = {
   ward: listings.ward,
   legacyArea: listings.legacyArea,
   isVerified: listings.isVerified,
+  createdAt: listings.createdAt,
 };
 
 export function createPostgresListingRepository(db: Database): ListingRepository {
@@ -55,6 +62,12 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         : undefined,
     );
 
+  const selectSummaries = () =>
+    db
+      .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
+      .from(listings)
+      .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
+
   return {
     async countPublished(filters) {
       const [row] = await db.select({ value: count() }).from(listings).where(matches(filters));
@@ -62,14 +75,28 @@ export function createPostgresListingRepository(db: Database): ListingRepository
     },
 
     findPublished({ filters, limit, offset }) {
-      return db
-        .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
-        .from(listings)
-        .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
+      return selectSummaries()
         .where(matches(filters))
-        .orderBy(desc(listings.createdAt), desc(listings.id))
+        .orderBy(...orderFor[filters.sort], desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
+    },
+
+    async findPublishedByIds(ids) {
+      const valid = ids.filter((id) => UUID.test(id));
+      return valid.length ? selectSummaries().where(and(isPublished, inArray(listings.id, valid))) : [];
+    },
+
+    findSimilar({ id, ward, roomType, monthlyRent, minRent, maxRent, limit }) {
+      return selectSummaries()
+        .where(and(isPublished, ne(listings.id, id), gte(listings.monthlyRent, minRent), lte(listings.monthlyRent, maxRent)))
+        .orderBy(
+          desc(eq(listings.ward, ward)),
+          desc(eq(listings.roomType, roomType)),
+          sql`abs(${listings.monthlyRent} - ${monthlyRent}::integer)`,
+          desc(listings.id),
+        )
+        .limit(limit);
     },
 
     countPublishedByWard() {
@@ -86,7 +113,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
 
     async findPublishedById(id) {
       if (!UUID.test(id)) return null;
-      const [[listing], images, amenityRows] = await Promise.all([
+      const [[listing], images, amenityRows, fees] = await Promise.all([
         db
           .select({
             ...baseColumns,
@@ -95,8 +122,12 @@ export function createPostgresListingRepository(db: Database): ListingRepository
             deposit: listings.deposit,
             maxOccupants: listings.maxOccupants,
             updatedAt: listings.updatedAt,
+            isSample: listings.isSample,
+            landlordName: profiles.fullName,
+            landlordPhone: profiles.phone,
           })
           .from(listings)
+          .innerJoin(profiles, eq(profiles.id, listings.ownerId))
           .where(and(eq(listings.id, id), isPublished)),
         db
           .select({ key: listingImages.storageKey })
@@ -109,9 +140,14 @@ export function createPostgresListingRepository(db: Database): ListingRepository
           .innerJoin(amenities, eq(amenities.code, listingAmenities.amenityCode))
           .where(eq(listingAmenities.listingId, id))
           .orderBy(asc(amenities.name)),
+        db
+          .select({ type: listingFees.type, unit: listingFees.unit, amount: listingFees.amount })
+          .from(listingFees)
+          .where(eq(listingFees.listingId, id))
+          .orderBy(asc(listingFees.type)),
       ]);
       if (!listing) return null;
-      return { ...listing, imageKeys: images.map((i) => i.key), amenities: amenityRows.map((a) => a.name) };
+      return { ...listing, fees, imageKeys: images.map((i) => i.key), amenities: amenityRows.map((a) => a.name) };
     },
   };
 }

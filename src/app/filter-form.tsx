@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { FilterOptions } from "@/core/listings/get-filter-options";
-import { BEDROOM_CHOICES, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { BEDROOM_CHOICES, SORTS, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
 import { ROOM_TYPES } from "@/core/listings/types";
-import { formatMillion, formatSize, roomTypeLabels } from "./labels";
+import { formatMillion, formatSize, roomTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
 
 /** Chờ người dùng dừng tay rồi mới lọc, để kéo thanh trượt không gửi hàng chục yêu cầu. */
@@ -123,12 +123,22 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
         </div>
       </details>
 
-      <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-4">
+      <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
         <p role="status" className="text-muted">{isUpdating ? "Đang cập nhật kết quả…" : `Có ${total} phòng`}</p>
         {/* Trên điện thoại, kết quả nằm dưới form nên cần lối đi nhanh xuống. */}
         {total > 0 && !isUpdating && (
           <Link href="#ket-qua" className="py-2 font-semibold text-brand underline sm:hidden">Xem kết quả</Link>
         )}
+        <label className="flex w-full items-center gap-3 text-sm font-medium sm:ml-auto sm:w-auto">
+          Sắp xếp
+          <select
+            name="sap_xep" value={draft.sort}
+            onChange={(event) => update({ sort: SORTS.find((sort) => sort === event.target.value) })}
+            className="h-12 flex-1 rounded-lg border border-line bg-white px-3 text-base text-ink"
+          >
+            {SORTS.map((sort) => <option key={sort} value={sort}>{sortLabels[sort]}</option>)}
+          </select>
+        </label>
       </div>
       <noscript>
         <button className="mt-2 h-12 rounded-lg bg-brand px-6 font-semibold text-white">Lọc phòng</button>

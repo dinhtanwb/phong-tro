@@ -1,10 +1,19 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cache } from "react";
-import { getListingDetail } from "@/core/listings/get-listing-detail";
+import { cache, Suspense } from "react";
+import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
+import type { ListingFee } from "@/core/listings/fees";
+import { moveInCost } from "@/core/listings/monthly-cost";
+import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
-import { formatDate, formatSize, formatVnd, roomTypeLabels } from "../../labels";
+import { ContactButtons } from "./contact-buttons";
+import { CostCalculator } from "./cost-calculator";
+import { Gallery } from "./gallery";
+import { RecordView } from "./record-view";
+import { ShareButton } from "./share-button";
+import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { BackToList } from "../../last-list";
+import { ListingCard } from "../../listing-card";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
 const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
@@ -29,24 +38,10 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
-      <Link href="/" className="inline-block py-2 font-semibold text-brand hover:underline">← Danh sách phòng</Link>
+      <RecordView id={listing.id} />
+      <BackToList />
 
-      {listing.imageUrls.length > 0 && (
-        <ul
-          aria-label="Ảnh phòng"
-          className="mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:grid-cols-3 sm:overflow-visible"
-        >
-          {listing.imageUrls.map((url, i) => (
-            <li
-              key={url}
-              className="aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:first:col-span-2 sm:first:row-span-2 sm:only:col-span-3"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`Ảnh ${i + 1} của phòng`} loading={i === 0 ? "eager" : "lazy"} className="size-full object-cover" />
-            </li>
-          ))}
-        </ul>
-      )}
+      {listing.imageUrls.length > 0 && <Gallery urls={listing.imageUrls} />}
 
       <h1 className="mt-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl">{listing.title}</h1>
       <p className="mt-2 text-muted">{listing.street}, {listing.ward} ({listing.legacyArea} cũ)</p>
@@ -57,6 +52,9 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       <p className="text-sm text-muted">Chưa gồm điện, nước và các phí khác.</p>
       {listing.isVerified && <p className="mt-2 font-semibold text-brand">Đã xác minh</p>}
 
+      <ContactButtons contact={listing.contact} />
+      <div className="mt-3"><ShareButton title={listing.title} /></div>
+
       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {facts.map(([label, value]) => (
           <div key={label}>
@@ -66,6 +64,22 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
         ))}
       </dl>
 
+      <Section title="Các khoản phí">
+        <FeeTable fees={listing.fees} />
+      </Section>
+      {listing.fees.length > 0 && (
+        <Section title="Tính tổng chi phí mỗi tháng">
+          <CostCalculator rent={listing.monthlyRent} fees={listing.fees} maxOccupants={listing.maxOccupants} />
+        </Section>
+      )}
+      <Section title="Tiền cần có khi dọn vào">
+        <p className="text-xl font-bold">{formatVnd(moveInCost(listing.monthlyRent, listing.deposit))}</p>
+        <p className="mt-1 text-muted">
+          {listing.deposit > 0
+            ? `Gồm tiền phòng tháng đầu ${formatVnd(listing.monthlyRent)} và tiền cọc ${formatVnd(listing.deposit)}.`
+            : "Chỉ gồm tiền phòng tháng đầu, phòng này không cần cọc."}
+        </p>
+      </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
       </Section>
@@ -79,7 +93,29 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       <p className="mt-8 text-sm text-muted">
         Cập nhật ngày <time dateTime={listing.updatedAt.toISOString()}>{formatDate(listing.updatedAt)}</time>
       </p>
+
+      {/* Tải sau để không làm chậm thông tin chính. */}
+      <Suspense>
+        <SimilarListings listing={listing} />
+      </Suspense>
     </main>
+  );
+}
+
+async function SimilarListings({ listing }: { listing: ListingDetailData }) {
+  // Phần phụ của trang: tải lỗi thì ẩn đi, không làm hỏng thông tin chính.
+  const items = await getSimilarListings(getContainer(), listing).catch((error: unknown) => {
+    console.error("Không tải được phòng tương tự:", error);
+    return [];
+  });
+  if (items.length === 0) return null;
+  return (
+    <section className="mt-12 border-t border-line pt-8">
+      <h2 className="text-xl font-semibold">Phòng tương tự</h2>
+      <ul className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-3">
+        {items.map((item) => <ListingCard key={item.id} listing={item} />)}
+      </ul>
+    </section>
   );
 }
 
@@ -89,6 +125,22 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-xl font-semibold">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
+  );
+}
+
+function FeeTable({ fees }: { fees: ListingFee[] }) {
+  if (fees.length === 0) return <p className="text-muted">Chủ trọ chưa ghi các khoản phí.</p>;
+  return (
+    <dl className="max-w-md divide-y divide-line border-y border-line">
+      {fees.map(({ type, unit, amount }) => (
+        <div key={type} className="flex justify-between gap-4 py-3">
+          <dt>{feeLabels[type]}</dt>
+          <dd className="font-semibold">
+            {amount === 0 ? "Miễn phí" : <>{formatVnd(amount)}<span className="font-normal text-muted">{feeUnitLabels[unit]}</span></>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 

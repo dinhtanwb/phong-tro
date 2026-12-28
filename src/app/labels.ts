@@ -1,3 +1,5 @@
+import type { FeeType, FeeUnit } from "@/core/listings/fees";
+import type { ListingSort } from "@/core/listings/listing-filters";
 import type { RoomType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
@@ -5,6 +7,28 @@ export const roomTypeLabels: Record<RoomType, string> = {
   mini_apartment: "Căn hộ mini",
   dorm_bed: "Giường ở ghép",
   whole_house: "Nhà nguyên căn",
+};
+
+export const feeLabels: Record<FeeType, string> = {
+  electricity: "Điện",
+  water: "Nước",
+  parking: "Gửi xe",
+  internet: "Internet",
+  service: "Phí dịch vụ",
+};
+
+export const feeUnitLabels: Record<FeeUnit, string> = {
+  per_kwh: "/kWh",
+  per_m3: "/m³",
+  per_person: "/người/tháng",
+  per_vehicle: "/xe/tháng",
+  per_month: "/tháng",
+};
+
+export const sortLabels: Record<ListingSort, string> = {
+  gia_giam: "Giá giảm dần",
+  gia_tang: "Giá tăng dần",
+  moi_nhat: "Mới nhất",
 };
 
 const numberFormat = new Intl.NumberFormat("vi-VN");

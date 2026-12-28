@@ -1,7 +1,8 @@
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { NO_FILTERS, type ListingFilters } from "@/core/listings/listing-filters";
+import { FEE_TYPES } from "@/core/listings/fees";
+import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase } from "@/infrastructure/postgres/client";
@@ -29,15 +30,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(await db.$count(amenities, eq(amenities.code, "kitchen"))).toBe(0);
   });
 
-  test("chỉ hiện tin đang hiển thị, mới nhất trước", async () => {
+  test("chỉ hiện tin đang hiển thị, mặc định giá giảm dần, sắp xếp được theo giá tăng và mới nhất", async () => {
     const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
     const statuses = await db.select({ id: listings.id, status: listings.status, createdAt: listings.createdAt }).from(listings);
     const byId = new Map(statuses.map((s) => [s.id, s]));
     expect(rows.length).toBe(await repository.countPublished(NO_FILTERS));
     expect(rows.length).toBeLessThan(60);
     expect(rows.every((r) => byId.get(r.id)?.status === "published" && r.coverImageKey)).toBe(true);
-    const times = rows.map((r) => byId.get(r.id)!.createdAt.getTime());
-    expect(times).toEqual([...times].sort((a, b) => b - a));
+    const time = (id: string) => byId.get(id)!.createdAt.getTime();
+    const newest = (a: { id: string }, b: { id: string }) => time(b.id) - time(a.id);
+    const idsBy = async (sort: ListingSort) =>
+      (await repository.findPublished({ filters: { ...NO_FILTERS, sort }, limit: 100, offset: 0 })).map((r) => r.id);
+    const sorted = (compare: (a: (typeof rows)[number], b: (typeof rows)[number]) => number) => rows.toSorted(compare).map((r) => r.id);
+    expect(rows.map((r) => r.id)).toEqual(sorted((a, b) => b.monthlyRent - a.monthlyRent || newest(a, b)));
+    expect(await idsBy("gia_tang")).toEqual(sorted((a, b) => a.monthlyRent - b.monthlyRent || newest(a, b)));
+    expect(await idsBy("moi_nhat")).toEqual(sorted(newest));
   });
 
   test("các trang nối lại đủ mọi tin, không trùng", async () => {
@@ -101,6 +108,22 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(areas.filter((area) => !known.has(area.ward))).toEqual([]);
   });
 
+  test("phòng tương tự: đang hiển thị, khác phòng gốc, đúng khoảng giá, cùng phường trước", async () => {
+    const all = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
+    let withSameWard = 0;
+    for (const base of all.slice(0, 20)) {
+      const range = { minRent: base.monthlyRent * 0.7, maxRent: base.monthlyRent * 1.3 };
+      const inRange = all.filter((r) => r.id !== base.id && r.monthlyRent >= range.minRent && r.monthlyRent <= range.maxRent);
+      const similar = await repository.findSimilar({ ...base, minRent: Math.ceil(range.minRent), maxRent: Math.floor(range.maxRent), limit: 3 });
+      expect(similar).toHaveLength(Math.min(3, inRange.length));
+      expect(similar.every((r) => inRange.some((x) => x.id === r.id))).toBe(true);
+      const sameWard = Math.min(3, inRange.filter((r) => r.ward === base.ward).length);
+      expect(similar.slice(0, sameWard).every((r) => r.ward === base.ward)).toBe(true);
+      withSameWard += sameWard;
+    }
+    expect(withSameWard).toBeGreaterThan(0);
+  });
+
   test("tin nào cũng có ít nhất 1 phòng ngủ", async () => {
     const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
     expect(rows.filter((r) => r.bedrooms < 1)).toEqual([]);
@@ -114,17 +137,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(detail?.imageKeys[0]).toBe(first!.coverImageKey);
     expect(detail?.amenities.length).toBeGreaterThan(0);
     expect(detail?.houseRules).not.toBe("");
+    expect(detail?.fees.map((fee) => fee.type)).toEqual([...FEE_TYPES]);
   });
 
   test.each(["pending", "rejected", "rented", "hidden"] as const)("không xem được chi tiết tin %s", async (status) => {
     const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
     await db.update(listings).set({ status }).where(eq(listings.id, first!.id));
     expect(await repository.findPublishedById(first!.id)).toBeNull();
+    expect(await repository.findPublishedByIds([first!.id])).toEqual([]);
     await db.update(listings).set({ status: "published" }).where(eq(listings.id, first!.id));
   });
 
   test("id sai định dạng hoặc không tồn tại thì trả null", async () => {
     expect(await repository.findPublishedById("abc")).toBeNull();
+    const [first] = await repository.findPublished({ filters: NO_FILTERS, limit: 1, offset: 0 });
+    expect(await repository.findPublishedByIds(["abc", first!.id])).toEqual([first]);
     expect(await repository.findPublishedById("00000000-0000-0000-0000-000000000000")).toBeNull();
   });
 

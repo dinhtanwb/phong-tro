@@ -1,3 +1,5 @@
+import type { ListingFee } from "./fees";
+
 export const ROOM_TYPES = ["room", "mini_apartment", "dorm_bed", "whole_house"] as const;
 export type RoomType = (typeof ROOM_TYPES)[number];
 
@@ -24,6 +26,7 @@ export type ListingSummary = {
   /** Tên khu vực quen dùng trước 7/2025, ví dụ "Quận 10". */
   legacyArea: string;
   isVerified: boolean;
+  createdAt: Date;
   /** Khóa ảnh, không phải URL, để đổi nơi lưu ảnh mà không sửa dữ liệu. */
   coverImageKey: string | null;
 };
@@ -35,6 +38,11 @@ export type ListingDetail = Omit<ListingSummary, "coverImageKey"> & {
   deposit: number;
   maxOccupants: number;
   updatedAt: Date;
+  /** Theo thứ tự của FEE_TYPES. Loại nào không có trong danh sách nghĩa là chủ trọ chưa ghi. */
+  fees: ListingFee[];
+  isSample: boolean;
+  landlordName: string;
+  landlordPhone: string | null;
   /** Khóa ảnh theo thứ tự hiển thị. */
   imageKeys: string[];
   /** Tên tiện ích để hiển thị. */

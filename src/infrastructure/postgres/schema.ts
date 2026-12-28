@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   boolean, check, doublePrecision, index, integer, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
+import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
 
 /**
@@ -13,8 +14,8 @@ export const app = pgSchema("app");
 export const userRole = app.enum("user_role", ["renter", "landlord", "admin"]);
 export const roomType = app.enum("room_type", ROOM_TYPES);
 export const listingStatus = app.enum("listing_status", LISTING_STATUSES);
-export const feeType = app.enum("fee_type", ["electricity", "water", "parking", "internet", "service"]);
-export const feeUnit = app.enum("fee_unit", ["per_kwh", "per_m3", "per_person", "per_vehicle", "per_month"]);
+export const feeType = app.enum("fee_type", FEE_TYPES);
+export const feeUnit = app.enum("fee_unit", FEE_UNITS);
 export const reportReason = app.enum("report_reason", ["wrong_price", "already_rented", "fake_photos", "scam", "other"]);
 export const reportStatus = app.enum("report_status", ["open", "resolved", "dismissed"]);
 

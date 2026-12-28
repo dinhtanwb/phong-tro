@@ -44,7 +44,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Người chưa đăng nhập vẫn tìm và xem phòng được.
 
 ### Epic 2: Tìm phòng
-- **2.1** Danh sách phòng, có phân trang.
+- **2.1** Danh sách phòng, có phân trang. Mặc định giá giảm dần, đổi được sang giá tăng dần hoặc mới nhất.
   - Chỉ hiện tin đã duyệt và còn phòng.
 - **2.2** Lọc theo giá, diện tích, khu vực, số phòng ngủ, loại phòng, kiểu bếp, tiện ích.
   - Kết hợp được nhiều bộ lọc.
@@ -97,8 +97,8 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 - Next.js + TypeScript, Tailwind CSS
 - PostgreSQL, truy cập bằng Drizzle ORM. Supabase chỉ là nơi thuê PostgreSQL, thay được bằng nhà cung cấp khác
-- Đăng nhập (Sprint 3): thư viện lưu người dùng ngay trong PostgreSQL của mình, dự kiến Better Auth, không dùng Supabase Auth
-- Lưu ảnh (Sprint 3): giao thức S3 chuẩn, không dùng SDK của Supabase
+- Đăng nhập (Sprint 2): thư viện lưu người dùng ngay trong PostgreSQL của mình, dự kiến Better Auth, không dùng Supabase Auth
+- Lưu ảnh (Sprint 2): giao thức S3 chuẩn, không dùng SDK của Supabase
 - Không dùng: Data API, Realtime, Edge Functions, Supabase Auth
 - Leaflet + OpenStreetMap cho bản đồ
 - Deploy: Netlify, tự động từ GitHub
@@ -124,22 +124,22 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 ## 9. Kế hoạch sprint
 
-Làm một mình, không có hạn chót. Mỗi sprint dự kiến 2 tuần **[Giả định]**, riêng Sprint 0 là 1 tuần.
+Làm một mình, không có hạn chót. Danh sách chi tiết và tiến độ nằm ở [ke-hoach-sprint.md](ke-hoach-sprint.md).
 
-| Sprint | Mục tiêu | Story | Xong khi |
-|---|---|---|---|
-| 0 | Nền móng | 1.1 | Có link web công khai, cơ sở dữ liệu và 60 phòng mẫu |
-| 1 | Tìm và xem phòng | 2.1, 2.2, 3.1, 3.3 | Người lạ mở link, lọc và xem được phòng trên điện thoại |
-| 2 | Điểm khác biệt | 3.2, 2.3, 2.4 | Tính được tổng chi phí, tìm được theo trường và bản đồ |
-| 3 | Chủ trọ đăng tin | 1.2, 4.1, 4.2 | Chủ trọ đăng được tin và không sửa được tin của người khác |
-| 4 | Duyệt và tin cậy | 5.1, 5.2, 3.4, 3.5, 5.3 | Chạy trọn luồng đăng, duyệt, tìm thấy, báo cáo |
-| 5 | Dùng thử và quyết định | Sửa lỗi từ người dùng thử | Có kết quả đối chiếu với mục 10 |
+| Sprint | Mục tiêu | Story |
+|---|---|---|
+| 0 | Nền móng (đã xong) | 1.1 |
+| 1 | Tìm và xem phòng | 2.1-2.4, 3.1-3.3 |
+| 2 | Tài khoản và chủ trọ đăng tin | 1.2, 4.1, 4.2 |
+| 3 | Duyệt tin và độ tin cậy | 3.4, 3.5, 5.1-5.3 |
+| 4 | Dùng thử và chuẩn bị chạy thật | Mục 7 và mục 10 |
 
-**Quy tắc mỗi sprint**
-- Cuối sprint phải có bản chạy được trên link công khai.
-- Không kịp thì chuyển story sang sprint sau, không kéo dài sprint.
-- Ý tưởng mới ghi vào backlog, không chen vào sprint đang chạy.
-- Cuối Sprint 2, cho 3-5 sinh viên xem thử trước khi làm tiếp phần chủ trọ.
+**Quy tắc**
+- 1 commit = 1 func, 1 MR vào `main` = 10-15 func, 1 sprint = 30-50 func.
+- Sprint kết thúc khi xong các MR, không tính theo tuần.
+- Mỗi MR phải để lại bản chạy được trên link công khai.
+- Ý tưởng mới ghi vào sprint sau, không chen vào MR đang làm.
+- Cuối Sprint 1, cho 3-5 sinh viên xem thử trước khi làm phần chủ trọ.
 
 **Một story được coi là xong khi**
 - Đạt mọi điều kiện ghi ở mục 4
@@ -178,4 +178,4 @@ Làm một mình, không có hạn chót. Mỗi sprint dự kiến 2 tuần **[G
 
 ## 12. Còn cần xác nhận
 
-1. Số giờ làm được mỗi tuần, để chỉnh độ dài sprint.
+1. Các func có dấu `+` trong kế hoạch sprint: giữ, bỏ hay đổi.

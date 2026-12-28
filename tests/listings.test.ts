@@ -1,15 +1,17 @@
 import { expect, test } from "vitest";
 import { getFilterOptions } from "@/core/listings/get-filter-options";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
+import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import { NO_FILTERS, parseFilters, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { toCardData } from "@/core/listings/listing-card-data";
 import type { ListingRepository } from "@/core/listings/ports";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
-  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false,
+  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0),
 };
 const images = createImageUrls("https://cdn.example.com/");
 
@@ -19,6 +21,8 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   findPublished: async () => [],
   findPublishedById: async () => null,
   countPublishedByWard: async () => [],
+  findSimilar: async () => [],
+  findPublishedByIds: async () => [],
   findAmenities: async () => [],
   ...overrides,
 });
@@ -64,12 +68,13 @@ test("chi tiết phòng giữ thứ tự ảnh, không có thì trả null", asy
       id === "1"
         ? {
             ...base, description: "Mô tả", houseRules: "", deposit: 0, maxOccupants: 2,
-            updatedAt: new Date(0), imageKeys: ["b.jpg", "a.jpg"], amenities: ["Wifi"],
+            updatedAt: new Date(0), fees: [], isSample: false, landlordName: "Cô Hạnh", landlordPhone: "0901 234 567", imageKeys: ["b.jpg", "a.jpg"], amenities: ["Wifi"],
           }
         : null,
   });
   const detail = await getListingDetail({ listings, images }, "1");
   expect(detail?.imageUrls).toEqual(["https://cdn.example.com/b.jpg", "https://cdn.example.com/a.jpg"]);
+  expect(detail?.contact).toEqual({ status: "available", landlordName: "Cô Hạnh", phone: "0901234567" });
   expect(await getListingDetail({ listings, images }, "2")).toBeNull();
 });
 
@@ -79,7 +84,7 @@ test("đọc bộ lọc từ URL rồi ghi lại ra đúng URL cũ", () => {
     loai: ["room", "dorm_bed"], bep: ["kitchen_private", "x"], tien_ich: ["wifi", "kitchen_shared"],
   });
   expect(filters).toEqual({
-    area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
+    sort: "gia_giam", area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
     roomTypes: ["room", "dorm_bed"], kitchens: ["kitchen_private"], amenities: ["wifi"],
   });
   const query = new URLSearchParams(toQuery(filters, 2));
@@ -130,4 +135,32 @@ test("kiểu bếp tách khỏi tiện ích trong bộ lọc", async () => {
   const options = await getFilterOptions({ listings, wards: createWardDirectory() });
   expect(options.kitchens.map((k) => k.name)).toEqual(["Bếp chung chủ", "Bếp riêng"]);
   expect(options.amenities.map((a) => a.name)).toEqual(["Wifi"]);
+});
+
+test("sắp xếp nằm trên URL, mặc định và giá trị lạ là giá giảm dần", () => {
+  expect(parseFilters({}).sort).toBe("gia_giam");
+  expect(parseFilters({ sap_xep: "abc" }).sort).toBe("gia_giam");
+  expect(toQuery(parseFilters({ sap_xep: "gia_tang" }))).toBe("sap_xep=gia_tang");
+});
+
+test("lấy phòng theo mã: giữ thứ tự, bỏ mã trùng và phòng không còn, tối đa 6 mã", async () => {
+  const asked: string[][] = [];
+  const listings = fakeListings({
+    findPublishedByIds: async (ids) => {
+      asked.push(ids);
+      return ids.filter((id) => id !== "gone").toReversed().map((id) => ({ ...base, id, coverImageKey: null }));
+    },
+  });
+  const items = await getListingsByIds({ listings, images }, ["b", "gone", "a", "b", "1", "2", "3", "4", "5"]);
+  expect(asked).toEqual([["b", "gone", "a", "1", "2", "3"]]);
+  expect(items.map((item) => item.id)).toEqual(["b", "a", "1", "2", "3"]);
+});
+
+test("nhãn Mới đăng chỉ dành cho tin trong vòng 3 ngày", () => {
+  const now = new Date("2026-12-28T12:00:00Z");
+  const isNew = (createdAt: string) =>
+    toCardData({ ...base, createdAt: new Date(createdAt), coverImageKey: null }, images, now).isNew;
+  expect(isNew("2026-12-28T11:00:00Z")).toBe(true);
+  expect(isNew("2026-12-25T12:00:01Z")).toBe(true);
+  expect(isNew("2026-12-25T12:00:00Z")).toBe(false);
 });

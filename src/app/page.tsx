@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter-options";
-import { getListingPage, parsePage, type ListingCardData } from "@/core/listings/get-listing-page";
+import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
   activeGroups, NO_FILTERS, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
-import { formatMillion, formatSize, formatVnd, roomTypeLabels } from "./labels";
+import { formatMillion, formatSize, roomTypeLabels } from "./labels";
+import { RememberList } from "./last-list";
+import { ListingCard } from "./listing-card";
+import { RecentlyViewed } from "./recently-viewed";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
 export const dynamic = "force-dynamic";
@@ -26,6 +29,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
       <p className="mt-3 text-muted">Phòng quanh các trường đại học, cho sinh viên và người đi làm.</p>
 
+      <RememberList href={listHref(filters, page)} />
       <FilterForm filters={filters} options={options} total={total} />
 
       <h2 id="ket-qua" className="mt-10 scroll-mt-4 text-xl font-semibold">
@@ -46,7 +50,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </li>
           ))}
           <li>
-            <Link href="/" scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
+            <Link href={listHref({ ...NO_FILTERS, sort: filters.sort })} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
               Xóa hết
             </Link>
           </li>
@@ -71,6 +75,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           {totalPages > 1 && <Pagination page={page} totalPages={totalPages} filters={filters} />}
         </>
       )}
+
+      <RecentlyViewed />
     </main>
   );
 }
@@ -106,7 +112,7 @@ function NoResults({ filters, options, suggestions }: {
     return (
       <p className="mt-6">
         Bỏ một điều kiện vẫn chưa có phòng.{" "}
-        <Link href={listHref(NO_FILTERS)} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
+        <Link href={listHref({ ...NO_FILTERS, sort: filters.sort })} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
       </p>
     );
   }
@@ -136,32 +142,5 @@ function Pagination({ page, totalPages, filters }: { page: number; totalPages: n
         {page < totalPages && <Link href={listHref(filters, page + 1)} rel="next" className={linkClass}>Sau</Link>}
       </div>
     </nav>
-  );
-}
-
-function ListingCard({ listing }: { listing: ListingCardData }) {
-  return (
-    <li className="group relative">
-      <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
-        {listing.coverImageUrl && (
-          // Ảnh mẫu là SVG nhỏ, không cần bộ tối ưu ảnh.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={listing.coverImageUrl} alt="" loading="lazy" className="size-full object-cover" />
-        )}
-      </div>
-      <p className="mt-3 text-lg font-bold">
-        {formatVnd(listing.monthlyRent)}
-        <span className="text-sm font-normal text-muted">/tháng</span>
-      </p>
-      <h3 className="mt-1 font-medium group-hover:underline">
-        {/* Lớp after phủ kín thẻ để bấm vào đâu cũng mở được phòng. */}
-        <Link href={`/phong/${listing.id}`} className="after:absolute after:inset-0">{listing.title}</Link>
-      </h3>
-      <p className="mt-1 text-sm text-muted">
-        {roomTypeLabels[listing.roomType]}, {listing.bedrooms} phòng ngủ, {formatSize(listing.areaSqm)}
-      </p>
-      <p className="text-sm text-muted">{listing.street}, {listing.ward} ({listing.legacyArea} cũ)</p>
-      {listing.isVerified && <p className="mt-1 text-sm font-semibold text-brand">Đã xác minh</p>}
-    </li>
   );
 }

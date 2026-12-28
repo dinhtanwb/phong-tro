@@ -1,0 +1,38 @@
+"use client";
+
+import { useState } from "react";
+import { zaloUrl, type ListingContact } from "@/core/listings/contact";
+
+const buttonClass = "inline-flex h-12 flex-1 items-center justify-center rounded-lg px-5 font-semibold sm:flex-none";
+const zaloClass = `${buttonClass} border border-brand bg-white text-brand`;
+const callClass = `${buttonClass} bg-brand text-white`;
+
+export function ContactButtons({ contact }: { contact: ListingContact }) {
+  const [showNotice, setShowNotice] = useState(false);
+
+  return (
+    <div className="mt-5">
+      <p className="text-sm text-muted">Chủ trọ: {contact.landlordName}</p>
+      {contact.status === "missing" ? (
+        <p className="mt-2">Chủ trọ chưa để lại số điện thoại.</p>
+      ) : (
+        <div className="mt-2 flex gap-3">
+          {contact.status === "available" ? (
+            <>
+              <a href={`tel:+84${contact.phone.slice(1)}`} className={callClass}>Gọi {contact.phone}</a>
+              <a href={zaloUrl(contact.phone)} target="_blank" rel="noopener noreferrer" className={zaloClass}>Nhắn Zalo</a>
+            </>
+          ) : (
+            <>
+              <button type="button" onClick={() => setShowNotice(true)} className={callClass}>Gọi điện</button>
+              <button type="button" onClick={() => setShowNotice(true)} className={zaloClass}>Nhắn Zalo</button>
+            </>
+          )}
+        </div>
+      )}
+      <p role="status" className="mt-2 text-sm font-medium empty:hidden">
+        {showNotice && "Đây là phòng minh họa, chưa có số liên hệ thật."}
+      </p>
+    </div>
+  );
+}
