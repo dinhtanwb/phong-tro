@@ -1,12 +1,14 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useRef } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { DraftValues } from "@/core/listings/draft";
 import { saveDraftAction, type DraftState } from "./actions";
+import { AddressSection } from "./address-section";
 import { BasicSection } from "./basic-section";
 import { FeeSection } from "./fee-section";
 import { formToDraft } from "./form-to-draft";
 import { PriceSection } from "./price-section";
+import { useArea } from "./use-area";
 
 const outcomeTexts: Record<NonNullable<DraftState["outcome"]>, string> = {
   saved: "Đã lưu nháp.",
@@ -15,8 +17,16 @@ const outcomeTexts: Record<NonNullable<DraftState["outcome"]>, string> = {
   failed: "Chưa lưu được. Bạn thử lại sau ít phút.",
 };
 
-export function DraftForm({ id, values, justSaved = false }: { id: string | null; values: DraftValues; justSaved?: boolean }) {
+/** Các danh mục lấy từ máy chủ. */
+export type DraftOptions = { wards: string[] };
+
+export function DraftForm({ id, values, options, justSaved = false }: {
+  id: string | null; values: DraftValues; options: DraftOptions; justSaved?: boolean;
+}) {
   const [{ outcome }, save, isSaving] = useActionState<DraftState, DraftValues>(saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
+
+  const [ward, setWard] = useState(values.ward);
+  const area = useArea(ward);
 
   // Có thay đổi chưa lưu thì trình duyệt hỏi lại trước khi đóng hoặc tải lại trang.
   const isDirty = useRef(false);
@@ -45,6 +55,7 @@ export function DraftForm({ id, values, justSaved = false }: { id: string | null
       <BasicSection values={values} />
       <PriceSection values={values} />
       <FeeSection values={values} />
+      <AddressSection values={values} wards={options.wards} streets={area?.streets ?? []} onWardChange={setWard} />
       <div className="sticky bottom-0 -mx-4 border-t border-line bg-paper px-4 py-3">
         <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>
           {!isSaving && outcome && outcomeTexts[outcome]}

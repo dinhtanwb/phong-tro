@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getDrafts } from "@/server/container";
 import { requirePage } from "../../../require-page";
 import { DraftForm } from "../draft-form";
+import { getDraftOptions } from "../draft-options";
 
 export const metadata: Metadata = { title: "Viết tiếp tin | Phòng trọ TP.HCM" };
 
@@ -14,7 +15,7 @@ export default async function EditDraftPage({ params, searchParams }: PageProps<
   return (
     <main className="mx-auto max-w-xl px-4 pt-8 sm:pt-12">
       <h1 className="text-2xl font-bold">Đăng tin</h1>
-      <DraftForm key={id} id={id} values={values} justSaved={da_luu === "1"} />
+      <DraftForm key={id} id={id} values={values} options={await getDraftOptions()} justSaved={da_luu === "1"} />
     </main>
   );
 }

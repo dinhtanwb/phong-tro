@@ -6,6 +6,7 @@ const FEE_FIELDS = FEE_TYPES.flatMap((type): (`${FeeType}Unit` | `${FeeType}Amou
 export const DRAFT_TEXT_FIELDS = [
   "title", "roomType", "areaSqm", "bedrooms", "maxOccupants", "description",
   "monthlyRent", "deposit", ...FEE_FIELDS,
+  "ward", "street", "houseNumber", "legacyArea",
 ] as const;
 export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 
