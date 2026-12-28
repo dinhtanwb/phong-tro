@@ -1,0 +1,3 @@
+import { cleanDraft, type DraftValues } from "@/core/listings/draft";
+
+export const formToDraft = (form: FormData): DraftValues => cleanDraft(Object.fromEntries(form));

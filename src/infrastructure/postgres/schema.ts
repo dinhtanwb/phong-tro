@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
-  boolean, check, doublePrecision, index, integer, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
+  boolean, check, doublePrecision, index, integer, jsonb, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { USER_ROLES } from "../../core/accounts/roles";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
@@ -136,6 +136,18 @@ export const listings = app.table(
     check("listings_latitude_range", sql`${t.latitude} between -90 and 90`),
     check("listings_longitude_range", sql`${t.longitude} between -180 and 180`),
   ],
+);
+
+/** Tin đang viết, được phép thiếu hoặc sai. Chỉ thành một dòng trong listings khi gửi duyệt. */
+export const listingDrafts = app.table(
+  "listing_drafts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+    values: jsonb("values").$type<Record<string, unknown>>().notNull(),
+    ...timestamps,
+  },
+  (t) => [index("listing_drafts_owner_idx").on(t.ownerId, t.updatedAt)],
 );
 
 const listingId = () => uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" });

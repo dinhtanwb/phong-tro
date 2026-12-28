@@ -7,6 +7,7 @@ import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createConsoleMailer, createSmtpMailer } from "@/infrastructure/email/smtp-mailer";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
+import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
@@ -72,3 +73,5 @@ export function getMailer(): Mailer {
   if (NODE_ENV === "production") throw new Error("Thiếu SMTP_URL hoặc MAIL_FROM. Xem .env.example.");
   return (mailer = createConsoleMailer());
 }
+
+export const getDrafts = () => createListingDraftStore(getDatabase());

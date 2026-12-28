@@ -4,10 +4,9 @@ import type { ListingFilters, ListingSort } from "../../core/listings/listing-fi
 import type { ListingRepository, SchoolDirectory } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
+import { isUuid } from "./uuid";
 
 const isPublished = eq(listings.status, "published");
-// PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
-const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
 /** Khoảng cách đường chim bay (công thức haversine), tính bằng km. */
 const distanceTo = ({ latitude, longitude }: Point) => sql<number>`(
@@ -108,7 +107,7 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
     },
 
     async findPublishedByIds(ids) {
-      const valid = ids.filter((id) => UUID.test(id));
+      const valid = ids.filter(isUuid);
       return valid.length ? selectSummaries().where(and(isPublished, inArray(listings.id, valid))) : [];
     },
 
@@ -137,7 +136,7 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
     },
 
     async findPublishedById(id) {
-      if (!UUID.test(id)) return null;
+      if (!isUuid(id)) return null;
       const [[listing], images, amenityRows, fees] = await Promise.all([
         db
           .select({

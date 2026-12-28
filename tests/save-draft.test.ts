@@ -1,0 +1,40 @@
+import { expect, test, vi } from "vitest";
+import { cleanDraft, EMPTY_DRAFT, MAX_DESCRIPTION_LENGTH } from "@/core/listings/draft";
+import type { ListingDraftStore } from "@/core/listings/ports";
+import { MAX_DRAFTS, saveDraft } from "@/core/listings/save-draft";
+
+const landlord = { id: "an", role: "landlord" as const };
+const fake = ({ count = 0, owned = true } = {}) => ({
+  count: vi.fn<ListingDraftStore["count"]>(async () => count),
+  create: vi.fn<ListingDraftStore["create"]>(async () => "moi"),
+  update: vi.fn<ListingDraftStore["update"]>(async () => owned),
+});
+
+test("làm sạch dữ liệu form, bỏ ô lạ và phần quá dài", () => {
+  const draft = cleanDraft({ title: "  Phòng đẹp ", description: `a\r\nb${"c".repeat(MAX_DESCRIPTION_LENGTH)}`, ownerId: "nguoi-khac", areaSqm: 20 });
+  expect(draft).toMatchObject({ title: "Phòng đẹp", areaSqm: "" });
+  expect(draft.description.startsWith("a\nb")).toBe(true);
+  expect(draft.description).toHaveLength(MAX_DESCRIPTION_LENGTH);
+  expect(draft).not.toHaveProperty("ownerId");
+});
+
+test("nháp mới thì tạo, nháp cũ thì sửa, luôn theo người đang đăng nhập", async () => {
+  const drafts = fake();
+  expect(await saveDraft(drafts, landlord, null, EMPTY_DRAFT)).toEqual({ status: "saved", id: "moi" });
+  expect(drafts.create).toHaveBeenCalledWith("an", EMPTY_DRAFT);
+  expect(await saveDraft(drafts, landlord, "cu", EMPTY_DRAFT)).toEqual({ status: "saved", id: "cu" });
+  expect(drafts.update).toHaveBeenCalledWith("an", "cu", EMPTY_DRAFT);
+});
+
+test("nháp của người khác coi như không có, quá nhiều nháp thì dừng", async () => {
+  expect(await saveDraft(fake({ owned: false }), landlord, "cua-binh", EMPTY_DRAFT)).toEqual({ status: "not_found" });
+  expect(await saveDraft(fake({ count: MAX_DRAFTS }), landlord, null, EMPTY_DRAFT)).toEqual({ status: "too_many" });
+});
+
+test("người thuê, admin và khách không lưu được", async () => {
+  const drafts = fake();
+  expect(await saveDraft(drafts, null, null, EMPTY_DRAFT)).toEqual({ status: "sign_in" });
+  for (const role of ["renter", "admin"] as const) expect(await saveDraft(drafts, { id: "x", role }, "cu", EMPTY_DRAFT)).toEqual({ status: "wrong_role" });
+  expect(drafts.create).not.toHaveBeenCalled();
+  expect(drafts.update).not.toHaveBeenCalled();
+});

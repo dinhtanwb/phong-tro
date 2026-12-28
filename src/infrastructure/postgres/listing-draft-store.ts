@@ -1,0 +1,30 @@
+import { and, eq } from "drizzle-orm";
+import { cleanDraft } from "../../core/listings/draft";
+import type { ListingDraftStore } from "../../core/listings/ports";
+import type { Database } from "./client";
+import { listingDrafts } from "./schema";
+import { isUuid } from "./uuid";
+
+/** Câu lệnh nào cũng kèm điều kiện chủ sở hữu. */
+export function createListingDraftStore(db: Database): ListingDraftStore {
+  const owned = (ownerId: string, id: string) => and(eq(listingDrafts.id, id), eq(listingDrafts.ownerId, ownerId));
+  return {
+    count: (ownerId) => db.$count(listingDrafts, eq(listingDrafts.ownerId, ownerId)),
+
+    async create(ownerId, values) {
+      const [row] = await db.insert(listingDrafts).values({ ownerId, values }).returning({ id: listingDrafts.id });
+      return row!.id;
+    },
+
+    async update(ownerId, id, values) {
+      if (!isUuid(id)) return false;
+      return (await db.update(listingDrafts).set({ values }).where(owned(ownerId, id)).returning({ id: listingDrafts.id })).length > 0;
+    },
+
+    async find(ownerId, id) {
+      if (!isUuid(id)) return null;
+      const [row] = await db.select({ values: listingDrafts.values }).from(listingDrafts).where(owned(ownerId, id));
+      return row ? cleanDraft(row.values) : null;
+    },
+  };
+}

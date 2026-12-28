@@ -1,3 +1,4 @@
+import type { DraftValues } from "./draft";
 import type { ListingFilters } from "./listing-filters";
 import type { ListingDetail, ListingSummary, RoomType, School } from "./types";
 
@@ -38,4 +39,12 @@ export interface StreetDirectory {
 
 export interface ImageUrls {
   toPublicUrl(key: string): string;
+}
+
+/** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
+export interface ListingDraftStore {
+  count(ownerId: string): Promise<number>;
+  create(ownerId: string, values: DraftValues): Promise<string>;
+  update(ownerId: string, id: string, values: DraftValues): Promise<boolean>;
+  find(ownerId: string, id: string): Promise<DraftValues | null>;
 }

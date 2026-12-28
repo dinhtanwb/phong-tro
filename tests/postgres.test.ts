@@ -2,6 +2,7 @@ import { eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm } from "@/core/geo";
+import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { streetName } from "@/core/listings/streets";
@@ -12,6 +13,7 @@ import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
+import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
@@ -375,6 +377,33 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const code = (await store.createCode("reset_password", "binh@example.com", 30))!;
       expect(await store.changePassword(id, { current: password, next: "mat-khau-moi", sessionToken: token })).toBe(true);
       expect(await store.resetPassword(code, "mat-khau-khac")).toBeNull();
+    });
+  });
+
+  describe("tin nháp", () => {
+    const drafts = createListingDraftStore(db);
+    const draft = (title: string) => cleanDraft({ title });
+    let an: string, binh: string;
+    beforeAll(async () => {
+      const people = await db.insert(profiles).values(["An", "Bình"].map((fullName) => ({ fullName, role: "landlord" as const }))).returning();
+      [an, binh] = people.map(({ id }) => id) as [string, string];
+    });
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("lưu, đọc lại và sửa nháp của mình", async () => {
+      const id = await drafts.create(an, draft("Phòng một"));
+      expect(await drafts.find(an, id)).toEqual(draft("Phòng một"));
+      expect(await drafts.update(an, id, draft("Phòng hai"))).toBe(true);
+      expect(await drafts.find(an, id)).toEqual(draft("Phòng hai"));
+      expect(await drafts.count(an)).toBe(1);
+    });
+
+    test("người khác không đọc, không sửa được nháp", async () => {
+      const id = await drafts.create(an, draft("Của An"));
+      expect(await drafts.find(binh, id)).toBeNull();
+      expect(await drafts.update(binh, id, draft("Bình sửa"))).toBe(false);
+      expect(await drafts.find(an, id)).toEqual(draft("Của An"));
+      expect(await drafts.find(an, "sai-dinh-dang")).toBeNull();
     });
   });
 
