@@ -133,8 +133,8 @@ Làm một mình, không có hạn chót. Danh sách chi tiết và tiến độ
 | 2 | Tài khoản và chủ trọ đăng tin | 1.2, 4.1, 4.2 |
 | 3 | Duyệt tin và độ tin cậy | 3.4, 3.5, 5.1-5.3 |
 | 4 | Dùng thử và chuẩn bị chạy thật | Mục 7 và mục 10 |
-| 5 | Chưa chốt nội dung | - |
-| 6 | Chưa chốt nội dung | - |
+| 5 | Kết nối người thuê và chủ trọ | Chưa có trong mục 4 |
+| 6 | Chạy thử với người thật | Mục 8 và mục 10, phần còn lại chưa có trong mục 4 |
 
 **Mốc MVP:** xong Sprint 6.
 
@@ -184,4 +184,3 @@ Làm một mình, không có hạn chót. Danh sách chi tiết và tiến độ
 ## 12. Còn cần xác nhận
 
 1. Các func có dấu `+` trong kế hoạch sprint: giữ, bỏ hay đổi.
-2. Nội dung Sprint 5 và Sprint 6.
