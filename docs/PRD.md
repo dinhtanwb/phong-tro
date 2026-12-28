@@ -116,7 +116,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 - 60 phòng mẫu, 5 chủ trọ, 8 trường đại học **[Giả định]**.
 - Phạm vi: toàn bộ TP.HCM hiện nay, gồm cả Bình Dương và Bà Rịa - Vũng Tàu cũ. Bộ lọc có đủ 168 phường, xã, đặc khu, lấy từ provinces.open-api.vn bằng `npm run areas:sync`.
-- Danh sách trường từ mầm non tới đại học lấy từ OpenStreetMap (giấy phép ODbL, phải ghi nguồn) bằng `npm run schools:sync`, lưu trong dự án, không nằm trong cơ sở dữ liệu.
+- Danh sách trường từ mầm non tới đại học lấy từ OpenStreetMap (giấy phép ODbL, phải ghi nguồn) bằng `npm run schools:sync`, lưu trong dự án, không nằm trong cơ sở dữ liệu. Tên đường của từng khu vực cũng vậy, lấy bằng `npm run streets:sync`.
 - Phòng mẫu tập trung quanh 8 trường, không rải đều, để tìm ở khu vực nào cũng có đủ kết quả.
 - Tên và số điện thoại là giả; nút liên hệ không được gọi tới người thật.
 - Không sao chép tin hoặc ảnh từ web khác. Dùng ảnh tự chụp hoặc ảnh có giấy phép.

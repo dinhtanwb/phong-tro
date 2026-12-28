@@ -1,14 +1,13 @@
 import { writeFile } from "node:fs/promises";
-import wards from "../src/infrastructure/areas/hcmc-wards.json";
 import { distanceKm } from "../src/core/geo";
 import type { School } from "../src/core/listings/types";
-import { contains, nameKey, schoolTypeOf, splitCampus, toBoundary, withoutDuplicates, type OsmElement } from "./osm-schools";
+import { contains } from "./osm";
+import { nameKey, schoolTypeOf, splitCampus, withoutDuplicates } from "./osm-schools";
+import { CITY_BOX, loadBoundaries, query } from "./overpass";
 
 // Lấy các trường ở TP.HCM và khu vực của từng trường từ OpenStreetMap rồi lưu vào dự án.
 // Ứng dụng đọc file đã lưu, nên web không phụ thuộc API này lúc chạy. Dữ liệu theo giấy phép ODbL, phải ghi nguồn.
-const SOURCE = "https://overpass-api.de/api/interpreter";
 const OUTPUT = "src/infrastructure/areas/hcmc-schools.json";
-const BOX = "8.50,106.30,11.55,107.70";
 
 // Mã ngắn đã nằm trên link chia sẻ và trong dữ liệu mẫu nên giữ nguyên.
 const KNOWN: School[] = [
@@ -22,25 +21,8 @@ const KNOWN: School[] = [
   { code: "uit", name: "Trường Đại học Công nghệ Thông tin", campus: "Linh Trung", type: "dai_hoc", ward: "Phường Linh Xuân", latitude: 10.87, longitude: 106.8031 },
 ];
 
-async function query(body: string): Promise<OsmElement[]> {
-  const response = await fetch(SOURCE, {
-    method: "POST",
-    headers: { "User-Agent": "school-sync/1.0" },
-    body: new URLSearchParams({ data: `[out:json][timeout:90];${body}` }),
-    signal: AbortSignal.timeout(120_000),
-  });
-  if (!response.ok) throw new Error(`Overpass trả về mã ${response.status}. Chờ vài phút rồi chạy lại.`);
-  return ((await response.json()) as { elements: OsmElement[] }).elements;
-}
-
-const elements = await query(`nwr[amenity~"^(university|college|school|kindergarten)$"][name](${BOX});out center tags;`);
-const relations = await query(`relation[boundary=administrative][admin_level~"^[46]$"](${BOX});out geom;`);
-
-const cities = relations.filter(({ tags }) => tags?.admin_level === "4" && tags.name === "Thành phố Hồ Chí Minh").map(toBoundary);
-if (cities.length !== 1) throw new Error(`Tìm thấy ${cities.length} ranh giới TP.HCM, cần đúng 1.`);
-const city = cities[0]!;
-const wardNames = new Set(wards.map(({ name }) => name));
-const boundaries = relations.filter(({ tags }) => tags?.admin_level === "6").map(toBoundary).filter(({ name }) => wardNames.has(name));
+const elements = await query(`nwr[amenity~"^(university|college|school|kindergarten)$"][name](${CITY_BOX});out center tags;`);
+const { city, wards: boundaries } = await loadBoundaries();
 
 const found = elements.flatMap((element): School[] => {
   const { name, campus } = splitCampus(element.tags?.name ?? "");
@@ -62,7 +44,7 @@ const schools = [
   ...withoutDuplicates(found.filter((school) => !isKnown(school)).toSorted((a, b) => a.code.localeCompare(b.code))),
 ];
 // Không ghi đè dữ liệu tốt bằng một phản hồi thiếu.
-if (schools.length < 1000 || boundaries.length < 150) throw new Error(`Phản hồi không đầy đủ: ${schools.length} trường, ${boundaries.length} khu vực.`);
+if (schools.length < 1000) throw new Error(`Phản hồi không đầy đủ: ${schools.length} trường.`);
 
 await writeFile(OUTPUT, `[\n${schools.map((school) => `  ${JSON.stringify(school)}`).join(",\n")}\n]\n`);
 console.log(`Đã lưu ${schools.length} trường ở ${new Set(schools.map(({ ward }) => ward)).size} khu vực vào ${OUTPUT}.`);

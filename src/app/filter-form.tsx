@@ -68,8 +68,8 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
   const streetGroups = groupStreets(options.streets, draft);
   const isStreetListed = streetGroups.some(({ streets }) => streets.some(({ name }) => name === draft.street));
   const schoolGroups = groupSchools(options.schools, draft);
-  // Các cấp học dưới cao đẳng chỉ có sau khi máy chủ trả về khu vực vừa chọn.
-  const isLoadingSchools = draft.area !== undefined && draft.area !== options.schoolsArea;
+  // Đường chưa có phòng và trường dưới cao đẳng chỉ có sau khi máy chủ trả về khu vực vừa chọn.
+  const isLoadingArea = draft.area !== undefined && draft.area !== options.loadedArea;
   const moreCount = draft.roomTypes.length + draft.kitchens.length + draft.amenities.length;
 
   return (
@@ -102,7 +102,9 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             value={draft.street ?? ""} onChange={(event) => update({ street: event.target.value || undefined })}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
           >
-            <option value="">{streetGroups.length > 0 ? "Tất cả các đường" : "Khu vực này chưa có phòng"}</option>
+            <option value="">
+              {isLoadingArea ? "Đang tải tên đường…" : streetGroups.length > 0 ? "Tất cả các đường" : "Chưa có tên đường ở khu vực này"}
+            </option>
             {draft.street !== undefined && !isStreetListed && <option value={draft.street}>{draft.street}</option>}
             {streetGroups.map(({ label, streets }) => (
               <optgroup key={label} label={label}>
@@ -110,6 +112,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
               </optgroup>
             ))}
           </select>
+          {draft.area === undefined && <span className="mt-1 block font-normal text-muted">Chọn khu vực để thấy mọi tên đường ở đó.</span>}
         </label>
         <label className="min-w-0 text-sm font-medium">
           Gần trường
@@ -118,7 +121,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
           >
             <option value="">
-              {isLoadingSchools ? "Đang tải danh sách trường…" : schoolGroups.length > 0 ? "Không chọn trường" : "Khu vực này chưa có trường"}
+              {isLoadingArea ? "Đang tải danh sách trường…" : schoolGroups.length > 0 ? "Không chọn trường" : "Khu vực này chưa có trường"}
             </option>
             {schoolGroups.map(({ ward, type, schools }) => (
               <optgroup key={`${ward} ${type}`} label={type === null ? ward : ward === draft.area ? schoolTypeLabels[type] : `${ward}, ${schoolTypeLabels[type]}`}>
@@ -127,7 +130,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             ))}
           </select>
           <span className="mt-1 block font-normal text-muted">
-            {draft.area === undefined && "Chọn khu vực để thấy cả THPT, THCS, tiểu học, mầm non. "}Dữ liệu trường: © OpenStreetMap
+            {draft.area === undefined && "Chọn khu vực để thấy cả THPT, THCS, tiểu học, mầm non. "}Dữ liệu trường và đường: © OpenStreetMap
           </span>
         </label>
         {draft.school && (

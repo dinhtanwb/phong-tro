@@ -1,5 +1,6 @@
 import "server-only";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
+import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
@@ -24,6 +25,7 @@ function createContainer() {
   return {
     listings: createPostgresListingRepository(getDatabase(), schools),
     schools,
+    streets: createStreetDirectory(),
     wards: createWardDirectory(),
     images: createImageUrls(process.env.IMAGE_BASE_URL),
   };

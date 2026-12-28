@@ -7,7 +7,7 @@ import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import { getNearbySchools } from "@/core/listings/get-nearby-schools";
 import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withSchool, type ListingFilters } from "@/core/listings/listing-filters";
 import { toCardData } from "@/core/listings/listing-card-data";
-import type { ListingRepository, SchoolDirectory } from "@/core/listings/ports";
+import type { ListingRepository, SchoolDirectory, StreetDirectory } from "@/core/listings/ports";
 import type { School } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
@@ -21,6 +21,7 @@ const images = createImageUrls("https://cdn.example.com/");
 
 const directory = (schools: School[]): SchoolDirectory => ({ all: () => schools, find: (code) => schools.find((s) => s.code === code) ?? null });
 const noSchools = directory([]);
+const noStreets: StreetDirectory = { inWard: () => [] };
 
 // Core chạy được với kho dữ liệu giả, tức là không phụ thuộc cơ sở dữ liệu nào.
 const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository => ({
@@ -126,7 +127,7 @@ test("khu vực gồm đủ 168 phường, xã, đặc khu hiện hành, kèm s�
       { ward: "Phường Thủ Đức", street: "Đường số 5", total: 1 },
     ],
   });
-  const { areaGroups, streets } = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools }, NO_FILTERS);
+  const { areaGroups, streets } = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools, streets: noStreets }, NO_FILTERS);
   expect(streets).toEqual([{ ward: "Phường Thủ Đức", name: "Đường số 5", total: 1 }, { ward: "Phường Thủ Đức", name: "Võ Văn Ngân", total: 2 }]);
   const [wards, communes] = areaGroups.map((group) => group.areas);
   expect([wards!.length, communes!.length]).toEqual([113, 55]);
@@ -143,7 +144,7 @@ test("kiểu bếp tách khỏi tiện ích trong bộ lọc", async () => {
       { code: "kitchen_shared", name: "Bếp chung chủ" },
     ],
   });
-  const options = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools }, NO_FILTERS);
+  const options = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools, streets: noStreets }, NO_FILTERS);
   expect(options.kitchens.map((k) => k.name)).toEqual(["Bếp chung chủ", "Bếp riêng"]);
   expect(options.amenities.map((a) => a.name)).toEqual(["Wifi"]);
 });
@@ -227,8 +228,19 @@ test("bộ lọc chỉ gửi các trường chọn được và viết gọn tê
   const schools = directory([
     school("x", { name: "Trường Đại học X" }), school("y", { type: "thpt", ward: "Phường B" }), school("z", { type: "thpt", ward: "Phường C" }),
   ]);
-  const load = (filters: ListingFilters) => getFilterOptions({ listings: fakeListings({}), wards: createWardDirectory(), schools }, filters);
+  const load = (filters: ListingFilters) => getFilterOptions({ listings: fakeListings({}), wards: createWardDirectory(), schools, streets: noStreets }, filters);
   expect((await load(NO_FILTERS)).schools.map((s) => s.name)).toEqual(["ĐH X"]);
-  const { schools: inArea, schoolsArea } = await load({ ...NO_FILTERS, area: "Phường B" });
-  expect([inArea.map((s) => s.code), schoolsArea]).toEqual([["x", "y"], "Phường B"]);
+  const { schools: inArea, loadedArea } = await load({ ...NO_FILTERS, area: "Phường B" });
+  expect([inArea.map((s) => s.code), loadedArea]).toEqual([["x", "y"], "Phường B"]);
+});
+
+test("chọn khu vực thì có thêm các đường chưa có phòng của khu vực đó", async () => {
+  const listings = fakeListings({
+    countPublishedByStreet: async () => [{ ward: "Phường B", street: "Đường X", total: 2 }, { ward: "Phường C", street: "Đường Z", total: 1 }],
+  });
+  const streets: StreetDirectory = { inWard: (ward) => (ward === "Phường B" ? ["X", "Y"] : ["Khác"]) };
+  const options = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools, streets }, { ...NO_FILTERS, area: "Phường B" });
+  expect(options.streets).toEqual([
+    { ward: "Phường B", name: "X", total: 2 }, { ward: "Phường B", name: "Y", total: 0 }, { ward: "Phường C", name: "Z", total: 1 },
+  ]);
 });

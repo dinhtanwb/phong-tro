@@ -31,6 +31,11 @@ export interface SchoolDirectory {
   find(code: string): School | null;
 }
 
+/** Tên đường ở từng khu vực, viết theo streetName. */
+export interface StreetDirectory {
+  inWard(ward: string): string[];
+}
+
 export interface ImageUrls {
   toPublicUrl(key: string): string;
 }

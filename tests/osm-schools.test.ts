@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { SCHOOL_TYPES } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
-import { contains, schoolTypeOf, splitCampus, toBoundary, withoutDuplicates } from "../scripts/osm-schools";
+import { contains, toBoundary } from "../scripts/osm";
+import { schoolTypeOf, splitCampus, withoutDuplicates } from "../scripts/osm-schools";
 import { school } from "./fake-schools";
 
 test.each([
