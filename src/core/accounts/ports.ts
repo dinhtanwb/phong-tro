@@ -17,6 +17,7 @@ export interface CurrentUser {
   id: string;
   fullName: string;
   email: string;
+  emailVerified: boolean;
   phone: string | null;
   role: UserRole;
 }
@@ -43,9 +44,19 @@ export interface RateLimiter {
   clear(key: string): Promise<void>;
 }
 
+export interface Mailer {
+  send(message: { to: string; subject: string; text: string }): Promise<void>;
+}
+
+export type CodePurpose = "verify_email" | "reset_password";
+
 /** Thao tác trên tài khoản đã có. `userId` luôn là người đang đăng nhập. */
 export interface AccountStore {
   updateProfile(userId: string, profile: { fullName: string; phone: string | null }): Promise<void>;
   /** Trả về false nếu mật khẩu đang dùng không đúng. Đổi xong thì hủy mọi phiên khác, giữ lại phiên `sessionToken`. */
   changePassword(userId: string, change: { current: string; next: string; sessionToken: string }): Promise<boolean>;
+  /** Tạo mã dùng một lần để gửi qua email, mã cũ cùng mục đích hết hiệu lực. Trả về null nếu email chưa có tài khoản. */
+  createCode(purpose: CodePurpose, email: string, minutes: number): Promise<string | null>;
+  /** Trả về false nếu mã sai, đã dùng hoặc hết hạn. */
+  verifyEmail(code: string): Promise<boolean>;
 }

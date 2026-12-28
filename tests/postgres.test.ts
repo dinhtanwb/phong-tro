@@ -15,7 +15,7 @@ import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -234,7 +234,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
       const session = await gateway.open("chu-tro@example.com", input.password);
       expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
-      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", phone: null, role: "landlord" });
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", emailVerified: false, phone: null, role: "landlord" });
     });
 
     test.each([
@@ -307,6 +307,35 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.open(an.email, "mat-khau-moi")).not.toBeNull();
       expect(await gateway.findUser(binh.token)).not.toBeNull();
       expect(await gateway.open(binh.email, password)).not.toBeNull();
+    });
+  });
+
+  describe("mã gửi qua email", () => {
+    const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+    const store = createAccountStore(db);
+    const password = "mat-khau-dai";
+    const isVerified = async (email: string) => (await db.select().from(profiles).where(eq(profiles.email, email)))[0]!.emailVerified;
+    beforeAll(async () => {
+      for (const who of ["an", "binh"]) await gateway.register({ fullName: who, email: `${who}@example.com`, password, role: "renter" });
+    });
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("mã xác nhận chỉ dùng một lần, chỉ xác nhận đúng người", async () => {
+      const code = (await store.createCode("verify_email", "an@example.com", 60))!;
+      expect(JSON.stringify(await db.select().from(verifications))).not.toContain(code);
+      expect(await store.verifyEmail("ma-sai")).toBe(false);
+      const results = await Promise.all([store.verifyEmail(code), store.verifyEmail(code)]);
+      expect(results.toSorted()).toEqual([false, true]);
+      expect(await isVerified("an@example.com")).toBe(true);
+      expect(await isVerified("binh@example.com")).toBe(false);
+    });
+
+    test("mã cũ, mã hết hạn hoặc mã khác mục đích không dùng được", async () => {
+      const old = (await store.createCode("verify_email", "binh@example.com", 60))!;
+      const reset = (await store.createCode("reset_password", "binh@example.com", 60))!;
+      const expired = (await store.createCode("verify_email", "binh@example.com", -1))!;
+      for (const code of [old, reset, expired]) expect(await store.verifyEmail(code)).toBe(false);
+      expect(await store.createCode("verify_email", "khong-co@example.com", 60)).toBeNull();
     });
   });
 

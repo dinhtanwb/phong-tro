@@ -4,7 +4,9 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { changePassword, type ChangePasswordErrors } from "@/core/accounts/change-password";
 import { updateProfile, type ProfileErrors } from "@/core/accounts/update-profile";
-import { getAccountStore, getRateLimiter } from "@/server/container";
+import { sendVerification } from "@/core/accounts/verify-email";
+import { getAccountStore, getMailer, getRateLimiter } from "@/server/container";
+import { verifyEmailLink } from "@/server/links";
 import { getCurrentUser, getSessionToken } from "@/server/session";
 import { readText } from "../read-text";
 
@@ -57,4 +59,18 @@ export async function changePasswordAction(previous: PasswordState, form: FormDa
   }
   if (result.status === "signed_out") redirect(SIGN_IN);
   return result.status === "invalid" ? { ...state, errors: result.errors } : { ...state, outcome: "changed" };
+}
+
+/** Trả về câu thông báo để hiện ngay dưới nút. */
+export async function sendVerificationAction(): Promise<string> {
+  let result;
+  try {
+    result = await sendVerification({ store: getAccountStore(), mailer: getMailer(), limiter: getRateLimiter() }, await getCurrentUser(), verifyEmailLink());
+  } catch (error) {
+    logError("Gửi thư xác nhận", error);
+    return "Chưa gửi được thư. Bạn thử lại sau ít phút.";
+  }
+  if (result.status === "signed_out") redirect(SIGN_IN);
+  if (result.status === "limited") return `Bạn đã yêu cầu nhiều lần. Thử lại sau ${result.minutes} phút.`;
+  return result.status === "sent" ? "Đã gửi. Liên kết trong các thư cũ không còn dùng được." : "Email đã được xác nhận, bạn tải lại trang.";
 }

@@ -89,7 +89,7 @@
 - [x] **S2-02** Chọn vai trò người thuê hoặc chủ trọ, không tự chọn được admin
 - [x] **S2-03** Đăng nhập
 - [x] **S2-04** Đăng xuất
-- [ ] **S2-05** Xác nhận email +
+- [x] **S2-05** Xác nhận email +
 - [ ] **S2-06** Quên mật khẩu +
 - [x] **S2-07** Đổi mật khẩu +
 - [x] **S2-08** Sửa họ tên và số điện thoại

@@ -38,6 +38,11 @@ export function SignUpForm() {
       <div role="status">
         <h1 className="text-2xl font-bold">Đã tạo tài khoản</h1>
         <p className="mt-2 break-words">Tài khoản của bạn dùng email <strong>{state.createdEmail}</strong>.</p>
+        <p className="mt-2">
+          {state.mailSent
+            ? "Chúng tôi đã gửi thư xác nhận. Bạn mở liên kết trong thư để xác nhận email, không thấy thì xem mục thư rác."
+            : "Chưa gửi được thư xác nhận. Bạn đăng nhập rồi vào trang Tài khoản để gửi lại."}
+        </p>
         <Link href="/dang-nhap" className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Đăng nhập</Link>
       </div>
     );

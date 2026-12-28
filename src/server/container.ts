@@ -1,9 +1,11 @@
 import "server-only";
+import type { Mailer } from "@/core/accounts/ports";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createConsoleMailer, createSmtpMailer } from "@/infrastructure/email/smtp-mailer";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
@@ -60,3 +62,13 @@ export function getRateLimiter() {
 }
 
 export const getAccountStore = () => createAccountStore(getDatabase());
+
+let mailer: Mailer | undefined;
+
+export function getMailer(): Mailer {
+  if (mailer) return mailer;
+  const { SMTP_URL, MAIL_FROM, NODE_ENV } = process.env;
+  if (SMTP_URL && MAIL_FROM) return (mailer = createSmtpMailer(SMTP_URL, MAIL_FROM));
+  if (NODE_ENV === "production") throw new Error("Thiếu SMTP_URL hoặc MAIL_FROM. Xem .env.example.");
+  return (mailer = createConsoleMailer());
+}
