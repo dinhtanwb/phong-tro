@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
+import { searchWords, stripAccents } from "../../core/text";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 
@@ -8,9 +9,22 @@ const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-const searchText = sql`concat_ws(' ', ${listings.title}, ${listings.street}, ${listings.ward}, ${listings.legacyArea})`;
-// Người dùng gõ % hoặc _ thì tìm đúng ký tự đó.
-const escapeLike = (word: string) => word.replace(/[\\%_]/g, "\\$&");
+// Bỏ dấu bằng hàm có sẵn của PostgreSQL, không cần extension riêng của nhà cung cấp.
+const VIETNAMESE = "àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ";
+const accented = VIETNAMESE + VIETNAMESE.toUpperCase();
+// Kết quả dạng " can ho tp thu duc ", mỗi từ có dấu cách hai bên để khớp nguyên từ.
+const searchText = sql`' ' || regexp_replace(lower(translate(
+  normalize(concat_ws(' ', ${listings.title}, ${listings.street}, ${listings.ward}, ${listings.legacyArea})),
+  ${accented}, ${stripAccents(accented)}
+)), '[^a-z0-9]+', ' ', 'g') || ' '`;
+
+/** Phải có mọi từ. Từ cuối chỉ cần khớp phần đầu, vì người dùng có thể đang gõ dở. */
+function matchesKeyword(keyword: string): SQL {
+  const words = searchWords(keyword);
+  if (words.length === 0) return sql`false`;
+  const patterns = words.map((word, i) => (i === words.length - 1 ? `% ${word}%` : `% ${word} %`));
+  return sql`(${sql.join(patterns.map((pattern) => sql`${searchText} like ${pattern}`), sql` and `)})`;
+}
 
 const orderFor: Record<ListingSort, SQL[]> = {
   gia_giam: [desc(listings.monthlyRent)],
@@ -36,7 +50,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
   const matches = (f: ListingFilters) =>
     and(
       isPublished,
-      ...(f.keyword?.split(" ") ?? []).map((word) => sql`${searchText} ilike ${`%${escapeLike(word)}%`}`),
+      f.keyword === undefined ? undefined : matchesKeyword(f.keyword),
       f.area === undefined ? undefined : eq(listings.ward, f.area),
       f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
       f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),

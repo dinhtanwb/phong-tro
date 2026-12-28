@@ -66,7 +66,7 @@
 ### MR 1.3: Tìm theo trường và bản đồ (13 func)
 
 - [x] **S1-28** Tìm theo từ khóa: tên đường, tiêu đề +
-- [ ] **S1-29** Tìm được cả khi gõ không dấu +
+- [x] **S1-29** Tìm được cả khi gõ không dấu +
 - [ ] **S1-30** Chọn trường đại học để tìm phòng gần đó
 - [ ] **S1-31** Sắp xếp theo khoảng cách tới trường
 - [ ] **S1-32** Hiện khoảng cách đường chim bay trên từng phòng
