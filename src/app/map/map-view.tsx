@@ -5,13 +5,7 @@ import type * as Leaflet from "leaflet";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Point } from "@/core/geo";
 import { groupPins } from "./group-pins";
-
-// Máy chủ miễn phí của OpenStreetMap, chỉ hợp với bản demo ít người dùng. Đổi dịch vụ thì sửa tại đây.
-const TILES = {
-  url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  maxZoom: 19,
-};
+import { TILES } from "./tiles";
 
 export type MapMarker = Point & { id: string; label: string; title: string; kind: "listing" | "place" };
 export type MapCircle = Point & { radiusKm: number };
