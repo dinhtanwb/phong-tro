@@ -1,5 +1,5 @@
-import { and, asc, count, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
-import type { ListingFilters } from "../../core/listings/listing-filters";
+import { and, asc, count, desc, eq, gte, inArray, lte, sql, type SQL } from "drizzle-orm";
+import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingImages, listings } from "./schema";
@@ -7,6 +7,12 @@ import { amenities, listingAmenities, listingImages, listings } from "./schema";
 const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+
+const orderFor: Record<ListingSort, SQL[]> = {
+  gia_giam: [desc(listings.monthlyRent)],
+  gia_tang: [asc(listings.monthlyRent)],
+  moi_nhat: [],
+};
 
 const baseColumns = {
   id: listings.id,
@@ -67,7 +73,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         .from(listings)
         .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
         .where(matches(filters))
-        .orderBy(desc(listings.createdAt), desc(listings.id))
+        .orderBy(...orderFor[filters.sort], desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
     },

@@ -1,3 +1,4 @@
+import type { ListingSort } from "@/core/listings/listing-filters";
 import type { RoomType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
@@ -5,6 +6,12 @@ export const roomTypeLabels: Record<RoomType, string> = {
   mini_apartment: "Căn hộ mini",
   dorm_bed: "Giường ở ghép",
   whole_house: "Nhà nguyên căn",
+};
+
+export const sortLabels: Record<ListingSort, string> = {
+  gia_giam: "Giá giảm dần",
+  gia_tang: "Giá tăng dần",
+  moi_nhat: "Mới nhất",
 };
 
 const numberFormat = new Intl.NumberFormat("vi-VN");

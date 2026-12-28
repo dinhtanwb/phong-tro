@@ -4,7 +4,7 @@ import type { ListingDetail, ListingSummary } from "./types";
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
   countPublished(filters: ListingFilters): Promise<number>;
-  /** Mới nhất trước. */
+  /** Theo filters.sort. Cùng giá thì tin mới trước. */
   findPublished(query: { filters: ListingFilters; limit: number; offset: number }): Promise<ListingSummary[]>;
   /** null nếu id sai định dạng, không tồn tại, hoặc tin không ở trạng thái đang hiển thị. */
   findPublishedById(id: string): Promise<ListingDetail | null>;

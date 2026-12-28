@@ -79,7 +79,7 @@ test("đọc bộ lọc từ URL rồi ghi lại ra đúng URL cũ", () => {
     loai: ["room", "dorm_bed"], bep: ["kitchen_private", "x"], tien_ich: ["wifi", "kitchen_shared"],
   });
   expect(filters).toEqual({
-    area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
+    sort: "gia_giam", area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
     roomTypes: ["room", "dorm_bed"], kitchens: ["kitchen_private"], amenities: ["wifi"],
   });
   const query = new URLSearchParams(toQuery(filters, 2));
@@ -130,4 +130,10 @@ test("kiểu bếp tách khỏi tiện ích trong bộ lọc", async () => {
   const options = await getFilterOptions({ listings, wards: createWardDirectory() });
   expect(options.kitchens.map((k) => k.name)).toEqual(["Bếp chung chủ", "Bếp riêng"]);
   expect(options.amenities.map((a) => a.name)).toEqual(["Wifi"]);
+});
+
+test("sắp xếp nằm trên URL, mặc định và giá trị lạ là giá giảm dần", () => {
+  expect(parseFilters({}).sort).toBe("gia_giam");
+  expect(parseFilters({ sap_xep: "abc" }).sort).toBe("gia_giam");
+  expect(toQuery(parseFilters({ sap_xep: "gia_tang" }))).toBe("sap_xep=gia_tang");
 });

@@ -1,6 +1,13 @@
 import { isKitchenCode, KITCHEN_CODES, ROOM_TYPES, type KitchenCode, type RoomType } from "./types";
 
+/** Giá trị đầu là mặc định và không ghi lên URL. */
+export const SORTS = ["gia_giam", "gia_tang", "moi_nhat"] as const;
+export type ListingSort = (typeof SORTS)[number];
+const DEFAULT_SORT: ListingSort = SORTS[0];
+
 export type ListingFilters = {
+  /** Thứ tự kết quả. Không phải điều kiện lọc nên không nằm trong FilterGroup. */
+  sort: ListingSort;
   /** Tên phường, xã, đặc khu hiện hành. */
   area?: string;
   minRent?: number;
@@ -20,7 +27,7 @@ export type ListingFilters = {
 /** Mỗi nhóm được hiện và bỏ đi như một điều kiện. */
 export type FilterGroup = "area" | "bedrooms" | "rent" | "size" | "roomTypes" | "kitchens" | "amenities";
 
-export const NO_FILTERS: ListingFilters = { bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
+export const NO_FILTERS: ListingFilters = { sort: DEFAULT_SORT, bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
 
 export const BEDROOM_CHOICES = [1, 2, 3];
 
@@ -52,6 +59,7 @@ export function parseFilters(params: RawParams): ListingFilters {
   const bedrooms = list(params.pn);
   const kitchens = list(params.bep);
   return {
+    sort: SORTS.find((sort) => sort === params.sap_xep) ?? DEFAULT_SORT,
     // PostgreSQL không nhận ký tự \0 trong chuỗi.
     area: area && area.length <= 100 && !area.includes("\0") ? area : undefined,
     minRent,
@@ -80,6 +88,7 @@ export function toQuery(filters: ListingFilters, page = 1): string {
   filters.roomTypes.forEach((type) => add("loai", type));
   filters.kitchens.forEach((code) => add("bep", code));
   filters.amenities.forEach((code) => add("tien_ich", code));
+  if (filters.sort !== DEFAULT_SORT) add("sap_xep", filters.sort);
   if (page > 1) add("trang", page);
   return query.toString();
 }

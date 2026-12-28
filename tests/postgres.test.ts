@@ -1,7 +1,7 @@
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { NO_FILTERS, type ListingFilters } from "@/core/listings/listing-filters";
+import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase } from "@/infrastructure/postgres/client";
@@ -29,15 +29,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(await db.$count(amenities, eq(amenities.code, "kitchen"))).toBe(0);
   });
 
-  test("chỉ hiện tin đang hiển thị, mới nhất trước", async () => {
+  test("chỉ hiện tin đang hiển thị, mặc định giá giảm dần, sắp xếp được theo giá tăng và mới nhất", async () => {
     const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 100, offset: 0 });
     const statuses = await db.select({ id: listings.id, status: listings.status, createdAt: listings.createdAt }).from(listings);
     const byId = new Map(statuses.map((s) => [s.id, s]));
     expect(rows.length).toBe(await repository.countPublished(NO_FILTERS));
     expect(rows.length).toBeLessThan(60);
     expect(rows.every((r) => byId.get(r.id)?.status === "published" && r.coverImageKey)).toBe(true);
-    const times = rows.map((r) => byId.get(r.id)!.createdAt.getTime());
-    expect(times).toEqual([...times].sort((a, b) => b - a));
+    const time = (id: string) => byId.get(id)!.createdAt.getTime();
+    const newest = (a: { id: string }, b: { id: string }) => time(b.id) - time(a.id);
+    const idsBy = async (sort: ListingSort) =>
+      (await repository.findPublished({ filters: { ...NO_FILTERS, sort }, limit: 100, offset: 0 })).map((r) => r.id);
+    const sorted = (compare: (a: (typeof rows)[number], b: (typeof rows)[number]) => number) => rows.toSorted(compare).map((r) => r.id);
+    expect(rows.map((r) => r.id)).toEqual(sorted((a, b) => b.monthlyRent - a.monthlyRent || newest(a, b)));
+    expect(await idsBy("gia_tang")).toEqual(sorted((a, b) => a.monthlyRent - b.monthlyRent || newest(a, b)));
+    expect(await idsBy("moi_nhat")).toEqual(sorted(newest));
   });
 
   test("các trang nối lại đủ mọi tin, không trùng", async () => {

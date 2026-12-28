@@ -46,7 +46,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </li>
           ))}
           <li>
-            <Link href="/" scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
+            <Link href={listHref({ ...NO_FILTERS, sort: filters.sort })} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
               Xóa hết
             </Link>
           </li>
@@ -106,7 +106,7 @@ function NoResults({ filters, options, suggestions }: {
     return (
       <p className="mt-6">
         Bỏ một điều kiện vẫn chưa có phòng.{" "}
-        <Link href={listHref(NO_FILTERS)} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
+        <Link href={listHref({ ...NO_FILTERS, sort: filters.sort })} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
       </p>
     );
   }
