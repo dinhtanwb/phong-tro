@@ -17,7 +17,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 |---|---|
 | Người thuê (sinh viên, người đi làm) | Tìm phòng vừa túi tiền, gần chỗ học/làm, không bị lừa |
 | Chủ trọ | Đăng tin nhanh, có người liên hệ, dễ báo hết phòng |
-| Admin | Duyệt tin, xử lý báo cáo |
+| Admin | Duyệt tin, xử lý báo cáo. Đăng tin được như chủ trọ |
 
 ## 3. Phạm vi
 

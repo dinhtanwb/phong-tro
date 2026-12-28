@@ -21,7 +21,7 @@ export default async function AccountPage() {
       </dl>
       {!user.emailVerified && <VerifyEmailNotice />}
       <Section title="Thông tin liên hệ">
-        <ProfileForm fullName={user.fullName} phone={user.phone ?? ""} isLandlord={user.role === "landlord"} />
+        <ProfileForm fullName={user.fullName} phone={user.phone ?? ""} isLandlord={user.role !== "renter"} />
       </Section>
       <Section title="Đổi mật khẩu"><PasswordForm /></Section>
       {user.role !== "admin" && <Section title="Xóa tài khoản"><DeleteForm isLandlord={user.role === "landlord"} /></Section>}
