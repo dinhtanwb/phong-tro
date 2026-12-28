@@ -4,6 +4,7 @@ import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Point } from "@/core/geo";
+import { groupPins } from "./group-pins";
 
 // Máy chủ miễn phí của OpenStreetMap, chỉ hợp với bản demo ít người dùng. Đổi dịch vụ thì sửa tại đây.
 const TILES = {
@@ -31,6 +32,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
   const [loaded, setLoaded] = useState<{ L: typeof Leaflet; map: Leaflet.Map } | null>(null);
   const [failed, setFailed] = useState(false);
   const select = useEffectEvent((id: string) => onSelect?.(id));
+  const getSelectedId = useEffectEvent(() => selectedId);
 
   useEffect(() => {
     let map: Leaflet.Map | undefined;
@@ -54,32 +56,68 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
   useEffect(() => {
     if (!loaded) return;
     const { L, map } = loaded;
-    const layer = L.layerGroup();
-    const bounds = L.latLngBounds([]);
+    const bounds = L.latLngBounds(markers.map(({ latitude, longitude }) => [latitude, longitude]));
+    if (circle) bounds.extend(L.latLng(circle.latitude, circle.longitude).toBounds(circle.radiusKm * 2000));
+    if (!bounds.isValid()) return;
+    map.fitBounds(bounds, { padding: [20, 32], maxZoom: 16, animate: false });
 
-    if (circle) {
-      const ring = L.circle([circle.latitude, circle.longitude], { radius: circle.radiusKm * 1000, className: "map-ring" });
-      layer.addLayer(ring);
-      bounds.extend(L.latLng(circle.latitude, circle.longitude).toBounds(circle.radiusKm * 2000));
-    }
-    for (const marker of markers) {
-      const pin = document.createElement("span");
-      pin.className = `map-pin map-pin-${marker.kind}`;
-      pin.textContent = marker.label;
-      pin.dataset.id = marker.id;
-      const icon = L.divIcon({ className: "", html: pin, iconSize: [0, 0] });
-      L.marker([marker.latitude, marker.longitude], {
-        icon, title: marker.title, interactive: marker.kind === "listing", keyboard: marker.kind === "listing", riseOnHover: true,
-      })
-        .on("click", () => select(marker.id))
-        .addTo(layer);
-      bounds.extend([marker.latitude, marker.longitude]);
+    const ring = circle && L.circle([circle.latitude, circle.longitude], { radius: circle.radiusKm * 1000, className: "map-ring" }).addTo(map);
+    const pins = L.layerGroup().addTo(map);
+
+    function addPin(at: MapMarker, options: { label: string; title: string; ids: string[]; onClick?: () => void; lift?: number }) {
+      const { label, title, ids, onClick, lift = 0 } = options;
+      const element = document.createElement("span");
+      element.className = `map-pin map-pin-${at.kind}`;
+      element.textContent = label;
+      element.dataset.ids = ids.join(" ");
+      element.classList.toggle("map-pin-selected", ids.includes(getSelectedId() ?? ""));
+      const icon = L.divIcon({ className: "", html: element, iconSize: [0, 0], iconAnchor: [0, lift] });
+      const interactive = onClick !== undefined;
+      const marker = L.marker([at.latitude, at.longitude], { icon, title, interactive, keyboard: interactive, riseOnHover: true }).addTo(pins);
+      if (onClick) {
+        marker.on("click", onClick);
+        marker.on("keypress", (event) => {
+          if ((event as Leaflet.LeafletKeyboardEvent).originalEvent.key === "Enter") onClick();
+        });
+      }
     }
 
-    layer.addTo(map);
-    if (bounds.isValid()) map.fitBounds(bounds, { padding: [36, 36], maxZoom: 16, animate: false });
+    // Vẽ lại sau mỗi lần phóng to, thu nhỏ, vì khoảng cách giữa các ghim trên màn hình đã đổi.
+    function draw() {
+      pins.clearLayers();
+      const zoom = map.getZoom();
+      const placed = markers.map((marker) => ({ marker, ...pixel(marker, zoom) }));
+      for (const { marker } of placed.filter(({ marker }) => marker.kind === "place")) {
+        addPin(marker, { label: marker.label, title: marker.title, ids: [marker.id] });
+      }
+      for (const group of groupPins(placed.filter(({ marker }) => marker.kind === "listing"))) {
+        const first = group[0].marker;
+        if (group.length === 1 || zoom >= TILES.maxZoom) {
+          // Phóng to hết cỡ mà vẫn chung chỗ, ví dụ cùng một tòa nhà: xếp chồng lên cao để bấm được từng phòng.
+          group.forEach(({ marker }, i) =>
+            addPin(first, { label: marker.label, title: marker.title, ids: [marker.id], onClick: () => select(marker.id), lift: i * 34 }),
+          );
+        } else {
+          const label = `${group.length} phòng`;
+          addPin(first, { label, title: `${label}, bấm để phóng to`, ids: group.map(({ marker }) => marker.id), onClick: () => zoomTo(group.map(({ marker }) => marker)) });
+        }
+      }
+    }
+    const pixel = ({ latitude, longitude }: Point, zoom: number) => {
+      const { x, y } = map.project([latitude, longitude], zoom);
+      return { x, y };
+    };
+    function zoomTo(points: Point[]) {
+      const area = L.latLngBounds(points.map(({ latitude, longitude }) => [latitude, longitude]));
+      map.setView(area.getCenter(), Math.max(map.getZoom() + 1, map.getBoundsZoom(area, false, L.point(60, 60))));
+    }
+
+    draw();
+    map.on("zoomend", draw);
     return () => {
-      layer.remove();
+      map.off("zoomend", draw);
+      pins.remove();
+      ring?.remove();
     };
   }, [loaded, markers, circle]);
 
@@ -87,7 +125,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
     if (!loaded) return;
     // Chỉ đổi màu ghim, không vẽ lại, để bản đồ giữ nguyên vị trí đang xem.
     for (const pin of loaded.map.getPane("markerPane")?.querySelectorAll<HTMLElement>(".map-pin") ?? []) {
-      pin.classList.toggle("map-pin-selected", pin.dataset.id === selectedId);
+      pin.classList.toggle("map-pin-selected", pin.dataset.ids?.split(" ").includes(selectedId ?? "") ?? false);
     }
   }, [loaded, markers, circle, selectedId]);
 

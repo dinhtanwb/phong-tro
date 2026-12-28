@@ -37,7 +37,7 @@ export function ResultsMap({ items, university, radiusKm }: {
       />
       <div aria-live="polite" className="mt-3">
         {selected ? <Summary listing={selected} onClose={() => setSelectedId(null)} /> : (
-          <p className="text-sm text-muted">Bấm vào một mức giá trên bản đồ để xem tóm tắt phòng.</p>
+          <p className="text-sm text-muted">Bấm vào mức giá để xem tóm tắt phòng, bấm vào số phòng để phóng to.</p>
         )}
       </div>
     </div>
