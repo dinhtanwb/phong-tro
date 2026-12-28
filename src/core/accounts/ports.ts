@@ -1,4 +1,4 @@
-import type { SignUpRole } from "./roles";
+import type { SignUpRole, UserRole } from "./roles";
 
 export interface NewAccount {
   fullName: string;
@@ -10,4 +10,23 @@ export interface NewAccount {
 export interface AccountGateway {
   /** Tạo tài khoản người thuê hoặc chủ trọ. Email không phân biệt chữ hoa, chữ thường. */
   register(account: NewAccount): Promise<"created" | "email_taken">;
+}
+
+export interface CurrentUser {
+  id: string;
+  fullName: string;
+  role: UserRole;
+}
+
+export interface Session {
+  /** Chuỗi bí mật: ai có chuỗi này là đăng nhập được, không ghi ra log. */
+  token: string;
+  expiresAt: Date;
+}
+
+export interface SessionGateway {
+  /** Mở phiên mới. Sai email hoặc sai mật khẩu đều trả về null. */
+  open(email: string, password: string): Promise<Session | null>;
+  /** Vai trò đọc lại từ dữ liệu mỗi lần, nên đổi vai trò là có hiệu lực ngay. */
+  findUser(token: string): Promise<CurrentUser | null>;
 }

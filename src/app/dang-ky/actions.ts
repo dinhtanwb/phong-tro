@@ -2,6 +2,7 @@
 
 import { signUp, type SignUpErrors } from "@/core/accounts/sign-up";
 import { getAccounts } from "@/server/container";
+import { readText } from "../read-text";
 
 export interface SignUpState {
   /** Đổi sau mỗi lần gửi, để form biết khi nào cần đưa con trỏ tới ô sai. */
@@ -11,11 +12,6 @@ export interface SignUpState {
   failed?: boolean;
   createdEmail?: string;
 }
-
-const readText = (form: FormData, name: string) => {
-  const value = form.get(name);
-  return typeof value === "string" ? value : "";
-};
 
 export async function signUpAction(previous: SignUpState, form: FormData): Promise<SignUpState> {
   const values = { role: readText(form, "vai_tro"), fullName: readText(form, "ho_ten"), email: readText(form, "email") };

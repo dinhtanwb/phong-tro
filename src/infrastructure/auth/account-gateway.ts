@@ -1,17 +1,21 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { eq } from "drizzle-orm";
-import type { AccountGateway } from "@/core/accounts/ports";
+import { isAPIError } from "better-auth/api";
+import { and, eq, gt } from "drizzle-orm";
+import type { AccountGateway, SessionGateway } from "@/core/accounts/ports";
 import type { SignUpRole } from "@/core/accounts/roles";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/core/accounts/sign-up";
 import type { Database } from "@/infrastructure/postgres/client";
 import { accounts, profiles, sessions, verifications } from "@/infrastructure/postgres/schema";
 
+const SESSION_SECONDS = 30 * 24 * 60 * 60;
+const WRONG_CREDENTIALS = ["INVALID_EMAIL_OR_PASSWORD", "INVALID_EMAIL"];
+
 /**
  * Chỉ gọi Better Auth từ máy chủ, không mở đường dẫn /api/auth,
  * nên mọi yêu cầu đều phải đi qua phần kiểm tra trong core.
  */
-export function createAccountGateway(db: Database, secret: string): AccountGateway {
+export function createAccountGateway(db: Database, secret: string): AccountGateway & SessionGateway {
   const auth = betterAuth({
     secret,
     database: drizzleAdapter(db, {
@@ -27,6 +31,7 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
       minPasswordLength: MIN_PASSWORD_LENGTH,
       maxPasswordLength: MAX_PASSWORD_LENGTH,
     },
+    session: { expiresIn: SESSION_SECONDS },
     telemetry: { enabled: false },
   });
 
@@ -47,6 +52,25 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
         if (await isTaken(email)) return "email_taken";
         throw error;
       }
+    },
+
+    async open(email, password) {
+      try {
+        const { token } = await auth.api.signInEmail({ body: { email, password } });
+        return { token, expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000) };
+      } catch (error) {
+        if (isAPIError(error) && WRONG_CREDENTIALS.includes(error.body?.code ?? "")) return null;
+        throw error;
+      }
+    },
+
+    async findUser(token) {
+      const [user] = await db
+        .select({ id: profiles.id, fullName: profiles.fullName, role: profiles.role })
+        .from(sessions)
+        .innerJoin(profiles, eq(profiles.id, sessions.userId))
+        .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())));
+      return user ?? null;
     },
   };
 }

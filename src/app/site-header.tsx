@@ -5,7 +5,8 @@ export const NAV_LINKS = [
   { href: "/?xem=ban_do", label: "Bản đồ" },
 ];
 
-export function SiteHeader() {
+/** `account` truyền từ ngoài vào vì phần đó cần đọc phiên đăng nhập trên máy chủ. */
+export function SiteHeader({ account }: { account: React.ReactNode }) {
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4">
@@ -16,7 +17,7 @@ export function SiteHeader() {
               {label}
             </Link>
           ))}
-          <Link href="/dang-ky" className="inline-flex min-h-12 items-center px-2 font-medium text-brand hover:underline sm:px-3">Đăng ký</Link>
+          {account}
         </nav>
       </div>
     </header>

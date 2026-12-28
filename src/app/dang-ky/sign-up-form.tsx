@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/core/accounts/sign-up";
 import { SIGN_UP_ROLES, type SignUpRole } from "@/core/accounts/roles";
+import { Field } from "../field";
 import { signUpAction, type SignUpState } from "./actions";
 
 const roleTexts: Record<SignUpRole, { label: string; hint: string }> = {
@@ -17,7 +18,7 @@ const messages = {
   email: {
     required: "Bạn chưa nhập email.",
     invalid: "Email chưa đúng, ví dụ đúng: ten@gmail.com.",
-    taken: "Email này đã có tài khoản. Bạn dùng email khác.",
+    taken: "Email này đã có tài khoản. Bạn đăng nhập hoặc dùng email khác.",
   },
   password: {
     required: "Bạn chưa nhập mật khẩu.",
@@ -42,7 +43,7 @@ export function SignUpForm() {
       <div role="status">
         <h1 className="text-2xl font-bold">Đã tạo tài khoản</h1>
         <p className="mt-2 break-words">Tài khoản của bạn dùng email <strong>{state.createdEmail}</strong>.</p>
-        <Link href="/" className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Tìm phòng</Link>
+        <Link href="/dang-nhap" className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Đăng nhập</Link>
       </div>
     );
   }
@@ -70,6 +71,9 @@ export function SignUpForm() {
           {isPending ? "Đang tạo tài khoản…" : "Đăng ký"}
         </button>
       </form>
+      <p className="mt-6">
+        Đã có tài khoản? <Link href="/dang-nhap" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Đăng nhập</Link>
+      </p>
     </>
   );
 }
@@ -98,22 +102,5 @@ function RoleField({ selected, error }: { selected: string; error?: string }) {
       </div>
       {error && <p id="vai_tro-ghi-chu" className="mt-1 text-sm font-medium text-red-700">{error}</p>}
     </fieldset>
-  );
-}
-
-function Field({ label, name, hint, error, ...input }: {
-  label: string; name: string; type?: string; autoComplete: string; defaultValue?: string; hint?: string; error?: string;
-}) {
-  const noteId = `${name}-ghi-chu`;
-  const note = error ?? hint;
-  return (
-    <div>
-      <label htmlFor={name} className="text-sm font-medium">{label}</label>
-      <input
-        {...input} id={name} name={name} required aria-invalid={error !== undefined} aria-describedby={note ? noteId : undefined}
-        className={`mt-1 h-12 w-full rounded-lg border bg-white px-3 text-base text-ink ${error ? "border-red-700" : "border-line"}`}
-      />
-      {note && <p id={noteId} className={`mt-1 text-sm ${error ? "font-medium text-red-700" : "text-muted"}`}>{note}</p>}
-    </div>
   );
 }

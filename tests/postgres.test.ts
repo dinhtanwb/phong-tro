@@ -13,7 +13,7 @@ import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listings, profiles } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listings, profiles, sessions } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -227,6 +227,29 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.register(sneaky)).toBe("created");
       const [profile] = await db.select().from(profiles).where(eq(profiles.email, sneaky.email));
       expect(profile!.role).toBe("renter");
+    });
+
+    test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
+      const session = await gateway.open("chu-tro@example.com", input.password);
+      expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", role: "landlord" });
+    });
+
+    test.each([
+      ["an@example.com", "sai-mat-khau"],
+      ["khong-co@example.com", "mat-khau-dai"],
+      ["khong-phai-email", "mat-khau-dai"],
+    ])("đăng nhập sai không mở phiên: %s", async (email, password) => {
+      const before = await db.$count(sessions);
+      expect(await gateway.open(email, password)).toBeNull();
+      expect(await db.$count(sessions)).toBe(before);
+    });
+
+    test("phiên giả hoặc hết hạn không đọc được người dùng", async () => {
+      expect(await gateway.findUser("phien-gia")).toBeNull();
+      const session = await gateway.open("an@example.com", input.password);
+      await db.update(sessions).set({ expiresAt: new Date(Date.now() - 1000) }).where(eq(sessions.token, session!.token));
+      expect(await gateway.findUser(session!.token)).toBeNull();
     });
   });
 

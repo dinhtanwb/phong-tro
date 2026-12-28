@@ -87,7 +87,7 @@
 
 - [x] **S2-01** Đăng ký bằng email
 - [x] **S2-02** Chọn vai trò người thuê hoặc chủ trọ, không tự chọn được admin
-- [ ] **S2-03** Đăng nhập
+- [x] **S2-03** Đăng nhập
 - [ ] **S2-04** Đăng xuất
 - [ ] **S2-05** Xác nhận email +
 - [ ] **S2-06** Quên mật khẩu +
