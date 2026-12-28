@@ -16,3 +16,6 @@ export function toContact(source: { landlordName: string; landlordPhone: string 
   const phone = normalizePhone(source.landlordPhone);
   return phone ? { status: "available", landlordName, phone } : { status: "missing", landlordName };
 }
+
+/** Nhận số đã chuẩn hóa dạng 0xxxxxxxxx. */
+export const zaloUrl = (phone: string) => `https://zalo.me/${phone}`;

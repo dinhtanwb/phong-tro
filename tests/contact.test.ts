@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { normalizePhone, toContact } from "@/core/listings/contact";
+import { normalizePhone, toContact, zaloUrl } from "@/core/listings/contact";
 
 test.each([
   ["0901 234 567", "0901234567"], ["+84 901.234.567", "0901234567"], ["84901234567", "0901234567"],
@@ -13,4 +13,8 @@ test("tin mẫu không bao giờ lộ số, kể cả khi số hợp lệ", () =
 
 test("tin thật không có số thì báo thiếu", () => {
   expect(toContact({ landlordName: "A", landlordPhone: null, isSample: false }).status).toBe("missing");
+});
+
+test("link Zalo dùng số đã chuẩn hóa", () => {
+  expect(zaloUrl(normalizePhone("+84 901 234 567")!)).toBe("https://zalo.me/0901234567");
 });

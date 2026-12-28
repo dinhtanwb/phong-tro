@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import type { ListingContact } from "@/core/listings/contact";
+import { zaloUrl, type ListingContact } from "@/core/listings/contact";
 
 const buttonClass = "inline-flex h-12 flex-1 items-center justify-center rounded-lg px-5 font-semibold sm:flex-none";
+const zaloClass = `${buttonClass} border border-brand bg-white text-brand`;
 const callClass = `${buttonClass} bg-brand text-white`;
 
 export function ContactButtons({ contact }: { contact: ListingContact }) {
@@ -17,9 +18,15 @@ export function ContactButtons({ contact }: { contact: ListingContact }) {
       ) : (
         <div className="mt-2 flex gap-3">
           {contact.status === "available" ? (
-            <a href={`tel:+84${contact.phone.slice(1)}`} className={callClass}>Gọi {contact.phone}</a>
+            <>
+              <a href={`tel:+84${contact.phone.slice(1)}`} className={callClass}>Gọi {contact.phone}</a>
+              <a href={zaloUrl(contact.phone)} target="_blank" rel="noopener noreferrer" className={zaloClass}>Nhắn Zalo</a>
+            </>
           ) : (
-            <button type="button" onClick={() => setShowNotice(true)} className={callClass}>Gọi điện</button>
+            <>
+              <button type="button" onClick={() => setShowNotice(true)} className={callClass}>Gọi điện</button>
+              <button type="button" onClick={() => setShowNotice(true)} className={zaloClass}>Nhắn Zalo</button>
+            </>
           )}
         </div>
       )}
