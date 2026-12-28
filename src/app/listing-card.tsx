@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
-import { formatSize, formatVnd, roomTypeLabels } from "./labels";
+import { formatDistance, formatSize, formatVnd, roomTypeLabels } from "./labels";
 import { ViewedBadge } from "./viewed-badge";
 
 export function ListingCard({ listing, showViewed = true }: { listing: ListingCardData; showViewed?: boolean }) {
@@ -29,6 +29,9 @@ export function ListingCard({ listing, showViewed = true }: { listing: ListingCa
         {roomTypeLabels[listing.roomType]}, {listing.bedrooms} phòng ngủ, {formatSize(listing.areaSqm)}
       </p>
       <p className="text-sm text-muted">{listing.street}, {listing.ward} ({listing.legacyArea} cũ)</p>
+      {listing.distanceKm !== null && (
+        <p className="mt-1 text-sm font-medium">Cách trường {formatDistance(listing.distanceKm)} đường chim bay</p>
+      )}
       {listing.isVerified && <p className="mt-1 text-sm font-semibold text-brand">Đã xác minh</p>}
     </li>
   );

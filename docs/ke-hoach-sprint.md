@@ -65,19 +65,19 @@
 
 ### MR 1.3: Tìm theo trường và bản đồ (13 func)
 
-- [ ] **S1-28** Tìm theo từ khóa: tên đường, tiêu đề +
-- [ ] **S1-29** Tìm được cả khi gõ không dấu +
-- [ ] **S1-30** Chọn trường đại học để tìm phòng gần đó
-- [ ] **S1-31** Sắp xếp theo khoảng cách tới trường
-- [ ] **S1-32** Hiện khoảng cách đường chim bay trên từng phòng
-- [ ] **S1-33** Lọc theo bán kính quanh trường +
-- [ ] **S1-34** Bản đồ kết quả
-- [ ] **S1-35** Bấm ghim trên bản đồ để xem tóm tắt
-- [ ] **S1-36** Chuyển qua lại giữa danh sách và bản đồ
-- [ ] **S1-37** Bản đồ vị trí ở trang chi tiết
-- [ ] **S1-38** Các trường gần phòng ở trang chi tiết +
-- [ ] **S1-39** Nút chỉ đường tới phòng +
-- [ ] **S1-40** Thanh điều hướng chung cho mọi trang +
+- [x] **S1-28** Lọc theo tên đường, xếp theo khu vực
+- [x] **S1-29** Danh sách đường thật của từng khu vực
+- [x] **S1-30** Chọn trường đại học để tìm phòng gần đó
+- [x] **S1-31** Sắp xếp theo khoảng cách tới trường
+- [x] **S1-32** Hiện khoảng cách đường chim bay trên từng phòng
+- [x] **S1-33** Lọc theo bán kính quanh trường +
+- [x] **S1-34** Bản đồ kết quả
+- [x] **S1-35** Bấm ghim trên bản đồ để xem tóm tắt
+- [x] **S1-36** Chuyển qua lại giữa danh sách và bản đồ
+- [x] **S1-37** Bản đồ vị trí ở trang chi tiết
+- [x] **S1-38** Các trường gần phòng ở trang chi tiết +
+- [x] **S1-39** Nút chỉ đường tới phòng +
+- [x] **S1-40** Thanh điều hướng chung cho mọi trang +
 
 ## Sprint 2: Tài khoản và chủ trọ đăng tin
 

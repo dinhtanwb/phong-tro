@@ -4,6 +4,7 @@ import { cache, Suspense } from "react";
 import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { moveInCost } from "@/core/listings/monthly-cost";
+import { getNearbySchools } from "@/core/listings/get-nearby-schools";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
@@ -11,9 +12,11 @@ import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
 import { RecordView } from "./record-view";
 import { ShareButton } from "./share-button";
-import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { formatDate, formatDistance, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
+import { directionsUrl } from "../../map/directions";
+import { LocationMap } from "../../map/location-map";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
 const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
@@ -80,6 +83,16 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
             : "Chỉ gồm tiền phòng tháng đầu, phòng này không cần cọc."}
         </p>
       </Section>
+      <Section title="Vị trí">
+        <LocationMap title={listing.title} latitude={listing.latitude} longitude={listing.longitude} />
+        <a
+          href={directionsUrl(listing)} target="_blank" rel="noreferrer"
+          className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
+        >
+          Chỉ đường bằng Google Maps
+        </a>
+        <NearbySchools listing={listing} />
+      </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
       </Section>
@@ -99,6 +112,25 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
         <SimilarListings listing={listing} />
       </Suspense>
     </main>
+  );
+}
+
+function NearbySchools({ listing }: { listing: ListingDetailData }) {
+  const items = getNearbySchools(getContainer(), listing);
+  if (items.length === 0) return null;
+  return (
+    <div className="mt-5 max-w-2xl">
+      <h3 className="font-semibold">Trường gần đây</h3>
+      <p className="text-sm text-muted">Khoảng cách đường chim bay, đường đi thực tế sẽ dài hơn. Dữ liệu trường: © OpenStreetMap.</p>
+      <ul className="mt-2 divide-y divide-line border-y border-line">
+        {items.map(({ code, name, campus, distanceKm }) => (
+          <li key={code} className="flex justify-between gap-4 py-3">
+            <span>{name}{campus && <span className="text-muted"> ({campus})</span>}</span>
+            <span className="shrink-0 font-semibold">{formatDistance(distanceKm)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
 

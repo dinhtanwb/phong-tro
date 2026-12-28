@@ -1,5 +1,5 @@
 import type { ListingFilters } from "./listing-filters";
-import type { ListingDetail, ListingSummary, RoomType } from "./types";
+import type { ListingDetail, ListingSummary, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -15,13 +15,25 @@ export interface ListingRepository {
     id: string; ward: string; roomType: RoomType; monthlyRent: number; minRent: number; maxRent: number; limit: number;
   }): Promise<ListingSummary[]>;
   /** Số tin đang hiển thị ở từng phường. */
-  countPublishedByWard(): Promise<{ ward: string; total: number }[]>;
+  /** street là địa chỉ nguyên văn trong tin. */
+  countPublishedByStreet(): Promise<{ ward: string; street: string; total: number }[]>;
   findAmenities(): Promise<{ code: string; name: string }[]>;
 }
 
 /** Danh mục phường, xã, đặc khu hiện hành của TP.HCM. */
 export interface WardDirectory {
   wardNames(): string[];
+}
+
+/** Các trường ở TP.HCM, từ mầm non tới đại học. */
+export interface SchoolDirectory {
+  all(): School[];
+  find(code: string): School | null;
+}
+
+/** Tên đường ở từng khu vực, viết theo streetName. */
+export interface StreetDirectory {
+  inWard(ward: string): string[];
 }
 
 export interface ImageUrls {

@@ -1,6 +1,6 @@
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
-import type { ListingSort } from "@/core/listings/listing-filters";
-import type { RoomType } from "@/core/listings/types";
+import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
+import type { RoomType, SchoolType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
   room: "Phòng trọ",
@@ -25,10 +25,22 @@ export const feeUnitLabels: Record<FeeUnit, string> = {
   per_month: "/tháng",
 };
 
+export const schoolTypeLabels: Record<SchoolType, string> = {
+  dai_hoc: "Đại học, học viện",
+  cao_dang: "Cao đẳng",
+  thpt: "THPT",
+  thcs: "THCS",
+  tieu_hoc: "Tiểu học",
+  mam_non: "Mầm non",
+};
+
+export const viewLabels: Record<ListingView, string> = { danh_sach: "Danh sách", ban_do: "Bản đồ" };
+
 export const sortLabels: Record<ListingSort, string> = {
   gia_giam: "Giá giảm dần",
   gia_tang: "Giá tăng dần",
   moi_nhat: "Mới nhất",
+  gan_truong: "Gần trường nhất",
 };
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
@@ -42,5 +54,10 @@ export const formatDate = (date: Date) => dateFormat.format(date);
 
 const millionFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 export const formatMillion = (amount: number) => `${millionFormat.format(amount / 1_000_000)} triệu`;
+
+const kmFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
+/** Dưới 1 km thì hiện mét, làm tròn 50 m, vì tọa độ không chính xác hơn mức đó. */
+export const formatDistance = (km: number) =>
+  km < 0.975 ? `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m` : `${kmFormat.format(km)} km`;
 
 export const formatSize = (size: number) => `${size} m²`;

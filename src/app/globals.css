@@ -60,3 +60,54 @@
   outline: 3px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+/* Điểm trên bản đồ. Phần tử cha rộng 0px nằm đúng tọa độ, nhãn được canh lên phía trên điểm đó. */
+.map-pin {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  transform: translateX(-50%);
+  padding: 5px 9px;
+  border: 2px solid white;
+  border-radius: 8px;
+  color: white;
+  font: 700 13px/1.2 var(--font-sans);
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.4);
+}
+.map-pin::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  border: 6px solid transparent;
+  border-top-color: white;
+  transform: translateX(-50%);
+}
+.map-pin-listing {
+  background: var(--color-brand);
+}
+.map-pin-selected {
+  background: #b3400e;
+}
+/* Ghim đang chọn nằm trên các ghim khác. */
+.leaflet-marker-icon:has(.map-pin-selected) {
+  z-index: 10000 !important;
+}
+/* Nhãn của trường nằm phía dưới điểm, để không che các phòng ngay cạnh. */
+.map-pin-place {
+  top: 8px;
+  bottom: auto;
+  background: var(--color-ink);
+}
+.map-pin-place::after {
+  top: auto;
+  bottom: 100%;
+  border-color: transparent transparent white;
+}
+.map-ring {
+  stroke: var(--color-brand);
+  stroke-width: 2;
+  fill: var(--color-brand);
+  fill-opacity: 0.08;
+}

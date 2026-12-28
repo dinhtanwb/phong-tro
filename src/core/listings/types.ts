@@ -6,6 +6,23 @@ export type RoomType = (typeof ROOM_TYPES)[number];
 export const LISTING_STATUSES = ["pending", "published", "rejected", "rented", "hidden"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
+export const SCHOOL_TYPES = ["dai_hoc", "cao_dang", "thpt", "thcs", "tieu_hoc", "mam_non"] as const;
+export type SchoolType = (typeof SCHOOL_TYPES)[number];
+
+export type School = {
+  code: string;
+  name: string;
+  /** Tên cơ sở hoặc tên đường, để phân biệt các trường cùng tên. */
+  campus: string | null;
+  type: SchoolType;
+  /** Phường, xã, đặc khu hiện hành. */
+  ward: string;
+  /** Các đường sát khuôn viên trường, viết theo streetName. */
+  streets: string[];
+  latitude: number;
+  longitude: number;
+};
+
 /** Các kiểu bếp, lưu chung bảng với tiện ích. Một phòng có thể có nhiều kiểu, ví dụ bếp riêng và tách phòng ngủ. */
 export const KITCHEN_CODES = ["kitchen_split", "kitchen_shared", "kitchen_private", "kitchen_apart"] as const;
 export type KitchenCode = (typeof KITCHEN_CODES)[number];
@@ -25,13 +42,17 @@ export type ListingSummary = {
   ward: string;
   /** Tên khu vực quen dùng trước 7/2025, ví dụ "Quận 10". */
   legacyArea: string;
+  latitude: number;
+  longitude: number;
   isVerified: boolean;
   createdAt: Date;
+  /** Khoảng cách đường chim bay tới trường đang chọn. null nếu không chọn trường. */
+  distanceKm: number | null;
   /** Khóa ảnh, không phải URL, để đổi nơi lưu ảnh mà không sửa dữ liệu. */
   coverImageKey: string | null;
 };
 
-export type ListingDetail = Omit<ListingSummary, "coverImageKey"> & {
+export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;
   /** Mỗi dòng là một nội quy. Trống nếu chủ trọ chưa ghi. */
   houseRules: string;

@@ -1,6 +1,7 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
+import type { Point } from "../../core/geo";
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
-import type { ListingRepository } from "../../core/listings/ports";
+import type { ListingRepository, SchoolDirectory } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 
@@ -8,11 +9,23 @@ const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
-const orderFor: Record<ListingSort, SQL[]> = {
-  gia_giam: [desc(listings.monthlyRent)],
-  gia_tang: [asc(listings.monthlyRent)],
-  moi_nhat: [],
-};
+/** Khoảng cách đường chim bay (công thức haversine), tính bằng km. */
+const distanceTo = ({ latitude, longitude }: Point) => sql<number>`(
+  12742 * asin(sqrt(least(1,
+    power(sin(radians(${latitude}::double precision - ${listings.latitude}) / 2), 2)
+    + cos(radians(${listings.latitude})) * cos(radians(${latitude}::double precision))
+      * power(sin(radians(${longitude}::double precision - ${listings.longitude}) / 2), 2)
+  )))
+)`;
+
+function orderFor(sort: ListingSort, school: Point | null): SQL[] {
+  switch (sort) {
+    case "gia_giam": return [desc(listings.monthlyRent)];
+    case "gia_tang": return [asc(listings.monthlyRent)];
+    case "moi_nhat": return [];
+    case "gan_truong": return school ? [asc(distanceTo(school))] : [];
+  }
+}
 
 const baseColumns = {
   id: listings.id,
@@ -24,15 +37,23 @@ const baseColumns = {
   street: listings.street,
   ward: listings.ward,
   legacyArea: listings.legacyArea,
+  latitude: listings.latitude,
+  longitude: listings.longitude,
   isVerified: listings.isVerified,
   createdAt: listings.createdAt,
 };
 
-export function createPostgresListingRepository(db: Database): ListingRepository {
+export function createPostgresListingRepository(db: Database, schools: SchoolDirectory): ListingRepository {
+  const schoolOf = (filters: ListingFilters) => (filters.school === undefined ? null : schools.find(filters.school));
+  const isNear = (school: Point | null, radiusKm: number) => (school ? lte(distanceTo(school), radiusKm) : sql`false`);
+
   const matches = (f: ListingFilters) =>
     and(
       isPublished,
       f.area === undefined ? undefined : eq(listings.ward, f.area),
+      // Địa chỉ trong tin có thể có hoặc không có chữ "Đường".
+      f.street === undefined ? undefined : inArray(listings.street, [f.street, `Đường ${f.street}`]),
+      f.school === undefined ? undefined : isNear(schoolOf(f), f.radiusKm),
       f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
       f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),
       f.minSize === undefined ? undefined : gte(listings.areaSqm, f.minSize),
@@ -62,9 +83,13 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         : undefined,
     );
 
-  const selectSummaries = () =>
+  const selectSummaries = (school: Point | null = null) =>
     db
-      .select({ ...baseColumns, coverImageKey: listingImages.storageKey })
+      .select({
+        ...baseColumns,
+        coverImageKey: listingImages.storageKey,
+        distanceKm: school ? distanceTo(school) : sql<number | null>`null`,
+      })
       .from(listings)
       .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
 
@@ -75,9 +100,9 @@ export function createPostgresListingRepository(db: Database): ListingRepository
     },
 
     findPublished({ filters, limit, offset }) {
-      return selectSummaries()
+      return selectSummaries(schoolOf(filters))
         .where(matches(filters))
-        .orderBy(...orderFor[filters.sort], desc(listings.createdAt), desc(listings.id))
+        .orderBy(...orderFor(filters.sort, schoolOf(filters)), desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
     },
@@ -99,12 +124,12 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         .limit(limit);
     },
 
-    countPublishedByWard() {
+    countPublishedByStreet() {
       return db
-        .select({ ward: listings.ward, total: count() })
+        .select({ ward: listings.ward, street: listings.street, total: count() })
         .from(listings)
         .where(isPublished)
-        .groupBy(listings.ward);
+        .groupBy(listings.ward, listings.street);
     },
 
     findAmenities() {

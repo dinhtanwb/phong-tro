@@ -2,25 +2,33 @@ import { expect, test } from "vitest";
 import { getFilterOptions } from "@/core/listings/get-filter-options";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
+import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
-import { NO_FILTERS, parseFilters, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { getNearbySchools } from "@/core/listings/get-nearby-schools";
+import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withSchool, type ListingFilters } from "@/core/listings/listing-filters";
 import { toCardData } from "@/core/listings/listing-card-data";
-import type { ListingRepository } from "@/core/listings/ports";
+import type { ListingRepository, SchoolDirectory, StreetDirectory } from "@/core/listings/ports";
+import type { School } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
+import { school } from "./fake-schools";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
-  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0),
+  street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0), distanceKm: null, latitude: 10.77, longitude: 106.66,
 };
 const images = createImageUrls("https://cdn.example.com/");
+
+const directory = (schools: School[]): SchoolDirectory => ({ all: () => schools, find: (code) => schools.find((s) => s.code === code) ?? null });
+const noSchools = directory([]);
+const noStreets: StreetDirectory = { inWard: () => [] };
 
 // Core chạy được với kho dữ liệu giả, tức là không phụ thuộc cơ sở dữ liệu nào.
 const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository => ({
   countPublished: async () => 0,
   findPublished: async () => [],
   findPublishedById: async () => null,
-  countPublishedByWard: async () => [],
+  countPublishedByStreet: async () => [],
   findSimilar: async () => [],
   findPublishedByIds: async () => [],
   findAmenities: async () => [],
@@ -74,6 +82,7 @@ test("chi tiết phòng giữ thứ tự ảnh, không có thì trả null", asy
   });
   const detail = await getListingDetail({ listings, images }, "1");
   expect(detail?.imageUrls).toEqual(["https://cdn.example.com/b.jpg", "https://cdn.example.com/a.jpg"]);
+  expect(detail).toMatchObject({ latitude: 10.77, longitude: 106.66 });
   expect(detail?.contact).toEqual({ status: "available", landlordName: "Cô Hạnh", phone: "0901234567" });
   expect(await getListingDetail({ listings, images }, "2")).toBeNull();
 });
@@ -84,7 +93,7 @@ test("đọc bộ lọc từ URL rồi ghi lại ra đúng URL cũ", () => {
     loai: ["room", "dorm_bed"], bep: ["kitchen_private", "x"], tien_ich: ["wifi", "kitchen_shared"],
   });
   expect(filters).toEqual({
-    sort: "gia_giam", area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
+    sort: "gia_giam", view: "danh_sach", radiusKm: 3, area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
     roomTypes: ["room", "dorm_bed"], kitchens: ["kitchen_private"], amenities: ["wifi"],
   });
   const query = new URLSearchParams(toQuery(filters, 2));
@@ -112,11 +121,14 @@ test("không có kết quả thì chỉ gợi ý điều kiện bỏ đi sẽ ra
 
 test("khu vực gồm đủ 168 phường, xã, đặc khu hiện hành, kèm số phòng", async () => {
   const listings = fakeListings({
-    countPublishedByWard: async () => [
-      { ward: "Phường Thủ Đức", total: 3 },
+    countPublishedByStreet: async () => [
+      { ward: "Phường Thủ Đức", street: "Đường Võ Văn Ngân", total: 1 },
+      { ward: "Phường Thủ Đức", street: "Võ Văn Ngân", total: 1 },
+      { ward: "Phường Thủ Đức", street: "Đường số 5", total: 1 },
     ],
   });
-  const { areaGroups } = await getFilterOptions({ listings, wards: createWardDirectory() });
+  const { areaGroups, streets } = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools, streets: noStreets }, NO_FILTERS);
+  expect(streets).toEqual([{ ward: "Phường Thủ Đức", name: "Đường số 5", total: 1 }, { ward: "Phường Thủ Đức", name: "Võ Văn Ngân", total: 2 }]);
   const [wards, communes] = areaGroups.map((group) => group.areas);
   expect([wards!.length, communes!.length]).toEqual([113, 55]);
   expect(wards).toContainEqual({ name: "Phường Thủ Đức", total: 3 });
@@ -132,7 +144,7 @@ test("kiểu bếp tách khỏi tiện ích trong bộ lọc", async () => {
       { code: "kitchen_shared", name: "Bếp chung chủ" },
     ],
   });
-  const options = await getFilterOptions({ listings, wards: createWardDirectory() });
+  const options = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools, streets: noStreets }, NO_FILTERS);
   expect(options.kitchens.map((k) => k.name)).toEqual(["Bếp chung chủ", "Bếp riêng"]);
   expect(options.amenities.map((a) => a.name)).toEqual(["Wifi"]);
 });
@@ -163,4 +175,72 @@ test("nhãn Mới đăng chỉ dành cho tin trong vòng 3 ngày", () => {
   expect(isNew("2026-12-28T11:00:00Z")).toBe(true);
   expect(isNew("2026-12-25T12:00:01Z")).toBe(true);
   expect(isNew("2026-12-25T12:00:00Z")).toBe(false);
+});
+
+test("tên đường nằm trên URL và bỏ được riêng", () => {
+  const filters = parseFilters({ duong: "Võ Văn Ngân", khu_vuc: "Phường Thủ Đức" });
+  expect(filters).toMatchObject({ street: "Võ Văn Ngân", area: "Phường Thủ Đức" });
+  expect(parseFilters(Object.fromEntries(new URLSearchParams(toQuery(filters))))).toEqual(filters);
+  expect(withoutGroup(filters, "street")).toEqual({ ...NO_FILTERS, area: "Phường Thủ Đức" });
+  expect(parseFilters({ duong: "a\0b" }).street).toBeUndefined();
+});
+
+test("xếp theo khoảng cách chỉ có nghĩa khi đã chọn trường", () => {
+  expect(parseFilters({ sap_xep: "gan_truong" }).sort).toBe("gia_giam");
+  expect(parseFilters({ sap_xep: "gan_truong", truong: "uit" }).sort).toBe("gan_truong");
+  const chosen = withSchool({ ...NO_FILTERS, sort: "gia_tang" }, "uit");
+  expect(chosen).toMatchObject({ school: "uit", sort: "gan_truong" });
+  expect(withoutGroup(chosen, "school")).toEqual(NO_FILTERS);
+});
+
+test("bán kính chỉ nhận mức có sẵn và chỉ khi đã chọn trường", () => {
+  expect(parseFilters({ truong: "uit", ban_kinh: "5" }).radiusKm).toBe(5);
+  expect(parseFilters({ truong: "uit", ban_kinh: "999" }).radiusKm).toBe(3);
+  expect(parseFilters({ ban_kinh: "5" }).radiusKm).toBe(3);
+  expect(toQuery(parseFilters({ truong: "uit", ban_kinh: "5" }))).toBe("truong=uit&ban_kinh=5");
+});
+
+test("bản đồ lấy mọi phòng khớp bộ lọc, có giới hạn và có tọa độ", async () => {
+  const asked: unknown[] = [];
+  const listings = fakeListings({ findPublished: async (query) => { asked.push(query); return [{ ...base, coverImageKey: null }]; } });
+  const items = await getListingMap({ listings, images }, { ...NO_FILTERS, area: "Phường B" });
+  expect(asked).toEqual([{ filters: { ...NO_FILTERS, area: "Phường B" }, limit: MAP_LIMIT, offset: 0 }]);
+  expect(items[0]).toMatchObject({ latitude: 10.77, longitude: 106.66 });
+});
+
+test("cách xem nằm trên URL và được giữ khi bỏ bộ lọc", () => {
+  const filters = parseFilters({ xem: "ban_do", khu_vuc: "Phường B" });
+  expect(toQuery(withoutGroup(filters, "area"))).toBe("xem=ban_do");
+  expect(parseFilters({ xem: "abc" }).view).toBe("danh_sach");
+});
+
+test("trường gần phòng: 3 đại học và 1 trường mỗi cấp khác, gần trước, bỏ trường quá xa", () => {
+  const schools = directory([
+    school("d", { latitude: 10.81 }), school("c", { latitude: 10.8 }), school("a", { latitude: 10.771 }), school("b", { latitude: 10.78 }),
+    school("t2", { type: "thpt", latitude: 10.79 }), school("t1", { type: "thpt", latitude: 10.775 }), school("xa", { type: "mam_non", latitude: 11.5 }),
+  ]);
+  const items = getNearbySchools({ schools }, { latitude: 10.77, longitude: 106.66 });
+  expect(items.map((s) => s.code)).toEqual(["a", "b", "c", "t1"]);
+  expect(items[0]!.distanceKm).toBeCloseTo(0.11, 2);
+});
+
+test("bộ lọc chỉ gửi các trường chọn được và viết gọn tên", async () => {
+  const schools = directory([
+    school("x", { name: "Trường Đại học X" }), school("y", { type: "thpt", ward: "Phường B" }), school("z", { type: "thpt", ward: "Phường C" }),
+  ]);
+  const load = (filters: ListingFilters) => getFilterOptions({ listings: fakeListings({}), wards: createWardDirectory(), schools, streets: noStreets }, filters);
+  expect((await load(NO_FILTERS)).schools.map((s) => s.name)).toEqual(["ĐH X"]);
+  const { schools: inArea, loadedArea } = await load({ ...NO_FILTERS, area: "Phường B" });
+  expect([inArea.map((s) => s.code), loadedArea]).toEqual([["x", "y"], "Phường B"]);
+});
+
+test("chọn khu vực thì có thêm các đường chưa có phòng của khu vực đó", async () => {
+  const listings = fakeListings({
+    countPublishedByStreet: async () => [{ ward: "Phường B", street: "Đường X", total: 2 }, { ward: "Phường C", street: "Đường Z", total: 1 }],
+  });
+  const streets: StreetDirectory = { inWard: (ward) => (ward === "Phường B" ? ["X", "Y"] : ["Khác"]) };
+  const options = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools, streets }, { ...NO_FILTERS, area: "Phường B" });
+  expect(options.streets).toEqual([
+    { ward: "Phường B", name: "X", total: 2 }, { ward: "Phường B", name: "Y", total: 0 }, { ward: "Phường C", name: "Z", total: 1 },
+  ]);
 });

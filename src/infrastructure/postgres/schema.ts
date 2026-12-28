@@ -113,6 +113,7 @@ export const listingAmenities = app.table(
   (t) => [primaryKey({ columns: [t.listingId, t.amenityCode] })],
 );
 
+/** Không còn dùng: danh sách trường nay nằm ở src/infrastructure/areas/hcmc-schools.json. */
 export const universities = app.table("universities", {
   code: text("code").primaryKey(),
   name: text("name").notNull(),
