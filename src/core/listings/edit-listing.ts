@@ -5,11 +5,12 @@ import { cleanDraft, type DraftValues } from "./draft";
 import { FREE } from "./fees";
 import { isOwnImage } from "./images";
 import type { NewListing, OwnListingStore, RemoveImages } from "./ports";
+import { streetName } from "./streets";
 import { draftToListing, missingRequirements, type KnownOptions } from "./submit-draft";
 import type { ListingDetail, ListingStatus } from "./types";
 
-/** Tin đã cho thuê hoặc đang ẩn thì không sửa: sửa xong tin sẽ chờ duyệt rồi hiện lại ngoài ý muốn. */
-export const EDITABLE_STATUSES = ["pending", "published", "rejected"] as const satisfies readonly ListingStatus[];
+/** Tin đã cho thuê thì mở cho thuê lại rồi mới sửa. */
+export const EDITABLE_STATUSES = ["pending", "published", "rejected", "hidden"] as const satisfies readonly ListingStatus[];
 export const isEditable = (status: ListingStatus) => (EDITABLE_STATUSES as readonly ListingStatus[]).includes(status);
 
 const moneyText = (amount: number) => amount.toLocaleString("vi-VN");
@@ -49,10 +50,10 @@ export function needsReview(before: ListingDetail, after: NewListing): boolean {
   return REVIEWED_FIELDS.some((field) => before[field] !== after[field]) || feeKey(before) !== feeKey(after) || imageKey(before) !== imageKey(after);
 }
 
-/** "saved": tin vẫn đang hiển thị. "sent": tin chờ duyệt lại. */
+/** "saved": tin giữ nguyên trạng thái. "sent": tin chờ duyệt lại. */
 export type EditListingResult = "saved" | "sent" | "sign_in" | "wrong_role" | "not_ready" | "incomplete" | "not_found";
 
-/** Tin đang hiển thị chỉ giữ nguyên trạng thái khi không đổi gì cần duyệt, còn lại đều chờ duyệt. Tin của người khác coi như không tồn tại. */
+/** Tin đang hiển thị hoặc đang ẩn chỉ giữ nguyên trạng thái khi không đổi gì cần duyệt, còn lại đều chờ duyệt. Tin của người khác coi như không tồn tại. */
 export async function editListing(
   { own, removeImages }: { own: Pick<OwnListingStore, "find" | "update">; removeImages: RemoveImages },
   actor: Pick<CurrentUser, "id" | "role" | "emailVerified" | "phone"> | null,
@@ -68,13 +69,14 @@ export async function editListing(
   // Không cho gắn ảnh của người khác vào tin của mình.
   const listing = draftToListing({ ...input, images: input.images.filter((key) => isOwnImage(actor.id, key)) }, known);
   if (!listing) return "incomplete";
-  const { detail } = before;
+  // Tin cũ có thể lưu kèm chữ "Đường" ở đầu. Form bỏ chữ này, nhưng địa chỉ vẫn là một.
+  const detail = { ...before.detail, street: streetName(before.detail.street) };
   // Form không hỏi vị trí. Địa chỉ giữ nguyên thì vị trí cũ vẫn đúng, đổi địa chỉ thì phải bỏ.
   const isSamePlace = (["ward", "street", "houseNumber"] as const).every((field) => detail[field] === listing[field]);
   const location = isSamePlace ? { latitude: detail.latitude, longitude: detail.longitude } : { latitude: null, longitude: null };
-  const status = before.status === "published" && !needsReview(detail, listing) ? "published" : "pending";
+  const status = (before.status === "published" || before.status === "hidden") && !needsReview(detail, listing) ? before.status : "pending";
   if (!(await own.update(actor.id, id, { ...listing, ...location }, status))) return "not_found";
   // Chỉ xóa tệp sau khi đã lưu.
   await removeImages(detail.imageKeys.filter((key) => !listing.imageKeys.includes(key)));
-  return status === "published" ? "saved" : "sent";
+  return status === "pending" ? "sent" : "saved";
 }

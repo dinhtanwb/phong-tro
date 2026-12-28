@@ -489,11 +489,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       // Admin đang mở bản cũ thì không duyệt hay từ chối được bản mới chưa xem.
       expect(await reviews.approve(listingId!, firstSeen)).toBe(false);
       expect(await reviews.reject(listingId!, firstSeen, "Ảnh mờ")).toBe(false);
-      // Tin đã ẩn hoặc đã cho thuê thì không sửa được, để không tự hiện lại.
-      for (const status of ["hidden", "rented"] as const) {
-        await db.update(listings).set({ status }).where(eq(listings.id, listingId!));
-        expect(await own.update(an, listingId!, listing, "pending")).toBe(false);
-      }
+      // Tin đã cho thuê thì không sửa được. Tin ẩn sửa được, nhưng không dùng việc sửa để tự hiện lại.
+      const setStatus = (status: ListingStatus) => db.update(listings).set({ status }).where(eq(listings.id, listingId!));
+      await setStatus("rented");
+      for (const status of ["pending", "hidden", "published"] as const) expect(await own.update(an, listingId!, listing, status)).toBe(false);
+      await setStatus("hidden");
+      expect(await own.update(an, listingId!, listing, "published")).toBe(false);
+      expect(await own.update(an, listingId!, listing, "hidden")).toBe(true);
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "hidden" });
       await db.update(listings).set({ status: "pending", rejectionReason: "Cũ" }).where(eq(listings.id, listingId!));
       expect(await own.update(an, listingId!, listing, "pending")).toBe(true);
       const latest = await seen();

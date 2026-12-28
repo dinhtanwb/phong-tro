@@ -43,6 +43,8 @@ export interface StreetDirectory {
 /** Nơi chứa ảnh chủ trọ tải lên. */
 export interface ImageStorage {
   put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;
+  /** Chép tệp trong cùng nơi lưu. Báo lỗi nếu ảnh gốc không còn. */
+  copy(from: string, to: string): Promise<void>;
   /** Không báo lỗi nếu ảnh không còn. */
   remove(key: string): Promise<void>;
 }
@@ -68,10 +70,10 @@ export interface OwnListingStore {
   /** `rejectionReason` chỉ có khi tin đang bị từ chối. */
   find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
   /**
-   * Thay toàn bộ nội dung và đặt trạng thái. "published" chỉ để giữ nguyên tin đang hiển thị, không đưa được tin khác lên.
+   * Thay toàn bộ nội dung và đặt trạng thái. "published" và "hidden" chỉ để giữ nguyên trạng thái đang có, không chuyển tin khác sang được.
    * Trả về false nếu không phải tin của `ownerId` hoặc tin không ở trạng thái sửa được.
    */
-  update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published"): Promise<boolean>;
+  update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published" | "hidden"): Promise<boolean>;
   /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
   changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
   /** Trả về khóa các ảnh của tin vừa xóa. Rỗng nếu không phải tin của `ownerId`. */

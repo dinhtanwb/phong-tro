@@ -20,9 +20,9 @@ const detail: ListingDetail = {
 };
 const values = listingToDraft(detail, amenities);
 
-const setup = ({ status = "published" as ListingStatus, owned = true, updated = true } = {}) => ({
+const setup = ({ status = "published" as ListingStatus, street = detail.street, owned = true, updated = true } = {}) => ({
   own: {
-    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail } : null)),
+    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail: { ...detail, street } } : null)),
     update: vi.fn<OwnListingStore["update"]>(async () => updated),
   },
   removeImages: vi.fn<RemoveImages>(async () => {}),
@@ -39,7 +39,7 @@ test("mở form sửa rồi lưu ngay thì nội dung không đổi", () => {
   });
 });
 
-test.each(["pending", "published", "rejected"] as const)("chủ tin sửa được tin %s", async (status) => {
+test.each(["pending", "published", "rejected", "hidden"] as const)("chủ tin sửa được tin %s", async (status) => {
   const deps = setup({ status });
   expect(await edit(deps, { monthlyRent: "4.000.000", images: [second, first, third] })).toBe("sent");
   expect(deps.own.update).toHaveBeenCalledWith(actor.id, "tin", expect.objectContaining({ monthlyRent: 4_000_000, imageKeys: [second, first, third] }), "pending");
@@ -61,6 +61,18 @@ test.each<Partial<DraftValues>>([
   const deps = setup();
   expect(await edit(deps, change)).toBe("saved");
   expect(deps.own.update.mock.lastCall![3]).toBe("published");
+});
+
+test("tin cũ lưu kèm chữ Đường thì không bị coi là đổi địa chỉ", async () => {
+  const deps = setup({ street: "Đường Lý Thường Kiệt" });
+  expect(await edit(deps, { areaSqm: "25" })).toBe("saved");
+  expect(deps.own.update.mock.lastCall![2]).toMatchObject({ street: "Lý Thường Kiệt", latitude: 10.77 });
+});
+
+test("tin đang ẩn vẫn ẩn khi chỉ đổi chỗ không cần duyệt", async () => {
+  const deps = setup({ status: "hidden" });
+  expect(await edit(deps, { areaSqm: "25" })).toBe("saved");
+  expect(deps.own.update.mock.lastCall![3]).toBe("hidden");
 });
 
 test.each(["pending", "rejected"] as const)("tin %s không tự lên sóng dù không đổi gì", async (status) => {
@@ -87,9 +99,9 @@ test.each([
   expect(deps.own.update).not.toHaveBeenCalled();
 });
 
-test("không sửa được tin của người khác, kể cả admin, và tin đã ẩn hoặc đã cho thuê", async () => {
+test("không sửa được tin của người khác, kể cả admin, và tin đã cho thuê", async () => {
   for (const [deps, who] of [
-    [setup({ owned: false }), actor], [setup({ owned: false }), { ...actor, role: "admin" as const }], [setup({ status: "hidden" }), actor], [setup({ status: "rented" }), actor],
+    [setup({ owned: false }), actor], [setup({ owned: false }), { ...actor, role: "admin" as const }], [setup({ status: "rented" }), actor],
   ] as const) {
     expect(await edit(deps, {}, who)).toBe("not_found");
     expect(deps.own.update).not.toHaveBeenCalled();

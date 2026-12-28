@@ -35,7 +35,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
         {changesFrom(status).map((change) => (
           <ActionButton key={change} action={changeStatusAction.bind(null, id, change)} label={changeLabels[change]} name={title} pendingText="Đang đổi…" />
         ))}
-        <ActionButton action={duplicateListingAction.bind(null, id)} label="Nhân bản" name={title} pendingText="Đang chép…" />
+        <ActionButton action={duplicateListingAction.bind(null, id)} label="Sao chép" name={title} pendingText="Đang sao chép…" />
         <ActionButton
           action={removeListingAction.bind(null, id)} label="Xóa" name={title} pendingText="Đang xóa…" danger
           confirmText={`Xóa tin "${title}" cùng toàn bộ ảnh? Không khôi phục được.`}

@@ -35,7 +35,7 @@ export function createOwnListingStore(db: Database): OwnListingStore {
 
     async update(ownerId, id, { fees, imageKeys, amenityCodes, ...columns }, status) {
       if (!isUuid(id)) return false;
-      const from = status === "published" ? (["published"] as const) : EDITABLE_STATUSES;
+      const from = status === "pending" ? EDITABLE_STATUSES : [status];
       return db.transaction(async (tx) => {
         const [row] = await tx
           .update(listings)

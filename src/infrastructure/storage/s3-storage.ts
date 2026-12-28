@@ -17,13 +17,22 @@ export function createS3Storage({ endpoint, region, bucket, accessKeyId, secretA
   async function send(key: string, init: RequestInit) {
     const response = await client.fetch(`${base}/${key}`, { ...init, signal: AbortSignal.timeout(20_000) });
     if (!response.ok) throw new Error(`Nơi lưu ảnh trả về ${response.status} cho ${init.method}`);
+    return response;
   }
 
   return {
     // Mỗi ảnh có khóa riêng và không bao giờ bị ghi đè, nên cho trình duyệt giữ lâu.
-    put: (key, bytes, type) =>
-      send(key, { method: "PUT", body: bytes, headers: { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } }),
+    async put(key, bytes, type) {
+      await send(key, { method: "PUT", body: bytes, headers: { "Content-Type": type, "Cache-Control": "public, max-age=31536000, immutable" } });
+    },
+    async copy(from, to) {
+      const response = await send(to, { method: "PUT", headers: { "x-amz-copy-source": `/${bucket}/${from}` } });
+      // Khi chép, S3 có thể trả về mã 200 nhưng nội dung là báo lỗi.
+      if (!(await response.text()).includes("CopyObjectResult")) throw new Error("Nơi lưu ảnh không chép được ảnh.");
+    },
     // S3 trả về thành công cả khi ảnh không tồn tại.
-    remove: (key) => send(key, { method: "DELETE" }),
+    async remove(key) {
+      await send(key, { method: "DELETE" });
+    },
   };
 }
