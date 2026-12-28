@@ -5,6 +5,7 @@ import { signIn, type SignInErrors } from "@/core/accounts/sign-in";
 import { getAccounts } from "@/server/container";
 import { saveSession } from "@/server/session";
 import { readText } from "../read-text";
+import { safeReturnPath } from "../return-path";
 
 export interface SignInState {
   /** Đổi sau mỗi lần gửi, để form biết khi nào cần đưa con trỏ tới ô sai. */
@@ -26,5 +27,5 @@ export async function signInAction(previous: SignInState, form: FormData): Promi
     return { ...state, failed: true };
   }
   // redirect hoạt động bằng cách ném lỗi, nên phải nằm ngoài try.
-  redirect("/");
+  redirect(safeReturnPath(readText(form, "tiep")));
 }

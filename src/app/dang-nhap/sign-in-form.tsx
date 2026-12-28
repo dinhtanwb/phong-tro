@@ -7,7 +7,7 @@ import { signInAction, type SignInState } from "./actions";
 
 const INITIAL: SignInState = { attempt: 0, email: "", errors: {} };
 
-export function SignInForm() {
+export function SignInForm({ returnPath }: { returnPath: string }) {
   const [state, action, isPending] = useActionState(signInAction, INITIAL);
   const formRef = useRef<HTMLFormElement>(null);
   const { errors } = state;
@@ -21,6 +21,7 @@ export function SignInForm() {
     <>
       <h1 className="text-2xl font-bold">Đăng nhập</h1>
       <form ref={formRef} action={action} noValidate className="mt-6 grid gap-5">
+        <input type="hidden" name="tiep" value={returnPath} />
         <Field
           label="Email" name="email" type="email" autoComplete="email" defaultValue={state.email}
           error={errors.email && "Bạn chưa nhập email."}
