@@ -32,7 +32,7 @@ export function RecentlyViewed() {
         </button>
       </div>
       <ul className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-        {items.slice(0, SHOWN).map((item) => <ListingCard key={item.id} listing={item} />)}
+        {items.slice(0, SHOWN).map((item) => <ListingCard key={item.id} listing={item} showViewed={false} />)}
       </ul>
     </section>
   );

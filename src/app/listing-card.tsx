@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import { formatSize, formatVnd, roomTypeLabels } from "./labels";
+import { ViewedBadge } from "./viewed-badge";
 
-export function ListingCard({ listing }: { listing: ListingCardData }) {
+export function ListingCard({ listing, showViewed = true }: { listing: ListingCardData; showViewed?: boolean }) {
   return (
     <li className="group relative">
       <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
@@ -11,6 +12,9 @@ export function ListingCard({ listing }: { listing: ListingCardData }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={listing.coverImageUrl} alt="" loading="lazy" className="size-full object-cover" />
         )}
+      </div>
+      <div className="absolute top-2 left-2 flex gap-2">
+        {showViewed && <ViewedBadge id={listing.id} />}
       </div>
       <p className="mt-3 text-lg font-bold">
         {formatVnd(listing.monthlyRent)}
