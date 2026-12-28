@@ -1,3 +1,5 @@
+import type { ListingFee } from "./fees";
+
 export const ROOM_TYPES = ["room", "mini_apartment", "dorm_bed", "whole_house"] as const;
 export type RoomType = (typeof ROOM_TYPES)[number];
 
@@ -35,6 +37,8 @@ export type ListingDetail = Omit<ListingSummary, "coverImageKey"> & {
   deposit: number;
   maxOccupants: number;
   updatedAt: Date;
+  /** Theo thứ tự của FEE_TYPES. Loại nào không có trong danh sách nghĩa là chủ trọ chưa ghi. */
+  fees: ListingFee[];
   isSample: boolean;
   landlordName: string;
   landlordPhone: string | null;

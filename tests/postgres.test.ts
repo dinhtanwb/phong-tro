@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { FEE_TYPES } from "@/core/listings/fees";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
@@ -120,6 +121,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(detail?.imageKeys[0]).toBe(first!.coverImageKey);
     expect(detail?.amenities.length).toBeGreaterThan(0);
     expect(detail?.houseRules).not.toBe("");
+    expect(detail?.fees.map((fee) => fee.type)).toEqual([...FEE_TYPES]);
   });
 
   test.each(["pending", "rejected", "rented", "hidden"] as const)("không xem được chi tiết tin %s", async (status) => {

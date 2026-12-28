@@ -2,7 +2,7 @@ import { and, asc, count, desc, eq, gte, inArray, lte, sql, type SQL } from "dri
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import type { Database } from "./client";
-import { amenities, listingAmenities, listingImages, listings, profiles } from "./schema";
+import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 
 const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
@@ -92,7 +92,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
 
     async findPublishedById(id) {
       if (!UUID.test(id)) return null;
-      const [[listing], images, amenityRows] = await Promise.all([
+      const [[listing], images, amenityRows, fees] = await Promise.all([
         db
           .select({
             ...baseColumns,
@@ -119,9 +119,14 @@ export function createPostgresListingRepository(db: Database): ListingRepository
           .innerJoin(amenities, eq(amenities.code, listingAmenities.amenityCode))
           .where(eq(listingAmenities.listingId, id))
           .orderBy(asc(amenities.name)),
+        db
+          .select({ type: listingFees.type, unit: listingFees.unit, amount: listingFees.amount })
+          .from(listingFees)
+          .where(eq(listingFees.listingId, id))
+          .orderBy(asc(listingFees.type)),
       ]);
       if (!listing) return null;
-      return { ...listing, imageKeys: images.map((i) => i.key), amenities: amenityRows.map((a) => a.name) };
+      return { ...listing, fees, imageKeys: images.map((i) => i.key), amenities: amenityRows.map((a) => a.name) };
     },
   };
 }

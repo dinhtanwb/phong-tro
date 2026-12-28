@@ -3,9 +3,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
+import type { ListingFee } from "@/core/listings/fees";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
-import { formatDate, formatSize, formatVnd, roomTypeLabels } from "../../labels";
+import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
 const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
@@ -69,6 +70,9 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
         ))}
       </dl>
 
+      <Section title="Các khoản phí">
+        <FeeTable fees={listing.fees} />
+      </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
       </Section>
@@ -92,6 +96,22 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       <h2 className="text-xl font-semibold">{title}</h2>
       <div className="mt-3">{children}</div>
     </section>
+  );
+}
+
+function FeeTable({ fees }: { fees: ListingFee[] }) {
+  if (fees.length === 0) return <p className="text-muted">Chủ trọ chưa ghi các khoản phí.</p>;
+  return (
+    <dl className="max-w-md divide-y divide-line border-y border-line">
+      {fees.map(({ type, unit, amount }) => (
+        <div key={type} className="flex justify-between gap-4 py-3">
+          <dt>{feeLabels[type]}</dt>
+          <dd className="font-semibold">
+            {amount === 0 ? "Miễn phí" : <>{formatVnd(amount)}<span className="font-normal text-muted">{feeUnitLabels[unit]}</span></>}
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
