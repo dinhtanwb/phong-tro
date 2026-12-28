@@ -26,6 +26,15 @@ export const feeUnitLabels: Record<FeeUnit, string> = {
   per_month: "/tháng",
 };
 
+/** Dùng trong ô chọn cách tính phí, khi chưa có đơn giá đứng trước. */
+export const feeUnitChoiceLabels: Record<FeeUnit, string> = {
+  per_kwh: "Theo kWh",
+  per_m3: "Theo m³",
+  per_person: "Theo người, mỗi tháng",
+  per_vehicle: "Theo xe, mỗi tháng",
+  per_month: "Trọn gói mỗi tháng",
+};
+
 export const schoolTypeLabels: Record<SchoolType, string> = {
   dai_hoc: "Đại học, học viện",
   cao_dang: "Cao đẳng",
@@ -45,7 +54,8 @@ export const sortLabels: Record<ListingSort, string> = {
 };
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
-export const formatVnd = (amount: number) => `${numberFormat.format(amount)} đ`;
+export const formatNumber = (value: number) => numberFormat.format(value);
+export const formatVnd = (amount: number) => `${formatNumber(amount)} đ`;
 
 // Máy chủ chạy theo giờ UTC, nên phải ghi rõ múi giờ Việt Nam.
 const dateFormat = new Intl.DateTimeFormat("vi-VN", {
@@ -60,6 +70,9 @@ const kmFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 /** Dưới 1 km thì hiện mét, làm tròn 50 m, vì tọa độ không chính xác hơn mức đó. */
 export const formatDistance = (km: number) =>
   km < 0.975 ? `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m` : `${kmFormat.format(km)} km`;
+
+/** Tên cũ chỉ hiện khi chủ trọ có ghi. */
+export const formatWard = ({ ward, legacyArea }: { ward: string; legacyArea: string }) => (legacyArea ? `${ward} (${legacyArea} cũ)` : ward);
 
 export const formatSize = (size: number) => `${size} m²`;
 

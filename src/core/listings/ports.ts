@@ -1,3 +1,5 @@
+import type { DraftValues } from "./draft";
+import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
 import type { ListingDetail, ListingSummary, RoomType, School } from "./types";
 
@@ -36,6 +38,39 @@ export interface StreetDirectory {
   inWard(ward: string): string[];
 }
 
+/** Nơi chứa ảnh chủ trọ tải lên. */
+export interface ImageStorage {
+  put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;
+  /** Không báo lỗi nếu ảnh không còn. */
+  remove(key: string): Promise<void>;
+}
+
+/** Xóa tệp ảnh không còn dùng. Không bao giờ ném lỗi: sót một tệp thừa còn hơn làm hỏng việc chính. */
+export type RemoveImages = (keys: string[]) => Promise<void>;
+
 export interface ImageUrls {
   toPublicUrl(key: string): string;
+}
+
+/** Tin đã kiểm tra đủ thông tin, sẵn sàng lưu. */
+export type NewListing = Pick<
+  ListingDetail,
+  "title" | "description" | "houseRules" | "roomType" | "monthlyRent" | "deposit" | "areaSqm" | "bedrooms" | "maxOccupants"
+  | "houseNumber" | "street" | "ward" | "legacyArea" | "latitude" | "longitude" | "fees"
+> & { imageKeys: string[]; amenityCodes: string[] };
+
+/** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
+export interface ListingDraftStore {
+  count(ownerId: string): Promise<number>;
+  create(ownerId: string, values: DraftValues): Promise<string>;
+  update(ownerId: string, id: string, values: DraftValues): Promise<boolean>;
+  find(ownerId: string, id: string): Promise<DraftValues | null>;
+  /** Nháp sửa gần nhất trước. */
+  list(ownerId: string): Promise<{ id: string; title: string; updatedAt: Date }[]>;
+  remove(ownerId: string, id: string): Promise<void>;
+  /**
+   * Chuyển nháp thành tin chờ duyệt và xóa nháp, trong cùng một giao dịch, nên bấm gửi hai lần vẫn chỉ có một tin.
+   * `toListing` nhận nội dung nháp mới nhất. Trả về id tin, hoặc null nếu không có nháp hay `toListing` trả về null.
+   */
+  submit(ownerId: string, id: string, toListing: (values: DraftValues) => NewListing | null): Promise<string | null>;
 }

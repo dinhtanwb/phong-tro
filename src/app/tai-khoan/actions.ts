@@ -6,7 +6,7 @@ import { changePassword, type ChangePasswordErrors } from "@/core/accounts/chang
 import { deleteAccount, type DeleteAccountErrors } from "@/core/accounts/delete-account";
 import { updateProfile, type ProfileErrors } from "@/core/accounts/update-profile";
 import { sendVerification } from "@/core/accounts/verify-email";
-import { getAccountStore, getMailer, getRateLimiter } from "@/server/container";
+import { getAccountStore, getMailer, getRateLimiter, removeImages } from "@/server/container";
 import { verifyEmailLink } from "@/server/links";
 import { endSession, getCurrentUser, getSessionToken } from "@/server/session";
 import { readText } from "../read-text";
@@ -86,7 +86,7 @@ export async function deleteAccountAction(previous: DeleteState, form: FormData)
   const state: DeleteState = { attempt: previous.attempt + 1, errors: {} };
   let result;
   try {
-    result = await deleteAccount({ store: getAccountStore(), limiter: getRateLimiter() }, await getCurrentUser(), readText(form, "mat_khau_xoa"));
+    result = await deleteAccount({ store: getAccountStore(), limiter: getRateLimiter(), removeImages }, await getCurrentUser(), readText(form, "mat_khau_xoa"));
   } catch (error) {
     logError("Xóa tài khoản", error);
     return { ...state, failed: true };

@@ -75,7 +75,7 @@ test("chi tiết phòng giữ thứ tự ảnh, không có thì trả null", asy
     findPublishedById: async (id) =>
       id === "1"
         ? {
-            ...base, description: "Mô tả", houseRules: "", deposit: 0, maxOccupants: 2,
+            ...base, description: "Mô tả", houseNumber: "", houseRules: "", deposit: 0, maxOccupants: 2,
             updatedAt: new Date(0), fees: [], isSample: false, landlordName: "Cô Hạnh", landlordPhone: "0901 234 567", imageKeys: ["b.jpg", "a.jpg"], amenities: ["Wifi"],
           }
         : null,

@@ -23,8 +23,12 @@
 | 1 | Tìm và xem phòng | 40 | 3 |
 | 2 | Tài khoản và chủ trọ đăng tin | 38 | 3 |
 | 3 | Duyệt tin và độ tin cậy | 36 | 3 |
-| 4 | Dùng thử và chuẩn bị chạy thật | 35 | 3 |
-| **Tổng** | | **149** | **12** |
+| 4 | Dùng thử và chuẩn bị chạy thật | 34 | 3 |
+| 5 | Kết nối người thuê và chủ trọ | 36 | 3 |
+| 6 | Chạy thử với người thật | 36 | 3 |
+| **Tổng** | | **220** | **18** |
+
+**Mốc MVP:** xong Sprint 6.
 
 ## Sprint 1: Tìm và xem phòng
 
@@ -100,20 +104,20 @@
 
 ### MR 2.2: Đăng tin (14 func)
 
-- [ ] **S2-13** Nhập thông tin cơ bản của phòng
-- [ ] **S2-14** Nhập giá thuê và tiền cọc
-- [ ] **S2-15** Nhập các loại phí và cách tính
-- [ ] **S2-16** Chọn phường và nhập địa chỉ
-- [ ] **S2-17** Ghim vị trí phòng trên bản đồ
-- [ ] **S2-18** Tải ảnh lên, tối thiểu 3 ảnh
-- [ ] **S2-19** Tự thu nhỏ ảnh trước khi tải lên +
-- [ ] **S2-20** Đổi thứ tự ảnh, chọn ảnh bìa +
-- [ ] **S2-21** Xóa ảnh đã tải +
-- [ ] **S2-22** Chọn tiện ích và kiểu bếp
-- [ ] **S2-23** Nhập nội quy
-- [ ] **S2-24** Báo lỗi ngay tại trường nhập sai
-- [ ] **S2-25** Lưu nháp tin đang viết +
-- [ ] **S2-26** Xem trước rồi gửi duyệt +
+- [x] **S2-13** Nhập thông tin cơ bản của phòng
+- [x] **S2-14** Nhập giá thuê và tiền cọc
+- [x] **S2-15** Nhập các loại phí và cách tính
+- [x] **S2-16** Chọn phường và nhập địa chỉ
+- [x] **S2-17** Ghim vị trí phòng trên bản đồ
+- [x] **S2-18** Tải ảnh lên, tối thiểu 3 ảnh
+- [x] **S2-19** Tự thu nhỏ ảnh trước khi tải lên +
+- [x] **S2-20** Đổi thứ tự ảnh, chọn ảnh bìa +
+- [x] **S2-21** Xóa ảnh đã tải +
+- [x] **S2-22** Chọn tiện ích và kiểu bếp
+- [x] **S2-23** Nhập nội quy
+- [x] **S2-24** Báo lỗi ngay tại trường nhập sai
+- [x] **S2-25** Lưu nháp tin đang viết +
+- [x] **S2-26** Xem trước rồi gửi duyệt +
 
 ### MR 2.3: Quản lý tin (12 func)
 
@@ -212,7 +216,7 @@
 - [ ] **S4-22** Test tự động trọn luồng đăng, duyệt, tìm +
 - [ ] **S4-23** Cảnh báo khi web ngừng hoạt động +
 
-### MR 4.3: Dùng thử và nội dung (12 func)
+### MR 4.3: Dùng thử và nội dung (11 func)
 
 - [ ] **S4-24** Gửi góp ý ngay trên web +
 - [ ] **S4-25** Đếm lượt dùng ẩn danh +
@@ -225,4 +229,101 @@
 - [ ] **S4-32** Hướng dẫn cho chủ trọ +
 - [ ] **S4-33** Tin tự hết hạn khi quá lâu không cập nhật +
 - [ ] **S4-34** Nhắc chủ trọ cập nhật tin +
-- [ ] **S4-35** Xóa dữ liệu mẫu và gỡ dòng "Dữ liệu minh họa"
+
+## Sprint 5: Kết nối người thuê và chủ trọ
+
+**Xong khi:** Người thuê đặt được lịch xem phòng, chủ trọ xác nhận, hai bên nhận thông báo, và người đã xem phòng viết được đánh giá.
+
+### MR 5.1: Đặt lịch xem phòng (12 func)
+
+- [ ] **S5-01** Chủ trọ đặt khung giờ nhận khách xem phòng +
+- [ ] **S5-02** Người thuê chọn khung giờ và gửi yêu cầu xem phòng +
+- [ ] **S5-03** Chặn đặt trùng khung giờ đã kín +
+- [ ] **S5-04** Chủ trọ xác nhận lịch xem +
+- [ ] **S5-05** Chủ trọ từ chối lịch xem kèm lý do +
+- [ ] **S5-06** Người thuê đổi giờ xem phòng +
+- [ ] **S5-07** Hủy lịch xem, cả hai bên đều hủy được +
+- [ ] **S5-08** Trang lịch xem của người thuê +
+- [ ] **S5-09** Trang lịch hẹn của chủ trọ theo ngày +
+- [ ] **S5-10** Thêm lịch xem vào lịch trên điện thoại +
+- [ ] **S5-11** Đánh dấu khách đã đến xem hoặc không đến +
+- [ ] **S5-12** Tự hủy lịch đang chờ khi phòng đã cho thuê +
+
+### MR 5.2: Thông báo (12 func)
+
+- [ ] **S5-13** Trang thông báo trong web +
+- [ ] **S5-14** Số thông báo chưa đọc trên thanh đầu trang +
+- [ ] **S5-15** Đánh dấu đã đọc từng cái hoặc tất cả +
+- [ ] **S5-16** Thông báo khi lịch xem được đặt, xác nhận, đổi hoặc hủy +
+- [ ] **S5-17** Thông báo cho chủ trọ khi tin được duyệt, bị từ chối hoặc bị ẩn +
+- [ ] **S5-18** Nhắc lịch xem trước một ngày qua email +
+- [ ] **S5-19** Bật báo phòng mới cho bộ lọc đã lưu +
+- [ ] **S5-20** Thông báo khi có phòng mới khớp bộ lọc đã lưu +
+- [ ] **S5-21** Email tổng hợp phòng mới mỗi ngày +
+- [ ] **S5-22** Chọn loại thông báo muốn nhận +
+- [ ] **S5-23** Hủy nhận email bằng một lần bấm +
+- [ ] **S5-24** Tự xóa thông báo cũ +
+
+### MR 5.3: Đánh giá và hồ sơ chủ trọ (12 func)
+
+- [ ] **S5-25** Viết đánh giá phòng, chỉ người đã đến xem mới viết được +
+- [ ] **S5-26** Chấm điểm theo tiêu chí: đúng mô tả, an ninh, vệ sinh +
+- [ ] **S5-27** Sửa và xóa đánh giá của mình +
+- [ ] **S5-28** Hiện đánh giá và điểm trung bình ở trang chi tiết +
+- [ ] **S5-29** Sắp xếp và phân trang đánh giá +
+- [ ] **S5-30** Chủ trọ trả lời đánh giá +
+- [ ] **S5-31** Báo cáo đánh giá sai sự thật +
+- [ ] **S5-32** Admin ẩn và khôi phục đánh giá +
+- [ ] **S5-33** Trang hồ sơ công khai của chủ trọ +
+- [ ] **S5-34** Hiện tỷ lệ và thời gian phản hồi lịch xem của chủ trọ +
+- [ ] **S5-35** Người thuê đặt câu hỏi công khai ở trang chi tiết +
+- [ ] **S5-36** Chủ trọ trả lời câu hỏi công khai +
+
+## Sprint 6: Chạy thử với người thật (mốc MVP)
+
+**Xong khi:** Nhóm chủ trọ đầu tiên có phòng thật đã xác minh trên web, dữ liệu mẫu đã xóa, và các tiêu chí ở mục 10 của PRD đã được đối chiếu.
+
+### MR 6.1: Quản lý nhà trọ nhiều phòng (12 func)
+
+- [ ] **S6-01** Tạo nhà trọ với địa chỉ và vị trí dùng chung +
+- [ ] **S6-02** Khai báo phí, tiện ích và nội quy chung cho cả nhà trọ +
+- [ ] **S6-03** Thêm phòng vào nhà trọ +
+- [ ] **S6-04** Thêm nhiều phòng cùng lúc +
+- [ ] **S6-05** Bảng tình trạng phòng: còn trống, đã cho thuê, đang ẩn +
+- [ ] **S6-06** Đổi trạng thái nhiều phòng cùng lúc +
+- [ ] **S6-07** Cập nhật giá nhiều phòng cùng lúc, tin phải duyệt lại +
+- [ ] **S6-08** Ghi ngày phòng sẽ trống +
+- [ ] **S6-09** Người thuê lọc phòng theo ngày có thể dọn vào +
+- [ ] **S6-10** Trang công khai của nhà trọ với các phòng còn trống +
+- [ ] **S6-11** Gộp các phòng cùng nhà trọ trong kết quả tìm kiếm +
+- [ ] **S6-12** Thống kê lượt xem và lịch hẹn theo nhà trọ +
+
+### MR 6.2: Xác minh phòng tận nơi (12 func)
+
+- [ ] **S6-13** Chủ trọ gửi yêu cầu xác minh phòng +
+- [ ] **S6-14** Danh sách yêu cầu xác minh cho admin +
+- [ ] **S6-15** Hẹn ngày đến xác minh +
+- [ ] **S6-16** Danh sách mục cần kiểm tra tại phòng +
+- [ ] **S6-17** Chụp và tải ảnh xác minh từ điện thoại +
+- [ ] **S6-18** So vị trí lúc kiểm tra với vị trí ghim trên tin +
+- [ ] **S6-19** Ghi kết quả đạt hoặc không đạt kèm lý do +
+- [ ] **S6-20** Hiện ngày xác minh gần nhất ở trang chi tiết +
+- [ ] **S6-21** Nhãn xác minh tự hết hạn sau một thời gian +
+- [ ] **S6-22** Tự gỡ nhãn khi chủ trọ đổi địa chỉ hoặc ảnh +
+- [ ] **S6-23** Lịch sử xác minh của từng phòng +
+- [ ] **S6-24** Người thuê lọc chỉ phòng đã xác minh +
+
+### MR 6.3: Mở cho nhóm đầu tiên (12 func)
+
+- [ ] **S6-25** Admin tạo mã mời cho chủ trọ +
+- [ ] **S6-26** Chủ trọ đăng ký bằng mã mời +
+- [ ] **S6-27** Hướng dẫn từng bước khi chủ trọ đăng tin lần đầu +
+- [ ] **S6-28** Nhãn phân biệt tin thật và tin mẫu +
+- [ ] **S6-29** Danh sách góp ý cho admin, có trạng thái xử lý +
+- [ ] **S6-30** Báo lại người góp ý khi đã xử lý +
+- [ ] **S6-31** Hỏi nhanh người thuê có tìm được phòng phù hợp không +
+- [ ] **S6-32** Đo thời gian từ lúc tìm tới lúc liên hệ hoặc đặt lịch, không gắn danh tính +
+- [ ] **S6-33** Bảng số liệu chạy thử cho admin +
+- [ ] **S6-34** Tạm dừng nhận tin mới khi có sự cố +
+- [ ] **S6-35** Tải về dữ liệu cá nhân của mình +
+- [ ] **S6-36** Xóa dữ liệu mẫu và gỡ dòng "Dữ liệu minh họa"

@@ -1,0 +1,128 @@
+"use client";
+
+import { startTransition, useActionState, useEffect, useRef, useState } from "react";
+import type { DraftValues } from "@/core/listings/draft";
+import { draftErrors, type DraftErrors } from "@/core/listings/draft-errors";
+import { saveDraftAction, type DraftState, type SaveRequest } from "./actions";
+import { AddressSection } from "./address-section";
+import { AmenitySection, type Choice } from "./amenity-section";
+import { BasicSection } from "./basic-section";
+import { ShownErrors } from "./error-texts";
+import { FeeSection } from "./fee-section";
+import { formToDraft } from "./form-to-draft";
+import { LocationSection } from "./location-section";
+import { PhotoSection } from "./photo-section";
+import { PriceSection } from "./price-section";
+import { RulesSection } from "./rules-section";
+import type { UploadedPhoto } from "./upload-photo";
+import { useArea } from "./use-area";
+
+const failureTexts = {
+  not_found: "Không tìm thấy bản nháp này, có thể bạn đã xóa nó.",
+  too_many: "Bạn có quá nhiều bản nháp. Xóa bớt rồi lưu lại.",
+  failed: "Chưa lưu được. Bạn thử lại sau ít phút.",
+};
+
+/** Các danh mục lấy từ máy chủ. */
+export type DraftOptions = { wards: string[]; kitchens: Choice[]; amenities: Choice[] };
+
+export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false }: {
+  id: string | null; values: DraftValues; photos?: UploadedPhoto[]; options: DraftOptions; justSaved?: boolean;
+  /** Vừa bấm "Xem trước và gửi" ở nháp mới: hiện lỗi ngay khi mở. */
+  startChecked?: boolean;
+}) {
+  const [{ outcome }, save, isSaving] = useActionState<DraftState, SaveRequest>(saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
+  const formRef = useRef<HTMLFormElement>(null);
+  const [ward, setWard] = useState(values.ward);
+  const area = useArea(ward);
+  const [isUploading, setIsUploading] = useState(false);
+  const isWaiting = isSaving || isUploading;
+
+  // Chỉ báo lỗi ở ô đã nhập xong, hoặc ở mọi ô sau khi bấm kiểm tra. Không báo khi chủ trọ chưa kịp gõ.
+  const [current, setCurrent] = useState(values);
+  const [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const [checks, setChecks] = useState(startChecked ? 1 : 0);
+  const errors = draftErrors(current, options.wards);
+  const shown: DraftErrors = checks > 0 ? errors : Object.fromEntries(Object.entries(errors).filter(([field]) => touched.has(field)));
+  const errorCount = Object.keys(errors).length;
+
+  useEffect(() => {
+    if (checks === 0) return;
+    const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]');
+    first?.focus({ preventScroll: true });
+    first?.scrollIntoView({ block: "center" });
+  }, [checks]);
+
+  // Có thay đổi chưa lưu thì trình duyệt hỏi lại trước khi đóng hoặc tải lại trang.
+  const isDirty = useRef(false);
+  useEffect(() => {
+    const warn = (event: BeforeUnloadEvent) => {
+      if (isDirty.current) event.preventDefault();
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, []);
+  useEffect(() => {
+    if (outcome && outcome !== "saved") isDirty.current = true;
+  }, [outcome]);
+
+  const read = (form: HTMLFormElement) => formToDraft(new FormData(form));
+  const touch = (field: string) => setTouched((previous) => new Set(previous).add(field));
+
+  // Tự gửi thay vì dùng thuộc tính action: React xóa trắng form sau mỗi action, chủ trọ sẽ mất chữ đang gõ.
+  const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const submitter = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
+    const check = submitter?.value === "kiem_tra";
+    const next = read(event.currentTarget);
+    isDirty.current = false;
+    setCurrent(next);
+    if (check) setChecks((times) => times + 1);
+    startTransition(() => save({ values: next, check }));
+  };
+
+  let status = "";
+  if (!isSaving && outcome === "saved") {
+    status = checks === 0 ? "Đã lưu nháp." : errorCount > 0 ? `Đã lưu nháp. Còn ${errorCount} chỗ cần sửa.` : "Đã lưu nháp. Thông tin đã đủ.";
+  } else if (!isSaving && outcome && outcome !== "saved") status = failureTexts[outcome];
+
+  return (
+    <ShownErrors value={shown}>
+      <form
+        ref={formRef} onSubmit={submit} noValidate className="mt-6 grid gap-8"
+        onInput={(event) => { isDirty.current = true; setCurrent(read(event.currentTarget)); }}
+        onBlur={(event) => {
+          const { name, value } = event.target as EventTarget as HTMLInputElement;
+          if (!name || !value) return;
+          setCurrent(read(event.currentTarget));
+          touch(name);
+        }}
+      >
+        <BasicSection values={values} />
+        <PhotoSection
+          initial={photos} onBusy={setIsUploading}
+          onChange={(images) => { isDirty.current = true; setCurrent((previous) => ({ ...previous, images })); touch("images"); }}
+        />
+        <PriceSection values={values} />
+        <FeeSection values={values} />
+        <AddressSection values={values} wards={options.wards} streets={area?.streets ?? []} onWardChange={setWard} />
+        <LocationSection
+          values={values} center={area?.center ?? null}
+          onChange={(location) => { isDirty.current = true; setCurrent((previous) => ({ ...previous, ...location })); touch("location"); }}
+        />
+        <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
+        <RulesSection values={values} />
+        {/* z cao hơn các lớp của bản đồ. */}
+        <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
+          <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <button disabled={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
+              {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
+            </button>
+            <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Xem trước và gửi</button>
+          </div>
+        </div>
+      </form>
+    </ShownErrors>
+  );
+}

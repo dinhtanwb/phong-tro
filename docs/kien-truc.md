@@ -20,7 +20,7 @@ Supabase là nơi thuê PostgreSQL, không phải nền tảng của ứng dụn
 src/app             giao diện, chỉ gọi core và container
 src/server          container.ts, nơi duy nhất ghép core với nhà cung cấp
 src/core            nghiệp vụ và các "port" (interface), không biết đến vendor
-src/infrastructure  adapter: PostgreSQL, tài khoản, gửi email, địa chỉ ảnh
+src/infrastructure  adapter: PostgreSQL, tài khoản, gửi email, lưu ảnh
 ```
 
 ESLint báo lỗi nếu `app` hoặc `core` import thư viện của vendor. Import `@supabase/*` bị chặn trong toàn bộ `src` và `scripts`.

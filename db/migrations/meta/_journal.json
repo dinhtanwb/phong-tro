@@ -36,6 +36,20 @@
       "when": 1798464066405,
       "tag": "0004_careless_unus",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798465474185,
+      "tag": "0005_watery_turbo",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798467497382,
+      "tag": "0006_neat_venom",
+      "breakpoints": true
     }
   ]
 }
