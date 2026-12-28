@@ -24,3 +24,6 @@ export function monthlyCost(rent: number, fees: ListingFee[], usage: Usage) {
 export function usageNeeded(fees: ListingFee[]): (keyof Usage)[] {
   return [...new Set(fees.filter((fee) => fee.amount > 0).flatMap((fee) => usageKeyOf[fee.unit] ?? []))];
 }
+
+/** Số tiền trả lúc dọn vào: tháng đầu và tiền cọc. */
+export const moveInCost = (rent: number, deposit: number) => rent + deposit;

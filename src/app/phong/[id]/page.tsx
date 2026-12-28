@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
+import { moveInCost } from "@/core/listings/monthly-cost";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
@@ -79,6 +80,14 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
           <CostCalculator rent={listing.monthlyRent} fees={listing.fees} maxOccupants={listing.maxOccupants} />
         </Section>
       )}
+      <Section title="Tiền cần có khi dọn vào">
+        <p className="text-xl font-bold">{formatVnd(moveInCost(listing.monthlyRent, listing.deposit))}</p>
+        <p className="mt-1 text-muted">
+          {listing.deposit > 0
+            ? `Gồm tiền phòng tháng đầu ${formatVnd(listing.monthlyRent)} và tiền cọc ${formatVnd(listing.deposit)}.`
+            : "Chỉ gồm tiền phòng tháng đầu, phòng này không cần cọc."}
+        </p>
+      </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
       </Section>

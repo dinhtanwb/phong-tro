@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import type { ListingFee } from "@/core/listings/fees";
-import { monthlyCost, usageNeeded } from "@/core/listings/monthly-cost";
+import { monthlyCost, moveInCost, usageNeeded } from "@/core/listings/monthly-cost";
 
 const fees: ListingFee[] = [
   { type: "electricity", unit: "per_kwh", amount: 3_500 },
@@ -22,4 +22,9 @@ test("nước tính theo m³ thì dùng lượng nước, không dùng số ngư
 
 test("chỉ hỏi mức dùng có ảnh hưởng tới tổng tiền", () => {
   expect(usageNeeded(fees)).toEqual(["kwh", "people"]);
+});
+
+test("tiền khi dọn vào gồm tháng đầu và tiền cọc", () => {
+  expect(moveInCost(3_000_000, 3_000_000)).toBe(6_000_000);
+  expect(moveInCost(3_000_000, 0)).toBe(3_000_000);
 });
