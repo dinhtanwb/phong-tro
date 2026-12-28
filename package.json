@@ -17,7 +17,8 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "db:clear-sample": "tsx scripts/clear-sample.ts",
-    "areas:sync": "tsx scripts/sync-areas.ts"
+    "areas:sync": "tsx scripts/sync-areas.ts",
+    "schools:sync": "tsx scripts/sync-schools.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

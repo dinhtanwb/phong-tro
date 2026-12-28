@@ -1,4 +1,4 @@
-import { and, eq, notExists, sql } from "drizzle-orm";
+import { and, eq, notExists } from "drizzle-orm";
 import type { KitchenCode, RoomType } from "../../core/listings/types";
 import { shortSchoolName } from "../../core/school-name";
 import type { Database } from "./client";
@@ -6,16 +6,16 @@ import * as t from "./schema";
 
 type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
-// Tọa độ trường đã đối chiếu với OpenStreetMap ngày 28/12/2026, lệch không quá 0,3 km.
+// Phòng mẫu nằm quanh các trường này.
 const AREAS = [
-  { code: "hcmut", name: "Trường Đại học Bách khoa", campus: "Lý Thường Kiệt", lat: 10.7722, lng: 106.6577, ward: "Phường Diên Hồng", legacy: "Quận 10", streets: ["Lý Thường Kiệt", "Tô Hiến Thành"], base: 3.8 },
-  { code: "hcmus", name: "Trường Đại học Khoa học Tự nhiên", campus: "Nguyễn Văn Cừ", lat: 10.7626, lng: 106.6822, ward: "Phường Chợ Quán", legacy: "Quận 5", streets: ["Nguyễn Văn Cừ", "Trần Phú"], base: 4.2 },
-  { code: "ueh", name: "Đại học Kinh tế TP.HCM", campus: "Nguyễn Đình Chiểu", lat: 10.7831, lng: 106.6947, ward: "Phường Xuân Hòa", legacy: "Quận 3", streets: ["Nguyễn Đình Chiểu", "Võ Thị Sáu"], base: 4.8 },
-  { code: "hutech", name: "Trường Đại học Công nghệ TP.HCM", campus: "Điện Biên Phủ", lat: 10.8018, lng: 106.7147, ward: "Phường Thạnh Mỹ Tây", legacy: "Quận Bình Thạnh", streets: ["Ung Văn Khiêm", "Nguyễn Gia Trí"], base: 4.3 },
-  { code: "iuh", name: "Trường Đại học Công nghiệp TP.HCM", campus: "Nguyễn Văn Bảo", lat: 10.8221, lng: 106.6868, ward: "Phường Hạnh Thông", legacy: "Quận Gò Vấp", streets: ["Nguyễn Văn Bảo", "Phạm Ngũ Lão"], base: 3.4 },
-  { code: "tdtu", name: "Trường Đại học Tôn Đức Thắng", campus: "Nguyễn Hữu Thọ", lat: 10.7327, lng: 106.6997, ward: "Phường Tân Hưng", legacy: "Quận 7", streets: ["Nguyễn Hữu Thọ", "Lê Văn Lương"], base: 3.9 },
-  { code: "hcmute", name: "Trường Đại học Sư phạm Kỹ thuật TP.HCM", campus: "Võ Văn Ngân", lat: 10.8528, lng: 106.7726, ward: "Phường Thủ Đức", legacy: "TP. Thủ Đức", streets: ["Võ Văn Ngân", "Hoàng Diệu 2"], base: 3.1 },
-  { code: "uit", name: "Trường Đại học Công nghệ Thông tin", campus: "Linh Trung", lat: 10.87, lng: 106.8031, ward: "Phường Linh Xuân", legacy: "TP. Thủ Đức", streets: ["Hoàng Cầm", "Quốc lộ 1"], base: 2.7 },
+  { name: "Trường Đại học Bách khoa", lat: 10.7722, lng: 106.6577, ward: "Phường Diên Hồng", legacy: "Quận 10", streets: ["Lý Thường Kiệt", "Tô Hiến Thành"], base: 3.8 },
+  { name: "Trường Đại học Khoa học Tự nhiên", lat: 10.7626, lng: 106.6822, ward: "Phường Chợ Quán", legacy: "Quận 5", streets: ["Nguyễn Văn Cừ", "Trần Phú"], base: 4.2 },
+  { name: "Đại học Kinh tế TP.HCM", lat: 10.7831, lng: 106.6947, ward: "Phường Xuân Hòa", legacy: "Quận 3", streets: ["Nguyễn Đình Chiểu", "Võ Thị Sáu"], base: 4.8 },
+  { name: "Trường Đại học Công nghệ TP.HCM", lat: 10.8018, lng: 106.7147, ward: "Phường Thạnh Mỹ Tây", legacy: "Quận Bình Thạnh", streets: ["Ung Văn Khiêm", "Nguyễn Gia Trí"], base: 4.3 },
+  { name: "Trường Đại học Công nghiệp TP.HCM", lat: 10.8221, lng: 106.6868, ward: "Phường Hạnh Thông", legacy: "Quận Gò Vấp", streets: ["Nguyễn Văn Bảo", "Phạm Ngũ Lão"], base: 3.4 },
+  { name: "Trường Đại học Tôn Đức Thắng", lat: 10.7327, lng: 106.6997, ward: "Phường Tân Hưng", legacy: "Quận 7", streets: ["Nguyễn Hữu Thọ", "Lê Văn Lương"], base: 3.9 },
+  { name: "Trường Đại học Công nghệ Kỹ thuật TP.HCM", lat: 10.8528, lng: 106.7726, ward: "Phường Thủ Đức", legacy: "TP. Thủ Đức", streets: ["Võ Văn Ngân", "Hoàng Diệu 2"], base: 3.1 },
+  { name: "Trường Đại học Công nghệ Thông tin", lat: 10.87, lng: 106.8031, ward: "Phường Linh Xuân", legacy: "TP. Thủ Đức", streets: ["Hoàng Cầm", "Quốc lộ 1"], base: 2.7 },
 ];
 
 const AMENITIES = [
@@ -86,14 +86,6 @@ export async function seedSampleData(db: Database) {
         notExists(tx.select().from(t.listingAmenities).where(eq(t.listingAmenities.amenityCode, t.amenities.code))),
       ),
     );
-    await tx
-      .insert(t.universities)
-      .values(AREAS.map(({ code, name, campus, lat, lng }) => ({ code, name, campus, latitude: lat, longitude: lng })))
-      .onConflictDoUpdate({
-        target: t.universities.code,
-        set: { latitude: sql`excluded.latitude`, longitude: sql`excluded.longitude` },
-      });
-
     // Số 0000 không gọi được, để không làm phiền người thật.
     const owners = await tx
       .insert(t.profiles)

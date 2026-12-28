@@ -21,7 +21,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const filters = parseFilters(params);
   const [{ total, page, totalPages, items, suggestions }, options, mapItems] = await Promise.all([
     getListingPage(getContainer(), { page: parsePage(params.trang), filters }),
-    getFilterOptions(getContainer()),
+    getFilterOptions(getContainer(), filters),
     filters.view === "ban_do" ? getListingMap(getContainer(), filters) : [],
   ]);
   const groups = activeGroups(filters);
@@ -72,7 +72,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         <>
           <ResultsMap
             items={mapItems} radiusKm={filters.radiusKm}
-            university={options.universities.find((u) => u.code === filters.university)}
+            school={options.schools.find((u) => u.code === filters.school)}
           />
           {total > MAP_LIMIT && (
             <p className="mt-2 text-sm text-muted">Bản đồ chỉ hiện {MAP_LIMIT} phòng đầu tiên. Bạn lọc thêm để thấy đủ.</p>
@@ -125,8 +125,8 @@ function describe(group: FilterGroup, filters: ListingFilters, options: FilterOp
   switch (group) {
     case "keyword": return `Từ khóa “${filters.keyword}”`;
     case "area": return filters.area ?? "";
-    case "university": {
-      const name = options.universities.find((u) => u.code === filters.university)?.name ?? "trường đã chọn";
+    case "school": {
+      const name = options.schools.find((u) => u.code === filters.school)?.name ?? "trường đã chọn";
       return `Cách ${name} tối đa ${filters.radiusKm} km`;
     }
     case "bedrooms": return filters.bedrooms.map((n) => `${n} PN`).join(" hoặc ");

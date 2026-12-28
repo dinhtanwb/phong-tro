@@ -6,7 +6,20 @@ export type RoomType = (typeof ROOM_TYPES)[number];
 export const LISTING_STATUSES = ["pending", "published", "rejected", "rented", "hidden"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
-export type University = { code: string; name: string; campus: string; latitude: number; longitude: number };
+export const SCHOOL_TYPES = ["dai_hoc", "cao_dang", "thpt", "thcs", "tieu_hoc", "mam_non"] as const;
+export type SchoolType = (typeof SCHOOL_TYPES)[number];
+
+export type School = {
+  code: string;
+  name: string;
+  /** Tên cơ sở hoặc tên đường, để phân biệt các trường cùng tên. */
+  campus: string | null;
+  type: SchoolType;
+  /** Phường, xã, đặc khu hiện hành. */
+  ward: string;
+  latitude: number;
+  longitude: number;
+};
 
 /** Các kiểu bếp, lưu chung bảng với tiện ích. Một phòng có thể có nhiều kiểu, ví dụ bếp riêng và tách phòng ngủ. */
 export const KITCHEN_CODES = ["kitchen_split", "kitchen_shared", "kitchen_private", "kitchen_apart"] as const;

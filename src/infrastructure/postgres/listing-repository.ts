@@ -1,9 +1,10 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
-import type { ListingFilters } from "../../core/listings/listing-filters";
-import type { ListingRepository } from "../../core/listings/ports";
+import type { Point } from "../../core/geo";
+import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
+import type { ListingRepository, SchoolDirectory } from "../../core/listings/ports";
 import { searchWords, stripAccents } from "../../core/text";
 import type { Database } from "./client";
-import { amenities, listingAmenities, listingFees, listingImages, listings, profiles, universities } from "./schema";
+import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 
 const isPublished = eq(listings.status, "published");
 // PostgreSQL báo lỗi khi so sánh cột uuid với chuỗi sai định dạng.
@@ -26,20 +27,21 @@ function matchesKeyword(keyword: string): SQL {
   return sql`(${sql.join(patterns.map((pattern) => sql`${searchText} like ${pattern}`), sql` and `)})`;
 }
 
-/** Khoảng cách đường chim bay (công thức haversine), tính bằng km. null nếu không có trường này. */
-const distanceTo = (university: string) => sql<number | null>`(
-  select 12742 * asin(sqrt(least(1,
-    power(sin(radians(u.latitude - ${listings.latitude}) / 2), 2)
-    + cos(radians(${listings.latitude})) * cos(radians(u.latitude)) * power(sin(radians(u.longitude - ${listings.longitude}) / 2), 2)
-  ))) from ${universities} u where u.code = ${university}
+/** Khoảng cách đường chim bay (công thức haversine), tính bằng km. */
+const distanceTo = ({ latitude, longitude }: Point) => sql<number>`(
+  12742 * asin(sqrt(least(1,
+    power(sin(radians(${latitude}::double precision - ${listings.latitude}) / 2), 2)
+    + cos(radians(${listings.latitude})) * cos(radians(${latitude}::double precision))
+      * power(sin(radians(${longitude}::double precision - ${listings.longitude}) / 2), 2)
+  )))
 )`;
 
-function orderFor({ sort, university }: ListingFilters): SQL[] {
+function orderFor(sort: ListingSort, school: Point | null): SQL[] {
   switch (sort) {
     case "gia_giam": return [desc(listings.monthlyRent)];
     case "gia_tang": return [asc(listings.monthlyRent)];
     case "moi_nhat": return [];
-    case "gan_truong": return university ? [asc(distanceTo(university))] : [];
+    case "gan_truong": return school ? [asc(distanceTo(school))] : [];
   }
 }
 
@@ -59,13 +61,16 @@ const baseColumns = {
   createdAt: listings.createdAt,
 };
 
-export function createPostgresListingRepository(db: Database): ListingRepository {
+export function createPostgresListingRepository(db: Database, schools: SchoolDirectory): ListingRepository {
+  const schoolOf = (filters: ListingFilters) => (filters.school === undefined ? null : schools.find(filters.school));
+  const isNear = (school: Point | null, radiusKm: number) => (school ? lte(distanceTo(school), radiusKm) : sql`false`);
+
   const matches = (f: ListingFilters) =>
     and(
       isPublished,
       f.keyword === undefined ? undefined : matchesKeyword(f.keyword),
       f.area === undefined ? undefined : eq(listings.ward, f.area),
-      f.university === undefined ? undefined : lte(distanceTo(f.university), f.radiusKm),
+      f.school === undefined ? undefined : isNear(schoolOf(f), f.radiusKm),
       f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
       f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),
       f.minSize === undefined ? undefined : gte(listings.areaSqm, f.minSize),
@@ -95,12 +100,12 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         : undefined,
     );
 
-  const selectSummaries = (university?: string) =>
+  const selectSummaries = (school: Point | null = null) =>
     db
       .select({
         ...baseColumns,
         coverImageKey: listingImages.storageKey,
-        distanceKm: university === undefined ? sql<number | null>`null` : distanceTo(university),
+        distanceKm: school ? distanceTo(school) : sql<number | null>`null`,
       })
       .from(listings)
       .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
@@ -112,9 +117,9 @@ export function createPostgresListingRepository(db: Database): ListingRepository
     },
 
     findPublished({ filters, limit, offset }) {
-      return selectSummaries(filters.university)
+      return selectSummaries(schoolOf(filters))
         .where(matches(filters))
-        .orderBy(...orderFor(filters), desc(listings.createdAt), desc(listings.id))
+        .orderBy(...orderFor(filters.sort, schoolOf(filters)), desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
     },
@@ -142,10 +147,6 @@ export function createPostgresListingRepository(db: Database): ListingRepository
         .from(listings)
         .where(isPublished)
         .groupBy(listings.ward);
-    },
-
-    findUniversities() {
-      return db.select().from(universities);
     },
 
     findAmenities() {

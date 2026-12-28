@@ -1,4 +1,5 @@
 import "server-only";
+import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
@@ -19,8 +20,10 @@ function getDatabase(): Database {
  * Muốn đổi vendor: viết adapter mới trong infrastructure rồi thay tại đây.
  */
 function createContainer() {
+  const schools = createSchoolDirectory();
   return {
-    listings: createPostgresListingRepository(getDatabase()),
+    listings: createPostgresListingRepository(getDatabase(), schools),
+    schools,
     wards: createWardDirectory(),
     images: createImageUrls(process.env.IMAGE_BASE_URL),
   };

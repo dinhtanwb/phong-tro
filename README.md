@@ -32,5 +32,6 @@ Khi có migration mới, chạy `npm run db:migrate` trên máy trước khi đ�
 | `npm test` | Chạy test. Đặt `TEST_DATABASE_URL` (cơ sở dữ liệu riêng cho test) để chạy cả phần PostgreSQL |
 | `npm run lint` | Kiểm tra code và ranh giới vendor |
 | `npm run db:generate` | Tạo migration sau khi sửa `schema.ts` |
+| `npm run schools:sync` | Lấy lại danh sách trường ở TP.HCM từ OpenStreetMap |
 | `npm run areas:sync` | Lấy lại danh sách phường, xã hiện hành từ provinces.open-api.vn |
 | `npm run db:clear-sample` | Xóa dữ liệu mẫu, giữ dữ liệu thật |

@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
-import type { University } from "@/core/listings/types";
+import type { School } from "@/core/listings/types";
 import { formatDistance, formatMillion, formatSize, formatVnd, roomTypeLabels } from "../labels";
 import { MapView, type MapMarker } from "./map-view";
 
-export function ResultsMap({ items, university, radiusKm }: {
-  items: ListingCardData[]; university: University | undefined; radiusKm: number;
+export function ResultsMap({ items, school, radiusKm }: {
+  items: ListingCardData[]; school: School | undefined; radiusKm: number;
 }) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // Đổi bộ lọc làm phòng đang chọn biến mất thì phần tóm tắt cũng tự ẩn.
@@ -18,15 +18,15 @@ export function ResultsMap({ items, university, radiusKm }: {
     const result: MapMarker[] = items.map(({ id, title, latitude, longitude, monthlyRent }) => ({
       id, title, latitude, longitude, label: formatMillion(monthlyRent), kind: "listing",
     }));
-    if (university) {
-      const { code, name, latitude, longitude } = university;
+    if (school) {
+      const { code, name, latitude, longitude } = school;
       result.push({ id: code, title: name, label: name, latitude, longitude, kind: "place" });
     }
     return result;
-  }, [items, university]);
+  }, [items, school]);
   const circle = useMemo(
-    () => (university ? { latitude: university.latitude, longitude: university.longitude, radiusKm } : undefined),
-    [university, radiusKm],
+    () => (school ? { latitude: school.latitude, longitude: school.longitude, radiusKm } : undefined),
+    [school, radiusKm],
   );
 
   return (

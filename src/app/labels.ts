@@ -1,6 +1,6 @@
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
 import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
-import type { RoomType } from "@/core/listings/types";
+import type { RoomType, SchoolType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
   room: "Phòng trọ",
@@ -23,6 +23,15 @@ export const feeUnitLabels: Record<FeeUnit, string> = {
   per_person: "/người/tháng",
   per_vehicle: "/xe/tháng",
   per_month: "/tháng",
+};
+
+export const schoolTypeLabels: Record<SchoolType, string> = {
+  dai_hoc: "Đại học, học viện",
+  cao_dang: "Cao đẳng",
+  thpt: "THPT",
+  thcs: "THCS",
+  tieu_hoc: "Tiểu học",
+  mam_non: "Mầm non",
 };
 
 export const viewLabels: Record<ListingView, string> = { danh_sach: "Danh sách", ban_do: "Bản đồ" };

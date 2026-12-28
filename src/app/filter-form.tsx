@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { FilterOptions } from "@/core/listings/get-filter-options";
-import { BEDROOM_CHOICES, RADIUS_CHOICES, SORTS, toQuery, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
-import { universitiesByArea, withArea } from "@/core/listings/universities-by-area";
+import { BEDROOM_CHOICES, RADIUS_CHOICES, SORTS, toQuery, withSchool, type ListingFilters } from "@/core/listings/listing-filters";
+import { groupSchools, withArea } from "@/core/listings/schools-by-area";
 import { ROOM_TYPES } from "@/core/listings/types";
-import { formatMillion, formatSize, roomTypeLabels, sortLabels } from "./labels";
+import { formatMillion, formatSize, roomTypeLabels, schoolTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
 
 /** Chờ người dùng dừng tay rồi mới lọc, để kéo thanh trượt không gửi hàng chục yêu cầu. */
@@ -63,7 +63,9 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
   const { draft, update, isUpdating } = useAutoApply(filters);
 
   const isListed = options.areaGroups.some(({ areas }) => areas.some(({ name }) => name === draft.area));
-  const schoolGroups = universitiesByArea(options.universities, draft);
+  const schoolGroups = groupSchools(options.schools, draft);
+  // Các cấp học dưới cao đẳng chỉ có sau khi máy chủ trả về khu vực vừa chọn.
+  const isLoadingSchools = draft.area !== undefined && draft.area !== options.schoolsArea;
   const moreCount = draft.roomTypes.length + draft.kitchens.length + draft.amenities.length;
 
   return (
@@ -83,7 +85,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
         <label className="min-w-0 text-sm font-medium">
           Khu vực
           <select
-            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update(withArea(draft, event.target.value || undefined, options.universities))}
+            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update(withArea(draft, event.target.value || undefined, options.schools))}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
           >
             <option value="">Tất cả khu vực</option>
@@ -100,18 +102,23 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
         <label className="min-w-0 text-sm font-medium">
           Gần trường
           <select
-            name="truong" disabled={schoolGroups.length === 0} value={draft.university ?? ""} onChange={(event) => update(withUniversity(draft, event.target.value || undefined))}
+            name="truong" disabled={schoolGroups.length === 0} value={draft.school ?? ""} onChange={(event) => update(withSchool(draft, event.target.value || undefined))}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
           >
-            <option value="">{schoolGroups.length > 0 ? "Không chọn trường" : "Khu vực này chưa có trường"}</option>
-            {schoolGroups.map(({ ward, universities }) => (
-              <optgroup key={ward} label={ward ?? "Chưa rõ khu vực"}>
-                {universities.map(({ code, name, campus }) => <option key={code} value={code}>{name} ({campus})</option>)}
+            <option value="">
+              {isLoadingSchools ? "Đang tải danh sách trường…" : schoolGroups.length > 0 ? "Không chọn trường" : "Khu vực này chưa có trường"}
+            </option>
+            {schoolGroups.map(({ ward, type, schools }) => (
+              <optgroup key={`${ward} ${type}`} label={type === null ? ward : ward === draft.area ? schoolTypeLabels[type] : `${ward}, ${schoolTypeLabels[type]}`}>
+                {schools.map(({ code, name, campus }) => <option key={code} value={code}>{campus ? `${name} (${campus})` : name}</option>)}
               </optgroup>
             ))}
           </select>
+          <span className="mt-1 block font-normal text-muted">
+            {draft.area === undefined && "Chọn khu vực để thấy cả THPT, THCS, tiểu học, mầm non. "}Dữ liệu trường: © OpenStreetMap
+          </span>
         </label>
-        {draft.university && (
+        {draft.school && (
           <label className="min-w-0 text-sm font-medium">
             Cách trường tối đa
             <select
@@ -171,7 +178,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             onChange={(event) => update({ sort: SORTS.find((sort) => sort === event.target.value) })}
             className="h-12 flex-1 rounded-lg border border-line bg-white px-3 text-base text-ink"
           >
-            {SORTS.filter((sort) => sort !== "gan_truong" || draft.university).map((sort) => <option key={sort} value={sort}>{sortLabels[sort]}</option>)}
+            {SORTS.filter((sort) => sort !== "gan_truong" || draft.school).map((sort) => <option key={sort} value={sort}>{sortLabels[sort]}</option>)}
           </select>
         </label>
       </div>

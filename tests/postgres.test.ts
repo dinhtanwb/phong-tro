@@ -6,6 +6,7 @@ import { FEE_TYPES } from "@/core/listings/fees";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { searchWords } from "@/core/text";
+import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
@@ -17,7 +18,8 @@ const url = process.env.TEST_DATABASE_URL;
 
 describe.skipIf(!url)("trên PostgreSQL thường", () => {
   const { db, close } = createDatabase(url ?? "postgresql://localhost/unused");
-  const repository = createPostgresListingRepository(db);
+  const schools = createSchoolDirectory();
+  const repository = createPostgresListingRepository(db, schools);
 
   beforeAll(async () => {
     await migrate(db, { migrationsFolder: "db/migrations" });
@@ -89,27 +91,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await repository.countPublished({ ...NO_FILTERS, keyword })).toBe(0);
     });
     test("gần trường: khớp với cách tính trong core", async () => {
-      const hcmut = (await repository.findUniversities()).find((u) => u.code === "hcmut")!;
-      await expectSame({ university: "hcmut" }, (r) => distanceKm(r, hcmut) <= 3);
-      await expectSame({ university: "hcmut", radiusKm: 5 }, (r) => distanceKm(r, hcmut) <= 5);
+      const hcmut = schools.find("hcmut")!;
+      await expectSame({ school: "hcmut" }, (r) => distanceKm(r, hcmut) <= 3);
+      await expectSame({ school: "hcmut", radiusKm: 5 }, (r) => distanceKm(r, hcmut) <= 5);
     });
     test("xếp gần trường trước", async () => {
-      const [uit, all] = await Promise.all([
-        repository.findUniversities().then((list) => list.find((u) => u.code === "uit")!), db.select().from(listings),
-      ]);
-      const rows = await repository.findPublished({ filters: { ...NO_FILTERS, university: "uit", sort: "gan_truong" }, limit: 100, offset: 0 });
+      const uit = schools.find("uit")!;
+      const all = await db.select().from(listings);
+      const rows = await repository.findPublished({ filters: { ...NO_FILTERS, school: "uit", sort: "gan_truong" }, limit: 100, offset: 0 });
       const distances = rows.map((r) => distanceKm(all.find((l) => l.id === r.id)!, uit));
       expect(distances.length).toBeGreaterThan(3);
       rows.forEach((r, i) => expect(r.distanceKm).toBeCloseTo(distances[i]!, 6));
       expect(distances).toEqual(distances.toSorted((a, b) => a - b));
     });
-    test("mọi trường mẫu đều có khu vực", async () => {
-      const wards = createWardDirectory();
-      const missing = (await repository.findUniversities()).filter((u) => wards.wardOfUniversity(u.code) === null);
-      expect(missing).toEqual([]);
-    });
     test("trường không tồn tại thì không có phòng", async () => {
-      expect(await repository.countPublished({ ...NO_FILTERS, university: "khong_co" })).toBe(0);
+      expect(await repository.countPublished({ ...NO_FILTERS, school: "khong_co" })).toBe(0);
     });
     test("phường hiện hành", () => expectSame({ area: "Phường Linh Xuân" }, (r) => r.ward === "Phường Linh Xuân"));
     test("giá, tính cả hai đầu", async () => {

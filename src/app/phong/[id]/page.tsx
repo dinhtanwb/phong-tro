@@ -4,7 +4,7 @@ import { cache, Suspense } from "react";
 import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { moveInCost } from "@/core/listings/monthly-cost";
-import { getNearbyUniversities } from "@/core/listings/get-nearby-universities";
+import { getNearbySchools } from "@/core/listings/get-nearby-schools";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
@@ -91,9 +91,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
         >
           Chỉ đường bằng Google Maps
         </a>
-        <Suspense>
-          <NearbyUniversities listing={listing} />
-        </Suspense>
+        <NearbySchools listing={listing} />
       </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
@@ -117,20 +115,17 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
   );
 }
 
-async function NearbyUniversities({ listing }: { listing: ListingDetailData }) {
-  const items = await getNearbyUniversities(getContainer(), listing).catch((error: unknown) => {
-    console.error("Không tải được các trường gần phòng:", error);
-    return [];
-  });
+function NearbySchools({ listing }: { listing: ListingDetailData }) {
+  const items = getNearbySchools(getContainer(), listing);
   if (items.length === 0) return null;
   return (
     <div className="mt-5 max-w-2xl">
-      <h3 className="font-semibold">Trường đại học gần đây</h3>
-      <p className="text-sm text-muted">Khoảng cách đường chim bay, đường đi thực tế sẽ dài hơn.</p>
+      <h3 className="font-semibold">Trường gần đây</h3>
+      <p className="text-sm text-muted">Khoảng cách đường chim bay, đường đi thực tế sẽ dài hơn. Dữ liệu trường: © OpenStreetMap.</p>
       <ul className="mt-2 divide-y divide-line border-y border-line">
         {items.map(({ code, name, campus, distanceKm }) => (
           <li key={code} className="flex justify-between gap-4 py-3">
-            <span>{name} <span className="text-muted">({campus})</span></span>
+            <span>{name}{campus && <span className="text-muted"> ({campus})</span>}</span>
             <span className="shrink-0 font-semibold">{formatDistance(distanceKm)}</span>
           </li>
         ))}

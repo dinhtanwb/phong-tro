@@ -4,18 +4,23 @@ import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
 import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
-import { getNearbyUniversities } from "@/core/listings/get-nearby-universities";
-import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
+import { getNearbySchools } from "@/core/listings/get-nearby-schools";
+import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withSchool, type ListingFilters } from "@/core/listings/listing-filters";
 import { toCardData } from "@/core/listings/listing-card-data";
-import type { ListingRepository } from "@/core/listings/ports";
+import type { ListingRepository, SchoolDirectory } from "@/core/listings/ports";
+import type { School } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
+import { school } from "./fake-schools";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
   street: "Đường A", ward: "Phường B", legacyArea: "Quận C", isVerified: false, createdAt: new Date(0), distanceKm: null, latitude: 10.77, longitude: 106.66,
 };
 const images = createImageUrls("https://cdn.example.com/");
+
+const directory = (schools: School[]): SchoolDirectory => ({ all: () => schools, find: (code) => schools.find((s) => s.code === code) ?? null });
+const noSchools = directory([]);
 
 // Core chạy được với kho dữ liệu giả, tức là không phụ thuộc cơ sở dữ liệu nào.
 const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository => ({
@@ -26,7 +31,6 @@ const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository 
   findSimilar: async () => [],
   findPublishedByIds: async () => [],
   findAmenities: async () => [],
-  findUniversities: async () => [],
   ...overrides,
 });
 
@@ -120,7 +124,7 @@ test("khu vực gồm đủ 168 phường, xã, đặc khu hiện hành, kèm s�
       { ward: "Phường Thủ Đức", total: 3 },
     ],
   });
-  const { areaGroups } = await getFilterOptions({ listings, wards: createWardDirectory() });
+  const { areaGroups } = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools }, NO_FILTERS);
   const [wards, communes] = areaGroups.map((group) => group.areas);
   expect([wards!.length, communes!.length]).toEqual([113, 55]);
   expect(wards).toContainEqual({ name: "Phường Thủ Đức", total: 3 });
@@ -136,7 +140,7 @@ test("kiểu bếp tách khỏi tiện ích trong bộ lọc", async () => {
       { code: "kitchen_shared", name: "Bếp chung chủ" },
     ],
   });
-  const options = await getFilterOptions({ listings, wards: createWardDirectory() });
+  const options = await getFilterOptions({ listings, wards: createWardDirectory(), schools: noSchools }, NO_FILTERS);
   expect(options.kitchens.map((k) => k.name)).toEqual(["Bếp chung chủ", "Bếp riêng"]);
   expect(options.amenities.map((a) => a.name)).toEqual(["Wifi"]);
 });
@@ -179,9 +183,9 @@ test("từ khóa: gọn khoảng trắng, URL không đổi khi đang gõ dấu 
 test("xếp theo khoảng cách chỉ có nghĩa khi đã chọn trường", () => {
   expect(parseFilters({ sap_xep: "gan_truong" }).sort).toBe("gia_giam");
   expect(parseFilters({ sap_xep: "gan_truong", truong: "uit" }).sort).toBe("gan_truong");
-  const chosen = withUniversity({ ...NO_FILTERS, sort: "gia_tang" }, "uit");
-  expect(chosen).toMatchObject({ university: "uit", sort: "gan_truong" });
-  expect(withoutGroup(chosen, "university")).toEqual(NO_FILTERS);
+  const chosen = withSchool({ ...NO_FILTERS, sort: "gia_tang" }, "uit");
+  expect(chosen).toMatchObject({ school: "uit", sort: "gan_truong" });
+  expect(withoutGroup(chosen, "school")).toEqual(NO_FILTERS);
 });
 
 test("bán kính chỉ nhận mức có sẵn và chỉ khi đã chọn trường", () => {
@@ -205,11 +209,22 @@ test("cách xem nằm trên URL và được giữ khi bỏ bộ lọc", () => {
   expect(parseFilters({ xem: "abc" }).view).toBe("danh_sach");
 });
 
-test("các trường gần phòng: gần trước, tối đa 3, bỏ trường quá xa", async () => {
-  const at = (code: string, latitude: number) => ({ code, name: code, campus: "", latitude, longitude: 106.66 });
-  const findUniversities = async () => [at("xa", 11.5), at("c", 10.8), at("a", 10.771), at("d", 10.81), at("b", 10.78)];
-  const items = await getNearbyUniversities({ listings: { findUniversities } }, { latitude: 10.77, longitude: 106.66 });
-  expect(items.map((u) => u.code)).toEqual(["a", "b", "c"]);
+test("trường gần phòng: 3 đại học và 1 trường mỗi cấp khác, gần trước, bỏ trường quá xa", () => {
+  const schools = directory([
+    school("d", { latitude: 10.81 }), school("c", { latitude: 10.8 }), school("a", { latitude: 10.771 }), school("b", { latitude: 10.78 }),
+    school("t2", { type: "thpt", latitude: 10.79 }), school("t1", { type: "thpt", latitude: 10.775 }), school("xa", { type: "mam_non", latitude: 11.5 }),
+  ]);
+  const items = getNearbySchools({ schools }, { latitude: 10.77, longitude: 106.66 });
+  expect(items.map((s) => s.code)).toEqual(["a", "b", "c", "t1"]);
   expect(items[0]!.distanceKm).toBeCloseTo(0.11, 2);
-  expect(await getNearbyUniversities({ listings: { findUniversities } }, { latitude: 21, longitude: 105 })).toEqual([]);
+});
+
+test("bộ lọc chỉ gửi các trường chọn được và viết gọn tên", async () => {
+  const schools = directory([
+    school("x", { name: "Trường Đại học X" }), school("y", { type: "thpt", ward: "Phường B" }), school("z", { type: "thpt", ward: "Phường C" }),
+  ]);
+  const load = (filters: ListingFilters) => getFilterOptions({ listings: fakeListings({}), wards: createWardDirectory(), schools }, filters);
+  expect((await load(NO_FILTERS)).schools.map((s) => s.name)).toEqual(["ĐH X"]);
+  const { schools: inArea, schoolsArea } = await load({ ...NO_FILTERS, area: "Phường B" });
+  expect([inArea.map((s) => s.code), schoolsArea]).toEqual([["x", "y"], "Phường B"]);
 });
