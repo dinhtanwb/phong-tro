@@ -1,4 +1,3 @@
-import type { Point } from "../geo";
 import { isImageKey, MAX_IMAGES } from "./images";
 import { FEE_TYPES, type FeeType } from "./fees";
 
@@ -8,7 +7,7 @@ const FEE_FIELDS = FEE_TYPES.flatMap((type): (`${FeeType}Unit` | `${FeeType}Amou
 export const DRAFT_TEXT_FIELDS = [
   "title", "roomType", "areaSqm", "bedrooms", "maxOccupants", "description",
   "monthlyRent", "deposit", ...FEE_FIELDS,
-  "ward", "street", "houseNumber", "legacyArea", "latitude", "longitude", "houseRules",
+  "ward", "street", "houseNumber", "legacyArea", "houseRules",
 ] as const;
 export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 
@@ -43,15 +42,3 @@ export function cleanDraft(raw: Record<string, unknown>): DraftValues {
 }
 
 export const EMPTY_DRAFT: DraftValues = { ...cleanDraft({}), bedrooms: "1" };
-
-/** Khung bao quanh TP.HCM hiện hành, gồm cả Bình Dương, Vũng Tàu cũ và Côn Đảo. */
-const BOUNDS = { south: 8.5, north: 11.6, west: 106.2, east: 107.7 };
-
-/** Vị trí đã ghim. null nếu chưa ghim hoặc ghim ngoài TP.HCM. */
-export function draftPoint(values: Pick<DraftValues, "latitude" | "longitude">): Point | null {
-  if (!values.latitude || !values.longitude) return null;
-  const latitude = Number(values.latitude);
-  const longitude = Number(values.longitude);
-  const isInside = latitude >= BOUNDS.south && latitude <= BOUNDS.north && longitude >= BOUNDS.west && longitude <= BOUNDS.east;
-  return isInside ? { latitude, longitude } : null;
-}

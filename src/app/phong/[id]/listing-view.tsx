@@ -1,3 +1,4 @@
+import { pointOf, type Point } from "@/core/geo";
 import type { ListingDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { moveInCost } from "@/core/listings/monthly-cost";
@@ -14,6 +15,7 @@ import { LocationMap } from "../../map/location-map";
 /** Nội dung một tin, dùng chung cho trang chi tiết và trang xem trước của chủ trọ. */
 export function ListingView({ listing, isPreview = false }: { listing: ListingDetailData; isPreview?: boolean }) {
   const houseRules = listing.houseRules.split("\n").map((rule) => rule.trim()).filter(Boolean);
+  const point = pointOf(listing);
   const facts = [
     ["Loại phòng", roomTypeLabels[listing.roomType]],
     ["Diện tích", formatSize(listing.areaSqm)],
@@ -64,14 +66,22 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
         </p>
       </Section>
       <Section title="Vị trí">
-        <LocationMap title={listing.title} latitude={listing.latitude} longitude={listing.longitude} />
-        <a
-          href={directionsUrl(listing)} target="_blank" rel="noreferrer"
-          className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
-        >
-          Chỉ đường bằng Google Maps
-        </a>
-        <NearbySchools listing={listing} />
+        {point ? (
+          <>
+            <LocationMap title={listing.title} {...point} />
+            <a
+              href={directionsUrl(point)} target="_blank" rel="noreferrer"
+              className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
+            >
+              Chỉ đường bằng Google Maps
+            </a>
+            <NearbySchools from={point} />
+          </>
+        ) : (
+          <p className="text-muted">
+            {isPreview ? "Vị trí trên bản đồ sẽ được cập nhật sau khi tin được duyệt." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
+          </p>
+        )}
       </Section>
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
@@ -90,8 +100,8 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
   );
 }
 
-function NearbySchools({ listing }: { listing: ListingDetailData }) {
-  const items = getNearbySchools(getContainer(), listing);
+function NearbySchools({ from }: { from: Point }) {
+  const items = getNearbySchools(getContainer(), from);
   if (items.length === 0) return null;
   return (
     <div className="mt-5 max-w-2xl">

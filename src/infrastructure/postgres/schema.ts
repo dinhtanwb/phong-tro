@@ -117,8 +117,9 @@ export const listings = app.table(
     street: text("street").notNull(),
     ward: text("ward").notNull(),
     legacyArea: text("legacy_area").notNull(),
-    latitude: doublePrecision("latitude").notNull(),
-    longitude: doublePrecision("longitude").notNull(),
+    /** Trống cả hai khi tin chưa có vị trí. */
+    latitude: doublePrecision("latitude"),
+    longitude: doublePrecision("longitude"),
     status: listingStatus("status").notNull().default("pending"),
     rejectionReason: text("rejection_reason"),
     isVerified: boolean("is_verified").notNull().default(false),
@@ -135,6 +136,7 @@ export const listings = app.table(
     check("listings_bedrooms_positive", sql`${t.bedrooms} > 0`),
     check("listings_occupants_positive", sql`${t.maxOccupants} > 0`),
     check("listings_latitude_range", sql`${t.latitude} between -90 and 90`),
+    check("listings_location_complete", sql`(${t.latitude} is null) = (${t.longitude} is null)`),
     check("listings_longitude_range", sql`${t.longitude} between -180 and 180`),
   ],
 );

@@ -65,7 +65,8 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo.
 
 ### Epic 4: Chủ trọ
-- **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ, vị trí trên bản đồ.
+- **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ.
+  - Chưa hỏi vị trí trên bản đồ. Vị trí được cập nhật sau khi tin được duyệt, trước đó trang chi tiết ghi rõ là chưa có.
   - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
   - Tin mới ở trạng thái "Chờ duyệt".
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".

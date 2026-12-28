@@ -11,7 +11,7 @@ const complete = cleanDraft({
   title: "Phòng có gác gần trường", roomType: "room", areaSqm: "20", bedrooms: "3", maxOccupants: "2",
   description: "Phòng thoáng, có cửa sổ, gần chợ và trạm xe buýt.", monthlyRent: "3.500.000",
   electricityUnit: "per_kwh", electricityAmount: "3.500", waterUnit: "mien_phi",
-  ward: "Phường A", street: "Đường Lý Thường Kiệt", houseNumber: "12/5", latitude: "10.7722", longitude: "106.6577",
+  ward: "Phường A", street: "Đường Lý Thường Kiệt", houseNumber: "12/5",
   amenities: ["wifi", "ma_la"], images: [1, 2, 3].map(() => newImageKey(actor.id, "image/jpeg")),
 });
 const fake = (draft: DraftValues | null = complete) => ({
@@ -22,7 +22,7 @@ const fake = (draft: DraftValues | null = complete) => ({
 test("đổi bản nháp thành tin hoàn chỉnh", () => {
   expect(draftToListing(complete, known)).toMatchObject({
     monthlyRent: 3_500_000, deposit: 0, areaSqm: 20, bedrooms: 1, street: "Lý Thường Kiệt", houseNumber: "12/5",
-    latitude: 10.7722, amenityCodes: ["wifi"], imageKeys: complete.images,
+    latitude: null, longitude: null, amenityCodes: ["wifi"], imageKeys: complete.images,
     fees: [{ type: "electricity", unit: "per_kwh", amount: 3500 }, { type: "water", unit: "per_m3", amount: 0 }],
   });
   expect(draftToListing({ ...complete, roomType: "whole_house" }, known)?.bedrooms).toBe(3);
@@ -44,6 +44,11 @@ test.each([
   const drafts = fake();
   expect(await submitDraft(drafts, who, "nhap", known)).toEqual({ status });
   expect(drafts.submit).not.toHaveBeenCalled();
+});
+
+test("nháp cũ còn vị trí ghim vẫn gửi được, vị trí để trống", () => {
+  const old = cleanDraft({ ...complete, latitude: "10.7722", longitude: "106.6577" });
+  expect(draftToListing(old, known)).toMatchObject({ latitude: null, longitude: null });
 });
 
 test("nháp thiếu thông tin hoặc không phải của mình thì không gửi", async () => {
