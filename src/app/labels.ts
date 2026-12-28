@@ -71,6 +71,9 @@ const kmFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 1 });
 export const formatDistance = (km: number) =>
   km < 0.975 ? `${Math.max(50, Math.round((km * 1000) / 50) * 50)} m` : `${kmFormat.format(km)} km`;
 
+/** Tên cũ chỉ hiện khi chủ trọ có ghi. */
+export const formatWard = ({ ward, legacyArea }: { ward: string; legacyArea: string }) => (legacyArea ? `${ward} (${legacyArea} cũ)` : ward);
+
 export const formatSize = (size: number) => `${size} m²`;
 
 export const userRoleLabels: Record<UserRole, string> = { renter: "Người thuê", landlord: "Chủ trọ", admin: "Quản trị" };

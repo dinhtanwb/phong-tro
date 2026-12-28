@@ -117,7 +117,7 @@
 - [x] **S2-23** Nhập nội quy
 - [x] **S2-24** Báo lỗi ngay tại trường nhập sai
 - [x] **S2-25** Lưu nháp tin đang viết +
-- [ ] **S2-26** Xem trước rồi gửi duyệt +
+- [x] **S2-26** Xem trước rồi gửi duyệt +
 
 ### MR 2.3: Quản lý tin (12 func)
 

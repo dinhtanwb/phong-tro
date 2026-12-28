@@ -7,12 +7,15 @@ import { RemoveDraftButton } from "./remove-draft-button";
 
 export const metadata: Metadata = { title: "Tin của tôi | Phòng trọ TP.HCM" };
 
-export default async function MyListingsPage() {
+export default async function MyListingsPage({ searchParams }: PageProps<"/tin-cua-toi">) {
   const user = await requirePage("/tin-cua-toi");
-  const drafts = await getDrafts().list(user.id);
+  const [drafts, { da_gui }] = await Promise.all([getDrafts().list(user.id), searchParams]);
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
       <h1 className="text-2xl font-bold">Tin của tôi</h1>
+      {da_gui === "1" && (
+        <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã gửi. Tin của bạn đang chờ duyệt, được duyệt thì người thuê mới thấy.</p>
+      )}
       <Link href="/tin-cua-toi/dang-tin" className="mt-6 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Đăng tin mới</Link>
       <h2 className="mt-8 text-lg font-bold">Bản nháp</h2>
       {drafts.length === 0 && <p className="mt-2 text-muted">Bạn chưa có bản nháp nào.</p>}

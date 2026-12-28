@@ -142,6 +142,7 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
           .select({
             ...baseColumns,
             description: listings.description,
+            houseNumber: listings.houseNumber,
             houseRules: listings.houseRules,
             deposit: listings.deposit,
             maxOccupants: listings.maxOccupants,

@@ -40,7 +40,7 @@ export type ListingSummary = {
   street: string;
   /** Phường, xã hiện hành (từ 7/2025). */
   ward: string;
-  /** Tên khu vực quen dùng trước 7/2025, ví dụ "Quận 10". */
+  /** Tên khu vực quen dùng trước 7/2025, ví dụ "Quận 10". Trống nếu chủ trọ không ghi. */
   legacyArea: string;
   latitude: number;
   longitude: number;
@@ -54,6 +54,8 @@ export type ListingSummary = {
 
 export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;
+  /** Số nhà, hẻm. Trống nếu chủ trọ không ghi. */
+  houseNumber: string;
   /** Mỗi dòng là một nội quy. Trống nếu chủ trọ chưa ghi. */
   houseRules: string;
   deposit: number;

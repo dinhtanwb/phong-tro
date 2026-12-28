@@ -113,6 +113,7 @@ export const listings = app.table(
     areaSqm: smallint("area_sqm").notNull(),
     bedrooms: smallint("bedrooms").notNull().default(1),
     maxOccupants: smallint("max_occupants").notNull(),
+    houseNumber: text("house_number").notNull().default(""),
     street: text("street").notNull(),
     ward: text("ward").notNull(),
     legacyArea: text("legacy_area").notNull(),

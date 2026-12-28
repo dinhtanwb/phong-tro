@@ -2,7 +2,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { cleanDraft } from "../../core/listings/draft";
 import type { ListingDraftStore } from "../../core/listings/ports";
 import type { Database } from "./client";
-import { listingDrafts } from "./schema";
+import { listingAmenities, listingDrafts, listingFees, listingImages, listings } from "./schema";
 import { isUuid } from "./uuid";
 
 /** Câu lệnh nào cũng kèm điều kiện chủ sở hữu. */
@@ -34,6 +34,24 @@ export function createListingDraftStore(db: Database): ListingDraftStore {
 
     async remove(ownerId, id) {
       if (isUuid(id)) await db.delete(listingDrafts).where(owned(ownerId, id));
+    },
+
+    async submit(ownerId, id, toListing) {
+      if (!isUuid(id)) return null;
+      return db.transaction(async (tx) => {
+        // Khóa dòng nháp: yêu cầu gửi thứ hai phải chờ, rồi thấy nháp không còn.
+        const [draft] = await tx.select({ values: listingDrafts.values }).from(listingDrafts).where(owned(ownerId, id)).for("update");
+        const listing = draft && toListing(cleanDraft(draft.values));
+        if (!listing) return null;
+        const { fees, imageKeys, amenityCodes, ...columns } = listing;
+        const [row] = await tx.insert(listings).values({ ...columns, ownerId, status: "pending" }).returning({ id: listings.id });
+        const listingId = row!.id;
+        if (fees.length) await tx.insert(listingFees).values(fees.map((fee) => ({ listingId, ...fee })));
+        if (imageKeys.length) await tx.insert(listingImages).values(imageKeys.map((storageKey, position) => ({ listingId, storageKey, position })));
+        if (amenityCodes.length) await tx.insert(listingAmenities).values(amenityCodes.map((amenityCode) => ({ listingId, amenityCode })));
+        await tx.delete(listingDrafts).where(owned(ownerId, id));
+        return listingId;
+      });
     },
   };
 }

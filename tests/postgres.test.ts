@@ -5,6 +5,7 @@ import { distanceKm } from "@/core/geo";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { newImageKey } from "@/core/listings/images";
+import type { NewListing } from "@/core/listings/ports";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES } from "@/core/listings/types";
@@ -414,6 +415,32 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await drafts.update(binh, id, draft("Bình sửa"))).toBe(false);
       expect(await drafts.find(an, id)).toEqual(draft("Của An"));
       expect(await drafts.find(an, "sai-dinh-dang")).toBeNull();
+    });
+
+    test("gửi duyệt: chỉ chủ nháp gửi được, bấm hai lần chỉ có một tin chờ duyệt", async () => {
+      const images = [newImageKey(an, "image/jpeg"), newImageKey(an, "image/jpeg")];
+      const listing: NewListing = {
+        title: "Phòng chờ duyệt", description: "Mô tả", houseRules: "", roomType: "room", monthlyRent: 3_000_000, deposit: 0, areaSqm: 20,
+        bedrooms: 1, maxOccupants: 2, houseNumber: "12/5", street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "", latitude: 10.77, longitude: 106.65,
+        fees: [{ type: "water", unit: "per_m3", amount: 0 }], imageKeys: images, amenityCodes: ["wifi"],
+      };
+      const id = await drafts.create(an, draft("Sắp gửi"));
+      expect(await drafts.submit(binh, id, () => listing)).toBeNull();
+      expect(await drafts.submit(an, id, () => null)).toBeNull();
+      expect(await drafts.find(an, id)).not.toBeNull();
+
+      const results = await Promise.all([drafts.submit(an, id, () => listing), drafts.submit(an, id, () => listing)]);
+      const [listingId] = results.filter((result) => result !== null);
+      expect(results.filter((result) => result === null)).toHaveLength(1);
+      expect(await drafts.find(an, id)).toBeNull();
+      const [row] = await db.select().from(listings).where(eq(listings.ownerId, an));
+      expect(row).toMatchObject({ id: listingId, status: "pending", isVerified: false, isSample: false, houseNumber: "12/5" });
+      expect(await db.$count(listings, eq(listings.ownerId, an))).toBe(1);
+
+      // Chưa duyệt thì không ai thấy. Duyệt rồi thì đủ ảnh, phí và tiện ích.
+      expect(await repository.findPublishedById(listingId!)).toBeNull();
+      await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));
+      expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"] });
     });
 
     test("danh sách và nút xóa chỉ đụng tới nháp của mình", async () => {

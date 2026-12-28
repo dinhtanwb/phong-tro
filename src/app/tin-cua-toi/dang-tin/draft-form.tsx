@@ -28,7 +28,7 @@ export type DraftOptions = { wards: string[]; kitchens: Choice[]; amenities: Cho
 
 export function DraftForm({ id, values, photos = [], options, justSaved = false, startChecked = false }: {
   id: string | null; values: DraftValues; photos?: UploadedPhoto[]; options: DraftOptions; justSaved?: boolean;
-  /** Vừa bấm "Lưu và kiểm tra" ở nháp mới: hiện lỗi ngay khi mở. */
+  /** Vừa bấm "Xem trước và gửi" ở nháp mới: hiện lỗi ngay khi mở. */
   startChecked?: boolean;
 }) {
   const [{ outcome }, save, isSaving] = useActionState<DraftState, SaveRequest>(saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
@@ -119,7 +119,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
             <button disabled={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
               {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
             </button>
-            <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Lưu và kiểm tra</button>
+            <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Xem trước và gửi</button>
           </div>
         </div>
       </form>

@@ -14,7 +14,7 @@ export function AddressSection({ values, wards, streets, onWardChange }: {
       </SelectField>
       <TextField label="Tên đường" name="street" list="goi-y-duong" defaultValue={values.street} hint="Chỉ ghi tên đường, số nhà ghi ở ô dưới. Đường không có trong gợi ý thì cứ gõ vào." />
       <datalist id="goi-y-duong">{streets.map((name) => <option key={name} value={name} />)}</datalist>
-      <TextField label="Số nhà, hẻm" name="houseNumber" defaultValue={values.houseNumber} hint="Không bắt buộc. Ví dụ: 12/5" />
+      <TextField label="Số nhà, hẻm" name="houseNumber" defaultValue={values.houseNumber} hint="Không bắt buộc. Nếu ghi thì ai xem tin cũng thấy. Ví dụ: 12/5" />
       <TextField label="Tên quận, huyện cũ" name="legacyArea" defaultValue={values.legacyArea} hint="Không bắt buộc, để người quen tên cũ dễ nhận ra. Ví dụ: Quận 10" />
     </Section>
   );

@@ -52,6 +52,13 @@ export interface ImageUrls {
   toPublicUrl(key: string): string;
 }
 
+/** Tin đã kiểm tra đủ thông tin, sẵn sàng lưu. */
+export type NewListing = Pick<
+  ListingDetail,
+  "title" | "description" | "houseRules" | "roomType" | "monthlyRent" | "deposit" | "areaSqm" | "bedrooms" | "maxOccupants"
+  | "houseNumber" | "street" | "ward" | "legacyArea" | "latitude" | "longitude" | "fees"
+> & { imageKeys: string[]; amenityCodes: string[] };
+
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
 export interface ListingDraftStore {
   count(ownerId: string): Promise<number>;
@@ -61,4 +68,9 @@ export interface ListingDraftStore {
   /** Nháp sửa gần nhất trước. */
   list(ownerId: string): Promise<{ id: string; title: string; updatedAt: Date }[]>;
   remove(ownerId: string, id: string): Promise<void>;
+  /**
+   * Chuyển nháp thành tin chờ duyệt và xóa nháp, trong cùng một giao dịch, nên bấm gửi hai lần vẫn chỉ có một tin.
+   * `toListing` nhận nội dung nháp mới nhất. Trả về id tin, hoặc null nếu không có nháp hay `toListing` trả về null.
+   */
+  submit(ownerId: string, id: string, toListing: (values: DraftValues) => NewListing | null): Promise<string | null>;
 }
