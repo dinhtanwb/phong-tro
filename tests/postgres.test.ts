@@ -21,7 +21,7 @@ import { createPostgresListingRepository } from "@/infrastructure/postgres/listi
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -543,6 +543,17 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.changeStatus(an, id, ["published"], "hidden")).toBe(false);
       expect(await own.changeStatus(an, id, ["hidden"], "published")).toBe(true);
       expect(await repository.findPublishedById(id)).not.toBeNull();
+    });
+
+    test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
+      const id = await add(an, "Sắp xóa");
+      await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));
+      expect(await own.remove(binh, id)).toEqual([]);
+      expect(await own.remove(an, "sai-dinh-dang")).toEqual([]);
+      expect(await own.find(an, id)).not.toBeNull();
+      expect((await own.remove(an, id)).toSorted()).toEqual(["anh-0", "anh-1"]);
+      expect(await own.find(an, id)).toBeNull();
+      expect(await db.$count(listingImages, eq(listingImages.listingId, id))).toBe(0);
     });
   });
 

@@ -58,5 +58,17 @@ export function createOwnListingStore(db: Database): OwnListingStore {
         .returning({ id: listings.id });
       return rows.length > 0;
     },
+
+    async remove(ownerId, id) {
+      if (!isUuid(id)) return [];
+      return db.transaction(async (tx) => {
+        // Khóa tin trước, để không sót ảnh khi tin đang được sửa ở nơi khác.
+        const [row] = await tx.select({ id: listings.id }).from(listings).where(and(eq(listings.id, id), eq(listings.ownerId, ownerId))).for("update");
+        if (!row) return [];
+        const images = await tx.select({ key: listingImages.storageKey }).from(listingImages).where(eq(listingImages.listingId, id));
+        await tx.delete(listings).where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
+        return images.map(({ key }) => key);
+      });
+    },
   };
 }

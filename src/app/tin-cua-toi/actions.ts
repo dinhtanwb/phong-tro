@@ -4,6 +4,7 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { changeStatus, type StatusChange } from "@/core/listings/change-status";
 import { removeDraft } from "@/core/listings/remove-draft";
+import { removeListing } from "@/core/listings/remove-listing";
 import { getDrafts, getOwnListings, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 
@@ -35,4 +36,19 @@ export async function changeStatusAction(id: string, change: StatusChange): Prom
   if (result === "wrong_role") redirect("/khong-co-quyen");
   refresh();
   return result === "changed" ? "" : "Tin vừa đổi trạng thái ở nơi khác. Bạn xem lại rồi thử tiếp.";
+}
+
+/** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã xóa. */
+export async function removeListingAction(id: string): Promise<string> {
+  let result;
+  try {
+    result = await removeListing({ own: getOwnListings(), removeImages }, await getCurrentUser(), String(id));
+  } catch (error) {
+    console.error("Xóa tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    return "Chưa xóa được. Bạn thử lại sau ít phút.";
+  }
+  if (result === "sign_in") redirect("/dang-nhap?tiep=/tin-cua-toi");
+  if (result === "wrong_role") redirect("/khong-co-quyen");
+  refresh();
+  return "";
 }

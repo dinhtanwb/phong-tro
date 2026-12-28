@@ -72,6 +72,8 @@ export interface OwnListingStore {
   update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published"): Promise<boolean>;
   /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
   changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
+  /** Trả về khóa các ảnh của tin vừa xóa. Rỗng nếu không phải tin của `ownerId`. */
+  remove(ownerId: string, id: string): Promise<string[]>;
 }
 
 /** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
