@@ -90,7 +90,7 @@
 - [x] **S2-03** Đăng nhập
 - [x] **S2-04** Đăng xuất
 - [x] **S2-05** Xác nhận email +
-- [ ] **S2-06** Quên mật khẩu +
+- [x] **S2-06** Quên mật khẩu +
 - [x] **S2-07** Đổi mật khẩu +
 - [x] **S2-08** Sửa họ tên và số điện thoại
 - [x] **S2-09** Menu theo vai trò +

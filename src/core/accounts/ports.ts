@@ -59,4 +59,6 @@ export interface AccountStore {
   createCode(purpose: CodePurpose, email: string, minutes: number): Promise<string | null>;
   /** Trả về false nếu mã sai, đã dùng hoặc hết hạn. */
   verifyEmail(code: string): Promise<boolean>;
+  /** Đặt mật khẩu mới bằng mã gửi qua email và hủy mọi phiên. Trả về email của tài khoản, hoặc null nếu mã không dùng được. */
+  resetPassword(code: string, password: string): Promise<string | null>;
 }

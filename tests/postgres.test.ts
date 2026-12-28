@@ -337,6 +337,27 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       for (const code of [old, reset, expired]) expect(await store.verifyEmail(code)).toBe(false);
       expect(await store.createCode("verify_email", "khong-co@example.com", 60)).toBeNull();
     });
+
+    test("đặt lại mật khẩu hủy mọi phiên của đúng người đó, mã chỉ dùng một lần", async () => {
+      const an = (await gateway.open("an@example.com", password))!;
+      const binh = (await gateway.open("binh@example.com", password))!;
+      const code = (await store.createCode("reset_password", "an@example.com", 30))!;
+      expect(await store.resetPassword(code, "mat-khau-moi")).toBe("an@example.com");
+      expect(await store.resetPassword(code, "mat-khau-khac")).toBeNull();
+      expect(await gateway.findUser(an.token)).toBeNull();
+      expect(await gateway.open("an@example.com", password)).toBeNull();
+      expect(await gateway.open("an@example.com", "mat-khau-moi")).not.toBeNull();
+      expect(await gateway.findUser(binh.token)).not.toBeNull();
+      expect(await gateway.open("binh@example.com", password)).not.toBeNull();
+    });
+
+    test("tự đổi mật khẩu thì liên kết đặt lại đã gửi hết hiệu lực", async () => {
+      const { token } = (await gateway.open("binh@example.com", password))!;
+      const { id } = (await gateway.findUser(token))!;
+      const code = (await store.createCode("reset_password", "binh@example.com", 30))!;
+      expect(await store.changePassword(id, { current: password, next: "mat-khau-moi", sessionToken: token })).toBe(true);
+      expect(await store.resetPassword(code, "mat-khau-khac")).toBeNull();
+    });
   });
 
   describe("giới hạn số lần thử", () => {

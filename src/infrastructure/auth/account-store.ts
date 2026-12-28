@@ -14,6 +14,8 @@ const codeId = (purpose: CodePurpose, code: string) => `${purpose}:${createHash(
 export function createAccountStore(db: Database): AccountStore {
   const passwordOf = (userId: string) => and(eq(accounts.userId, userId), eq(accounts.providerId, "credential"));
 
+  const codesOf = (userId: string, purpose: CodePurpose) => and(eq(verifications.value, userId), like(verifications.identifier, `${purpose}:%`));
+
   /** Trả về mật khẩu đã băm nếu nhập đúng, để câu lệnh sau chắc rằng mật khẩu chưa bị đổi ở nơi khác. */
   async function verify(userId: string, password: string): Promise<string | null> {
     const [account] = await db.select({ hash: accounts.password }).from(accounts).where(passwordOf(userId));
@@ -42,6 +44,8 @@ export function createAccountStore(db: Database): AccountStore {
         const changed = await tx.update(accounts).set({ password }).where(and(passwordOf(userId), eq(accounts.password, oldHash))).returning();
         if (changed.length === 0) return false;
         await tx.delete(sessions).where(and(eq(sessions.userId, userId), ne(sessions.token, sessionToken)));
+        // Liên kết đặt lại mật khẩu đã gửi trước đó cũng phải hết hiệu lực.
+        await tx.delete(verifications).where(codesOf(userId, "reset_password"));
         return true;
       });
     },
@@ -51,8 +55,7 @@ export function createAccountStore(db: Database): AccountStore {
       if (!profile) return null;
       const code = randomBytes(32).toString("base64url");
       await db.transaction(async (tx) => {
-        const replaced = and(eq(verifications.value, profile.id), like(verifications.identifier, `${purpose}:%`));
-        await tx.delete(verifications).where(or(replaced, lt(verifications.expiresAt, new Date())));
+        await tx.delete(verifications).where(or(codesOf(profile.id, purpose), lt(verifications.expiresAt, new Date())));
         await tx.insert(verifications).values({
           identifier: codeId(purpose, code), value: profile.id, expiresAt: new Date(Date.now() + minutes * 60_000),
         });
@@ -65,6 +68,19 @@ export function createAccountStore(db: Database): AccountStore {
         const userId = await consumeCode(tx, "verify_email", code);
         if (!userId) return false;
         return (await tx.update(profiles).set({ emailVerified: true }).where(eq(profiles.id, userId)).returning()).length > 0;
+      });
+    },
+
+    async resetPassword(code, newPassword) {
+      return db.transaction(async (tx) => {
+        const userId = await consumeCode(tx, "reset_password", code);
+        if (!userId) return null;
+        // Mã gửi qua email, nên dùng được mã cũng là đã xác nhận email.
+        const [profile] = await tx.update(profiles).set({ emailVerified: true }).where(eq(profiles.id, userId)).returning();
+        if (!profile) return null;
+        await tx.update(accounts).set({ password: await hashPassword(newPassword) }).where(passwordOf(userId));
+        await tx.delete(sessions).where(eq(sessions.userId, userId));
+        return profile.email;
       });
     },
   };

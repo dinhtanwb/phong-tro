@@ -35,6 +35,7 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
           <p role="alert" className="font-medium text-red-700">Email này đã nhập sai quá nhiều lần. Bạn thử lại sau {errors.lockedMinutes} phút.</p>
         )}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa đăng nhập được. Bạn thử lại sau ít phút.</p>}
+        <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-medium text-brand underline">Quên mật khẩu?</Link></p>
         <button disabled={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white disabled:opacity-60">
           {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
         </button>

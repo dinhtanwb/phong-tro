@@ -16,3 +16,4 @@ function linkTo(path: string) {
 }
 
 export const verifyEmailLink = () => linkTo("/xac-nhan-email");
+export const resetPasswordLink = () => linkTo("/dat-lai-mat-khau");

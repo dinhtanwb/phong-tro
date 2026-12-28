@@ -27,6 +27,12 @@ export function checkFullName(fullName: string): SignUpErrors["fullName"] {
   return fullName.length > MAX_NAME_LENGTH ? "too_long" : undefined;
 }
 
+/** Nhận email đã bỏ khoảng trắng và viết thường. */
+export function checkEmail(email: string): "required" | "invalid" | undefined {
+  if (!email) return "required";
+  return email.length > MAX_EMAIL_LENGTH || !/^[a-z0-9_'+-]+(\.[a-z0-9_'+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(email) ? "invalid" : undefined;
+}
+
 export function checkNewPassword(password: string): NewPasswordError | undefined {
   if (!password) return "required";
   if (password.length < MIN_PASSWORD_LENGTH) return "too_short";
@@ -37,8 +43,8 @@ function validate({ fullName, email, password }: Omit<NewAccount, "role">): Sign
   const errors: SignUpErrors = {};
   const nameError = checkFullName(fullName);
   if (nameError) errors.fullName = nameError;
-  if (!email) errors.email = "required";
-  else if (email.length > MAX_EMAIL_LENGTH || !/^[a-z0-9_'+-]+(\.[a-z0-9_'+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(email)) errors.email = "invalid";
+  const emailError = checkEmail(email);
+  if (emailError) errors.email = emailError;
   const passwordError = checkNewPassword(password);
   if (passwordError) errors.password = passwordError;
   return errors;
