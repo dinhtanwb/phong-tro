@@ -29,6 +29,12 @@ export default async function OwnListingPage({ params }: PageProps<"/tin-cua-toi
       <div role="status" className="mb-6 mt-2 rounded-lg border border-line bg-white p-4">
         <p className="font-semibold">{listingStatusLabels[found.status]}</p>
         <p className="text-muted">{statusNotes[found.status]}</p>
+        {found.rejectionReason && (
+          <>
+            <p className="mt-3 text-sm font-medium">Lý do từ chối</p>
+            <p className="whitespace-pre-line break-words">{found.rejectionReason}</p>
+          </>
+        )}
       </div>
       <ListingView listing={toDetailData(found.detail, getContainer().images)} isPreview />
     </main>

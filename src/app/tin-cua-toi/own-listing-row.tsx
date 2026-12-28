@@ -18,6 +18,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
             <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${status === "published" ? "border-brand text-brand" : "border-line text-ink"}`}>{listingStatusLabels[status]}</span>
             Gửi ngày {formatDate(createdAt)}
           </span>
+          {status === "rejected" && <span className="mt-1 block text-sm font-medium text-red-700">Bấm để xem lý do</span>}
         </span>
       </Link>
     </li>

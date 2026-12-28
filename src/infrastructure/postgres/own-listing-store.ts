@@ -21,9 +21,14 @@ export function createOwnListingStore(db: Database): OwnListingStore {
 
     async find(ownerId, id) {
       if (!isUuid(id)) return null;
-      const [row] = await db.select({ status: listings.status }).from(listings).where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
+      const [row] = await db
+        .select({ status: listings.status, rejectionReason: listings.rejectionReason })
+        .from(listings)
+        .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
       const detail = row && (await findDetail(db, id, eq(listings.ownerId, ownerId)));
-      return detail ? { status: row.status, detail } : null;
+      if (!detail) return null;
+      // Lý do của lần từ chối trước không còn đúng khi tin đã sang trạng thái khác.
+      return { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail };
     },
   };
 }

@@ -63,7 +63,8 @@ export type NewListing = Pick<
 export interface OwnListingStore {
   /** Tin gửi gần nhất trước. */
   list(ownerId: string): Promise<OwnListing[]>;
-  find(ownerId: string, id: string): Promise<{ status: ListingStatus; detail: ListingDetail } | null>;
+  /** `rejectionReason` chỉ có khi tin đang bị từ chối. */
+  find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
 }
 
 /** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
