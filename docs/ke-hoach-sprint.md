@@ -77,7 +77,7 @@
 - [x] **S1-37** Bản đồ vị trí ở trang chi tiết
 - [x] **S1-38** Các trường gần phòng ở trang chi tiết +
 - [x] **S1-39** Nút chỉ đường tới phòng +
-- [ ] **S1-40** Thanh điều hướng chung cho mọi trang +
+- [x] **S1-40** Thanh điều hướng chung cho mọi trang +
 
 ## Sprint 2: Tài khoản và chủ trọ đăng tin
 
