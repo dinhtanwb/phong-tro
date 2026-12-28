@@ -3,6 +3,9 @@ import { getListingPage, parsePage, type ListingCardData } from "@/core/listings
 import { getContainer } from "@/server/container";
 import { formatVnd, roomTypeLabels } from "./labels";
 
+// Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
+export const dynamic = "force-dynamic";
+
 export default async function HomePage({ searchParams }: PageProps<"/">) {
   const { total, page, totalPages, items } = await getListingPage(getContainer(), parsePage((await searchParams).trang));
 
