@@ -122,7 +122,7 @@
 ### MR 2.3: Quản lý tin (12 func)
 
 - [x] **S2-27** Danh sách tin của tôi
-- [ ] **S2-28** Lọc tin của tôi theo trạng thái +
+- [x] **S2-28** Lọc tin của tôi theo trạng thái +
 - [x] **S2-29** Sửa tin, chỉ chủ tin mới sửa được
 - [ ] **S2-30** Tự chuyển về chờ duyệt khi sửa giá, địa chỉ hoặc ảnh
 - [ ] **S2-31** Ẩn và hiện lại tin
