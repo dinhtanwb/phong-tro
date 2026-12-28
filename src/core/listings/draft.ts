@@ -1,7 +1,11 @@
+import { FEE_TYPES, type FeeType } from "./fees";
+
+const FEE_FIELDS = FEE_TYPES.flatMap((type): (`${FeeType}Unit` | `${FeeType}Amount`)[] => [`${type}Unit`, `${type}Amount`]);
+
 /** Các ô của tin đang viết. Lưu nguyên chữ người dùng gõ, kể cả khi còn thiếu hoặc sai, để viết tiếp sau. */
 export const DRAFT_TEXT_FIELDS = [
   "title", "roomType", "areaSqm", "bedrooms", "maxOccupants", "description",
-  "monthlyRent", "deposit",
+  "monthlyRent", "deposit", ...FEE_FIELDS,
 ] as const;
 export type DraftTextField = (typeof DRAFT_TEXT_FIELDS)[number];
 

@@ -26,6 +26,15 @@ export const feeUnitLabels: Record<FeeUnit, string> = {
   per_month: "/tháng",
 };
 
+/** Dùng trong ô chọn cách tính phí, khi chưa có đơn giá đứng trước. */
+export const feeUnitChoiceLabels: Record<FeeUnit, string> = {
+  per_kwh: "Theo kWh",
+  per_m3: "Theo m³",
+  per_person: "Theo người, mỗi tháng",
+  per_vehicle: "Theo xe, mỗi tháng",
+  per_month: "Trọn gói mỗi tháng",
+};
+
 export const schoolTypeLabels: Record<SchoolType, string> = {
   dai_hoc: "Đại học, học viện",
   cao_dang: "Cao đẳng",

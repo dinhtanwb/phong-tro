@@ -102,7 +102,7 @@
 
 - [x] **S2-13** Nhập thông tin cơ bản của phòng
 - [x] **S2-14** Nhập giá thuê và tiền cọc
-- [ ] **S2-15** Nhập các loại phí và cách tính
+- [x] **S2-15** Nhập các loại phí và cách tính
 - [ ] **S2-16** Chọn phường và nhập địa chỉ
 - [ ] **S2-17** Ghim vị trí phòng trên bản đồ
 - [ ] **S2-18** Tải ảnh lên, tối thiểu 3 ảnh
