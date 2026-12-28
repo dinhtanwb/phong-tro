@@ -14,6 +14,7 @@ import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
+import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
@@ -543,6 +544,16 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.changeStatus(an, id, ["published"], "hidden")).toBe(false);
       expect(await own.changeStatus(an, id, ["hidden"], "published")).toBe(true);
       expect(await repository.findPublishedById(id)).not.toBeNull();
+    });
+
+    test("đếm lượt xem: không tính chủ tin và tin đang ẩn, không đổi ngày cập nhật", async () => {
+      const views = createViewCounter(db);
+      const [id, hidden] = [await add(an, "Đếm lượt xem"), await add(an, "Đang ẩn", "hidden")];
+      const before = (await own.find(an, id))!.detail.updatedAt;
+      await Promise.all([views.add(id, null), views.add(id, null), views.add(id, binh), views.add(id, an), views.add(hidden, null), views.add("sai-dinh-dang", null)]);
+      const counts = new Map((await own.list(an)).map((row) => [row.id, row.viewCount]));
+      expect([counts.get(id), counts.get(hidden)]).toEqual([3, 0]);
+      expect((await own.find(an, id))!.detail.updatedAt).toEqual(before);
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

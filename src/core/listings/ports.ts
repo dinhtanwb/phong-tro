@@ -76,6 +76,11 @@ export interface OwnListingStore {
   remove(ownerId: string, id: string): Promise<string[]>;
 }
 
+export interface ViewCounter {
+  /** Chỉ đếm tin đang hiển thị, và bỏ qua khi `viewerId` là chủ tin. Không đổi ngày cập nhật của tin. */
+  add(id: string, viewerId: string | null): Promise<void>;
+}
+
 /** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
 export interface ReviewStore {
   /** Tin chờ lâu nhất trước. */

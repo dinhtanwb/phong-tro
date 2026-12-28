@@ -11,6 +11,7 @@ import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
+import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import type { ImageStorage, RemoveImages } from "@/core/listings/ports";
 import { createLocalStorage } from "@/infrastructure/storage/local-storage";
@@ -80,6 +81,8 @@ export function getMailer(): Mailer {
 }
 
 export const getOwnListings = () => createOwnListingStore(getDatabase());
+
+export const getViewCounter = () => createViewCounter(getDatabase());
 
 export const getReviews = () => createReviewStore(getDatabase());
 

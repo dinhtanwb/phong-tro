@@ -14,7 +14,7 @@ export function createOwnListingStore(db: Database): OwnListingStore {
       db
         .select({
           id: listings.id, title: listings.title, status: listings.status, monthlyRent: listings.monthlyRent,
-          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, coverImageKey: listingImages.storageKey,
+          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, viewCount: listings.viewCount, coverImageKey: listingImages.storageKey,
         })
         .from(listings)
         .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))

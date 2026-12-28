@@ -131,7 +131,7 @@
 - [x] **S2-34** Xóa tin +
 - [x] **S2-35** Nhân bản tin cho phòng giống nhau +
 - [x] **S2-36** Xem lý do tin bị từ chối
-- [ ] **S2-37** Đếm lượt xem từng tin +
+- [x] **S2-37** Đếm lượt xem từng tin +
 - [ ] **S2-38** Xem các tin khác của cùng chủ trọ +
 
 ## Sprint 3: Duyệt tin và độ tin cậy

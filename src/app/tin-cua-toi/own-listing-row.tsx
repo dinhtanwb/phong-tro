@@ -2,14 +2,14 @@ import Link from "next/link";
 import { changesFrom, type StatusChange } from "@/core/listings/change-status";
 import { isEditable } from "@/core/listings/edit-listing";
 import type { OwnListing } from "@/core/listings/types";
-import { formatDate, formatVnd, listingStatusLabels } from "../labels";
+import { formatDate, formatNumber, formatVnd, listingStatusLabels } from "../labels";
 import { ActionButton } from "./action-button";
 import { changeStatusAction, duplicateListingAction, removeListingAction } from "./actions";
 
 const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại", mark_rented: "Đánh dấu đã cho thuê", reopen: "Cho thuê lại" };
 
 export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imageUrl: string | null }) {
-  const { id, title, status, monthlyRent, street, ward, createdAt } = listing;
+  const { id, title, status, monthlyRent, street, ward, createdAt, viewCount } = listing;
   return (
     <li className="rounded-lg border border-line bg-white">
       {/* Tin chưa hiển thị thì trang công khai không mở được, nên xem ở trang riêng của chủ trọ. */}
@@ -24,6 +24,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
             <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${status === "published" ? "border-brand text-brand" : "border-line text-ink"}`}>{listingStatusLabels[status]}</span>
             Gửi ngày {formatDate(createdAt)}
           </span>
+          {(status === "published" || viewCount > 0) && <span className="block text-sm text-muted">{formatNumber(viewCount)} lượt xem</span>}
           {status === "rejected" && <span className="mt-1 block text-sm font-medium text-red-700">Bấm để xem lý do</span>}
         </span>
       </Link>
