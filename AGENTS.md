@@ -8,6 +8,7 @@
 - Đổi cấu trúc bảng: sửa `schema.ts`, chạy `npm run db:generate`. Không sửa file migration đã chạy.
 - Chức năng sửa dữ liệu phải kiểm tra quyền trong core, kèm điều kiện chủ sở hữu trong câu lệnh, và có test người khác không sửa được.
 - Lưu khóa ảnh, không lưu URL.
+- Theo `docs/ke-hoach-sprint.md`: 1 commit = 1 func (kèm mã func và test), 10-15 func mới mở 1 MR vào `main`. Xong func nào thì đánh dấu func đó.
 - Trước khi báo xong: `npm run lint && npm run typecheck && npm test && npm run build`.
 
 <!-- BEGIN:nextjs-agent-rules -->
