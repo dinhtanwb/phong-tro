@@ -66,7 +66,7 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
 
     async findUser(token) {
       const [user] = await db
-        .select({ id: profiles.id, fullName: profiles.fullName, email: profiles.email, role: profiles.role })
+        .select({ id: profiles.id, fullName: profiles.fullName, email: profiles.email, phone: profiles.phone, role: profiles.role })
         .from(sessions)
         .innerJoin(profiles, eq(profiles.id, sessions.userId))
         .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())));

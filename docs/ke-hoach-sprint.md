@@ -92,7 +92,7 @@
 - [ ] **S2-05** Xác nhận email +
 - [ ] **S2-06** Quên mật khẩu +
 - [ ] **S2-07** Đổi mật khẩu +
-- [ ] **S2-08** Sửa họ tên và số điện thoại
+- [x] **S2-08** Sửa họ tên và số điện thoại
 - [x] **S2-09** Menu theo vai trò +
 - [x] **S2-10** Chặn trang không đúng vai trò
 - [x] **S2-11** Khóa tạm khi đăng nhập sai nhiều lần +

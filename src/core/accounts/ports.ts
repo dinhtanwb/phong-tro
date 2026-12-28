@@ -17,6 +17,7 @@ export interface CurrentUser {
   id: string;
   fullName: string;
   email: string;
+  phone: string | null;
   role: UserRole;
 }
 
@@ -40,4 +41,9 @@ export interface RateLimiter {
   take(key: string, rule: RateRule): Promise<Date | null>;
   /** Đếm lại từ đầu, dùng khi đã nhập đúng. */
   clear(key: string): Promise<void>;
+}
+
+/** Thao tác trên tài khoản đã có. `userId` luôn là người đang đăng nhập. */
+export interface AccountStore {
+  updateProfile(userId: string, profile: { fullName: string; phone: string | null }): Promise<void>;
 }

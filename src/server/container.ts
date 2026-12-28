@@ -3,6 +3,7 @@ import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
+import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
@@ -57,3 +58,5 @@ let limiter: ReturnType<typeof createRateLimiter> | undefined;
 export function getRateLimiter() {
   return (limiter ??= createRateLimiter(getDatabase()));
 }
+
+export const getAccountStore = () => createAccountStore(getDatabase());

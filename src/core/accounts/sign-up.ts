@@ -18,10 +18,17 @@ export type SignUpErrors = {
 
 export type SignUpResult = { ok: true; email: string } | { ok: false; errors: SignUpErrors };
 
+export const cleanFullName = (value: string) => value.trim().replace(/\s+/g, " ");
+
+export function checkFullName(fullName: string): SignUpErrors["fullName"] {
+  if (!fullName) return "required";
+  return fullName.length > MAX_NAME_LENGTH ? "too_long" : undefined;
+}
+
 function validate({ fullName, email, password }: Omit<NewAccount, "role">): SignUpErrors {
   const errors: SignUpErrors = {};
-  if (!fullName) errors.fullName = "required";
-  else if (fullName.length > MAX_NAME_LENGTH) errors.fullName = "too_long";
+  const nameError = checkFullName(fullName);
+  if (nameError) errors.fullName = nameError;
   if (!email) errors.email = "required";
   else if (email.length > MAX_EMAIL_LENGTH || !/^[a-z0-9_'+-]+(\.[a-z0-9_'+-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(email)) errors.email = "invalid";
   if (!password) errors.password = "required";
@@ -33,7 +40,7 @@ function validate({ fullName, email, password }: Omit<NewAccount, "role">): Sign
 export async function signUp(accounts: AccountGateway, input: SignUpInput): Promise<SignUpResult> {
   const { role } = input;
   const account = {
-    fullName: input.fullName.trim().replace(/\s+/g, " "),
+    fullName: cleanFullName(input.fullName),
     email: input.email.trim().toLowerCase(),
     // Giữ nguyên mật khẩu, kể cả khoảng trắng.
     password: input.password,

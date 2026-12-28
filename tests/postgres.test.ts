@@ -9,6 +9,7 @@ import { KITCHEN_CODES } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
+import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
@@ -233,7 +234,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
       const session = await gateway.open("chu-tro@example.com", input.password);
       expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
-      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", role: "landlord" });
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", phone: null, role: "landlord" });
     });
 
     test.each([
@@ -264,6 +265,32 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await gateway.findUser(phone!.token)).toBeNull();
       expect(await gateway.findUser(laptop!.token)).not.toBeNull();
       expect(await gateway.findUser(other!.token)).not.toBeNull();
+    });
+  });
+
+  describe("quản lý tài khoản", () => {
+    const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+    const store = createAccountStore(db);
+    const password = "mat-khau-dai";
+    type Person = { email: string; token: string; id: string };
+    /** Mỗi test dùng hai người mới, để chắc rằng thao tác của An không đụng tới Bình. */
+    async function twoPeople(name: string) {
+      const people: Person[] = [];
+      for (const who of ["an", "binh"]) {
+        const email = `${name}-${who}@example.com`;
+        await gateway.register({ fullName: who, email, password, role: "landlord" });
+        const { token } = (await gateway.open(email, password))!;
+        people.push({ email, token, id: (await gateway.findUser(token))!.id });
+      }
+      return people as [Person, Person];
+    }
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("sửa hồ sơ không đổi hồ sơ người khác", async () => {
+      const [an, binh] = await twoPeople("ho-so");
+      await store.updateProfile(an.id, { fullName: "Tên Mới", phone: "0901234567" });
+      expect(await gateway.findUser(an.token)).toMatchObject({ fullName: "Tên Mới", phone: "0901234567", role: "landlord" });
+      expect(await gateway.findUser(binh.token)).toMatchObject({ fullName: "binh", phone: null });
     });
   });
 
