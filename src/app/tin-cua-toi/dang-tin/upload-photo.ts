@@ -1,4 +1,5 @@
 import type { UploadError } from "@/core/listings/upload-image";
+import { shrinkImage } from "./shrink-image";
 
 export type UploadedPhoto = { key: string; url: string };
 export type PhotoError = UploadError | "failed";
@@ -14,7 +15,9 @@ export const photoErrorTexts: Record<PhotoError, string> = {
 
 export async function uploadPhoto(file: Blob): Promise<UploadedPhoto | { error: PhotoError }> {
   try {
-    const response = await fetch("/api/anh", { method: "POST", body: file });
+    const image = await shrinkImage(file);
+    if (!image) return { error: "not_image" };
+    const response = await fetch("/api/anh", { method: "POST", body: image });
     const result: Partial<UploadedPhoto> & { error?: string } = await response.json();
     if (response.ok && result.key && result.url) return { key: result.key, url: result.url };
     return { error: result.error && result.error in photoErrorTexts ? (result.error as PhotoError) : "failed" };
