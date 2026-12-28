@@ -6,6 +6,7 @@ import { getListingDetail } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
+import { CostCalculator } from "./cost-calculator";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
@@ -73,6 +74,11 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       <Section title="Các khoản phí">
         <FeeTable fees={listing.fees} />
       </Section>
+      {listing.fees.length > 0 && (
+        <Section title="Tính tổng chi phí mỗi tháng">
+          <CostCalculator rent={listing.monthlyRent} fees={listing.fees} maxOccupants={listing.maxOccupants} />
+        </Section>
+      )}
       <Section title="Mô tả">
         <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
       </Section>
