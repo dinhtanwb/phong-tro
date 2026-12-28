@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { FilterOptions } from "@/core/listings/get-filter-options";
 import { BEDROOM_CHOICES, RADIUS_CHOICES, SORTS, toQuery, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
+import { universitiesByArea, withArea } from "@/core/listings/universities-by-area";
 import { ROOM_TYPES } from "@/core/listings/types";
 import { formatMillion, formatSize, roomTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
@@ -62,6 +63,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
   const { draft, update, isUpdating } = useAutoApply(filters);
 
   const isListed = options.areaGroups.some(({ areas }) => areas.some(({ name }) => name === draft.area));
+  const schoolGroups = universitiesByArea(options.universities, draft);
   const moreCount = draft.roomTypes.length + draft.kitchens.length + draft.amenities.length;
 
   return (
@@ -81,7 +83,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
         <label className="min-w-0 text-sm font-medium">
           Khu vực
           <select
-            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update({ area: event.target.value || undefined })}
+            name="khu_vuc" value={draft.area ?? ""} onChange={(event) => update(withArea(draft, event.target.value || undefined, options.universities))}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
           >
             <option value="">Tất cả khu vực</option>
@@ -98,11 +100,15 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
         <label className="min-w-0 text-sm font-medium">
           Gần trường
           <select
-            name="truong" value={draft.university ?? ""} onChange={(event) => update(withUniversity(draft, event.target.value || undefined))}
-            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
+            name="truong" disabled={schoolGroups.length === 0} value={draft.university ?? ""} onChange={(event) => update(withUniversity(draft, event.target.value || undefined))}
+            className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink disabled:bg-paper disabled:text-muted disabled:opacity-100"
           >
-            <option value="">Không chọn trường</option>
-            {options.universities.map(({ code, name, campus }) => <option key={code} value={code}>{name} ({campus})</option>)}
+            <option value="">{schoolGroups.length > 0 ? "Không chọn trường" : "Khu vực này chưa có trường"}</option>
+            {schoolGroups.map(({ ward, universities }) => (
+              <optgroup key={ward} label={ward ?? "Chưa rõ khu vực"}>
+                {universities.map(({ code, name, campus }) => <option key={code} value={code}>{name} ({campus})</option>)}
+              </optgroup>
+            ))}
           </select>
         </label>
         {draft.university && (

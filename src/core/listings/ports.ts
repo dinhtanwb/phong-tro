@@ -23,6 +23,8 @@ export interface ListingRepository {
 /** Danh mục phường, xã, đặc khu hiện hành của TP.HCM. */
 export interface WardDirectory {
   wardNames(): string[];
+  /** Khu vực có cơ sở của trường. null nếu chưa biết. */
+  wardOfUniversity(code: string): string | null;
 }
 
 export interface ImageUrls {

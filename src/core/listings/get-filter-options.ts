@@ -21,7 +21,7 @@ export async function getFilterOptions(deps: { listings: ListingRepository; ward
       { label: "Phường", areas: areas.filter(isWard) },
       { label: "Xã, đặc khu", areas: areas.filter((area) => !isWard(area)) },
     ],
-    universities: universities.toSorted(byName),
+    universities: universities.map((u) => ({ ...u, ward: deps.wards.wardOfUniversity(u.code) })).toSorted(byName),
     kitchens: KITCHEN_CODES.flatMap((code) => {
       const name = amenities.find((amenity) => amenity.code === code)?.name;
       return name ? [{ code, name }] : [];

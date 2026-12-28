@@ -103,6 +103,11 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       rows.forEach((r, i) => expect(r.distanceKm).toBeCloseTo(distances[i]!, 6));
       expect(distances).toEqual(distances.toSorted((a, b) => a - b));
     });
+    test("mọi trường mẫu đều có khu vực", async () => {
+      const wards = createWardDirectory();
+      const missing = (await repository.findUniversities()).filter((u) => wards.wardOfUniversity(u.code) === null);
+      expect(missing).toEqual([]);
+    });
     test("trường không tồn tại thì không có phòng", async () => {
       expect(await repository.countPublished({ ...NO_FILTERS, university: "khong_co" })).toBe(0);
     });
