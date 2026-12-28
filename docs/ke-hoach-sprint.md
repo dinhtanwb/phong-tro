@@ -55,7 +55,7 @@
 - [x] **S1-18** Bảng phí điện, nước, gửi xe, internet, dịch vụ
 - [x] **S1-19** Tính tổng chi phí mỗi tháng theo mức dùng
 - [x] **S1-20** Tính số tiền cần có khi dọn vào, gồm tiền cọc +
-- [ ] **S1-21** Xem ảnh toàn màn hình +
+- [x] **S1-21** Xem ảnh toàn màn hình +
 - [ ] **S1-22** Nút chia sẻ phòng +
 - [ ] **S1-23** Phòng tương tự ở cuối trang chi tiết +
 - [ ] **S1-24** Quay lại danh sách vẫn giữ bộ lọc +

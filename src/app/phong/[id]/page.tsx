@@ -8,6 +8,7 @@ import { moveInCost } from "@/core/listings/monthly-cost";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
+import { Gallery } from "./gallery";
 import { formatDate, formatSize, formatVnd, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 
 // generateMetadata và trang cùng cần dữ liệu này, cache để chỉ đọc một lần mỗi lượt xem.
@@ -35,22 +36,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
       <Link href="/" className="inline-block py-2 font-semibold text-brand hover:underline">← Danh sách phòng</Link>
 
-      {listing.imageUrls.length > 0 && (
-        <ul
-          aria-label="Ảnh phòng"
-          className="mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:grid-cols-3 sm:overflow-visible"
-        >
-          {listing.imageUrls.map((url, i) => (
-            <li
-              key={url}
-              className="aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:first:col-span-2 sm:first:row-span-2 sm:only:col-span-3"
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`Ảnh ${i + 1} của phòng`} loading={i === 0 ? "eager" : "lazy"} className="size-full object-cover" />
-            </li>
-          ))}
-        </ul>
-      )}
+      {listing.imageUrls.length > 0 && <Gallery urls={listing.imageUrls} />}
 
       <h1 className="mt-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl">{listing.title}</h1>
       <p className="mt-2 text-muted">{listing.street}, {listing.ward} ({listing.legacyArea} cũ)</p>
