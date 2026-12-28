@@ -1,12 +1,20 @@
 import { expect, test } from "vitest";
 import { NO_FILTERS, withSchool } from "@/core/listings/listing-filters";
-import { groupStreets, streetName } from "@/core/listings/streets";
+import { findStreet, groupStreets, streetName } from "@/core/listings/streets";
 import { withArea, withStreet } from "@/core/listings/with-area";
 import { school } from "./fake-schools";
 
 test.each([["Đường Lý Thường Kiệt", "Lý Thường Kiệt"], ["Võ Văn Ngân", "Võ Văn Ngân"], ["Đường số 5", "Đường số 5"], ["Đường Quốc lộ 1", "Quốc lộ 1"], ["Đường 3 Tháng 2", "Đường 3 Tháng 2"]])(
   "tên đường %s", (street, name) => expect(streetName(street)).toBe(name),
 );
+
+test("tìm tên đã nhập trong danh mục đường của phường", () => {
+  const names = ["Lý Thường Kiệt", "Đường số 5"];
+  expect(findStreet(names, " đường lý thường kiệt")).toBe("Lý Thường Kiệt");
+  expect(findStreet(names, "Đường số 5")).toBe("Đường số 5");
+  expect(findStreet(names, "Lý Thường")).toBeUndefined();
+  expect(findStreet(names, "")).toBeUndefined();
+});
 
 const streets = [
   { ward: "Phường B", name: "Y", total: 1 }, { ward: "Phường A", name: "Trống", total: 0 }, { ward: "Phường A", name: "X", total: 2 },

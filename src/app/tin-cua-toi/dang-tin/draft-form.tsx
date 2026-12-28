@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useEffect, useRef, useState } from "react";
 import type { DraftValues } from "@/core/listings/draft";
 import { draftErrors, type DraftErrors } from "@/core/listings/draft-errors";
+import { findStreet } from "@/core/listings/streets";
 import { saveDraftAction, type DraftState, type SaveRequest } from "./actions";
 import { AddressSection } from "./address-section";
 import { AmenitySection, type Choice } from "./amenity-section";
@@ -35,6 +36,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
   const formRef = useRef<HTMLFormElement>(null);
   const [ward, setWard] = useState(values.ward);
   const area = useArea(ward);
+  const [street, setStreet] = useState(values.street);
   const [isUploading, setIsUploading] = useState(false);
   const isWaiting = isSaving || isUploading;
 
@@ -68,6 +70,16 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
 
   const read = (form: HTMLFormElement) => formToDraft(new FormData(form));
   const touch = (field: string) => setTouched((previous) => new Set(previous).add(field));
+
+  const changeStreet = (next: string) => {
+    setStreet(next);
+    setCurrent((previous) => ({ ...previous, street: next.trim() }));
+  };
+  const changeWard = (next: string) => {
+    setWard(next);
+    // Đường đã chọn thuộc phường cũ. Tên tự nhập thì giữ lại.
+    if (area.info && findStreet(area.info.streets, street)) changeStreet("");
+  };
 
   // Tự gửi thay vì dùng thuộc tính action: React xóa trắng form sau mỗi action, chủ trọ sẽ mất chữ đang gõ.
   const submit = (event: React.SubmitEvent<HTMLFormElement>) => {
@@ -105,9 +117,9 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
         />
         <PriceSection values={values} />
         <FeeSection values={values} />
-        <AddressSection values={values} wards={options.wards} streets={area?.streets ?? []} onWardChange={setWard} />
+        <AddressSection values={values} wards={options.wards} ward={ward} area={area} street={street} onWardChange={changeWard} onStreetChange={changeStreet} />
         <LocationSection
-          values={values} center={area?.center ?? null}
+          values={values} center={area.info?.center ?? null}
           onChange={(location) => { isDirty.current = true; setCurrent((previous) => ({ ...previous, ...location })); touch("location"); }}
         />
         <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
