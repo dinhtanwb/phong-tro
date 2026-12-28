@@ -31,6 +31,11 @@ const TYPES: { type: RoomType; label: string; factor: number; area: [number, num
 ];
 
 const LANDLORDS = ["Cô Hạnh (mẫu)", "Chú Bình (mẫu)", "Chị Thảo (mẫu)", "Anh Khoa (mẫu)", "Bác Lan (mẫu)"];
+const HOUSE_RULES = [
+  "Giữ yên lặng sau 22 giờ\nKhông nuôi thú cưng\nĐể xe đúng chỗ quy định",
+  "Khách ở lại qua đêm cần báo trước\nKhông hút thuốc trong phòng\nĐổ rác đúng nơi quy định",
+  "Khóa cổng sau 23 giờ\nGiữ vệ sinh khu vực chung",
+];
 const LISTING_COUNT = 60;
 const SAMPLE_IMAGE_COUNT = 6;
 
@@ -81,6 +86,7 @@ export async function seedSampleData(db: Database) {
         ownerId: at(owners, i).id,
         title: `${kind.label} gần ${area.name}`,
         description: `${kind.label} trên đường ${street}, lối đi riêng, phù hợp sinh viên và người đi làm. Đây là tin minh họa cho bản demo.`,
+        houseRules: at(HOUSE_RULES, i),
         roomType: kind.type,
         monthlyRent: rent,
         deposit: rent,

@@ -25,7 +25,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
   });
 
   test("chỉ hiện tin đang hiển thị, mới nhất trước", async () => {
-    const rows = await repository.findLatestPublished(100);
+    const rows = await repository.findPublished({ limit: 100, offset: 0 });
     const statuses = await db.select({ id: listings.id, status: listings.status, createdAt: listings.createdAt }).from(listings);
     const byId = new Map(statuses.map((s) => [s.id, s]));
     expect(rows.length).toBe(await repository.countPublished());
@@ -33,6 +33,35 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(rows.every((r) => byId.get(r.id)?.status === "published" && r.coverImageKey)).toBe(true);
     const times = rows.map((r) => byId.get(r.id)!.createdAt.getTime());
     expect(times).toEqual([...times].sort((a, b) => b - a));
+  });
+
+  test("các trang nối lại đủ mọi tin, không trùng", async () => {
+    const all = await repository.findPublished({ limit: 100, offset: 0 });
+    const pages = await Promise.all(
+      [0, 12, 24, 36, 48].map((offset) => repository.findPublished({ limit: 12, offset })),
+    );
+    expect(pages.flat().map((r) => r.id)).toEqual(all.map((r) => r.id));
+  });
+
+  test("chi tiết có đủ ảnh theo thứ tự, tiện ích và nội quy", async () => {
+    const [first] = await repository.findPublished({ limit: 1, offset: 0 });
+    const detail = await repository.findPublishedById(first!.id);
+    expect(detail?.imageKeys).toHaveLength(3);
+    expect(detail?.imageKeys[0]).toBe(first!.coverImageKey);
+    expect(detail?.amenities.length).toBeGreaterThan(0);
+    expect(detail?.houseRules).not.toBe("");
+  });
+
+  test.each(["pending", "rejected", "rented", "hidden"] as const)("không xem được chi tiết tin %s", async (status) => {
+    const [first] = await repository.findPublished({ limit: 1, offset: 0 });
+    await db.update(listings).set({ status }).where(eq(listings.id, first!.id));
+    expect(await repository.findPublishedById(first!.id)).toBeNull();
+    await db.update(listings).set({ status: "published" }).where(eq(listings.id, first!.id));
+  });
+
+  test("id sai định dạng hoặc không tồn tại thì trả null", async () => {
+    expect(await repository.findPublishedById("abc")).toBeNull();
+    expect(await repository.findPublishedById("00000000-0000-0000-0000-000000000000")).toBeNull();
   });
 
   test("xóa dữ liệu mẫu không đụng dữ liệu thật", async () => {

@@ -20,3 +20,16 @@ export type ListingSummary = {
   /** Khóa ảnh, không phải URL, để đổi nơi lưu ảnh mà không sửa dữ liệu. */
   coverImageKey: string | null;
 };
+
+export type ListingDetail = Omit<ListingSummary, "coverImageKey"> & {
+  description: string;
+  /** Mỗi dòng là một nội quy. Trống nếu chủ trọ chưa ghi. */
+  houseRules: string;
+  deposit: number;
+  maxOccupants: number;
+  updatedAt: Date;
+  /** Khóa ảnh theo thứ tự hiển thị. */
+  imageKeys: string[];
+  /** Tên tiện ích để hiển thị. */
+  amenities: string[];
+};

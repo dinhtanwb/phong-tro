@@ -1,0 +1,1 @@
+ALTER TABLE "app"."listings" ADD COLUMN "house_rules" text DEFAULT '' NOT NULL;

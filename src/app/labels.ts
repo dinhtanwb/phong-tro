@@ -9,3 +9,9 @@ export const roomTypeLabels: Record<RoomType, string> = {
 
 const numberFormat = new Intl.NumberFormat("vi-VN");
 export const formatVnd = (amount: number) => `${numberFormat.format(amount)} đ`;
+
+// Máy chủ chạy theo giờ UTC, nên phải ghi rõ múi giờ Việt Nam.
+const dateFormat = new Intl.DateTimeFormat("vi-VN", {
+  day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
+});
+export const formatDate = (date: Date) => dateFormat.format(date);

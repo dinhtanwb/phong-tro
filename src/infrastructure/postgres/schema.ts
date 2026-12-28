@@ -39,6 +39,7 @@ export const listings = app.table(
     ownerId: uuid("owner_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     description: text("description").notNull(),
+    houseRules: text("house_rules").notNull().default(""),
     roomType: roomType("room_type").notNull(),
     monthlyRent: integer("monthly_rent").notNull(),
     deposit: integer("deposit").notNull().default(0),
