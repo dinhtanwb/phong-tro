@@ -6,7 +6,7 @@ import { getAccounts } from "@/server/container";
 export interface SignUpState {
   /** Đổi sau mỗi lần gửi, để form biết khi nào cần đưa con trỏ tới ô sai. */
   attempt: number;
-  values: { fullName: string; email: string };
+  values: { role: string; fullName: string; email: string };
   errors: SignUpErrors;
   failed?: boolean;
   createdEmail?: string;
@@ -18,7 +18,7 @@ const readText = (form: FormData, name: string) => {
 };
 
 export async function signUpAction(previous: SignUpState, form: FormData): Promise<SignUpState> {
-  const values = { fullName: readText(form, "ho_ten"), email: readText(form, "email") };
+  const values = { role: readText(form, "vai_tro"), fullName: readText(form, "ho_ten"), email: readText(form, "email") };
   const state: SignUpState = { attempt: previous.attempt + 1, values, errors: {} };
   try {
     const result = await signUp(getAccounts(), { ...values, password: readText(form, "mat_khau") });

@@ -86,7 +86,7 @@
 ### MR 2.1: Tài khoản (12 func)
 
 - [x] **S2-01** Đăng ký bằng email
-- [ ] **S2-02** Chọn vai trò người thuê hoặc chủ trọ, không tự chọn được admin
+- [x] **S2-02** Chọn vai trò người thuê hoặc chủ trọ, không tự chọn được admin
 - [ ] **S2-03** Đăng nhập
 - [ ] **S2-04** Đăng xuất
 - [ ] **S2-05** Xác nhận email +

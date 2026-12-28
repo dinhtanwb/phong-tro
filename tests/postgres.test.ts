@@ -190,7 +190,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
 
   describe("đăng ký", () => {
     const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
-    const input = { fullName: "Nguyễn Văn An", email: "An@Example.com", password: "mat-khau-dai" };
+    const input = { fullName: "Nguyễn Văn An", email: "An@Example.com", password: "mat-khau-dai", role: "renter" as const };
     afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
 
     test("tạo người thuê, email chữ thường, mật khẩu đã băm", async () => {
@@ -204,7 +204,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     });
 
     test("email đã dùng thì không tạo thêm và không đổi tài khoản cũ", async () => {
-      expect(await gateway.register({ fullName: "Người Khác", email: "AN@example.com", password: "mat-khau-khac" })).toBe("email_taken");
+      expect(await gateway.register({ fullName: "Người Khác", email: "AN@example.com", password: "mat-khau-khac", role: "landlord" })).toBe("email_taken");
       const rows = await db.select().from(profiles).where(eq(profiles.email, "an@example.com"));
       expect(rows.map((r) => r.fullName)).toEqual(["Nguyễn Văn An"]);
     });
@@ -216,8 +216,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await db.$count(profiles, eq(profiles.email, twice.email))).toBe(1);
     });
 
-    test("dữ liệu gửi kèm không tự nâng quyền thành admin", async () => {
-      const sneaky = { ...input, email: "admin-gia@example.com", role: "admin" };
+    test("lưu đúng vai trò chủ trọ", async () => {
+      expect(await gateway.register({ ...input, email: "chu-tro@example.com", role: "landlord" })).toBe("created");
+      const [profile] = await db.select().from(profiles).where(eq(profiles.email, "chu-tro@example.com"));
+      expect(profile!.role).toBe("landlord");
+    });
+
+    test("gọi thẳng adapter với vai trò admin cũng không tạo được admin", async () => {
+      const sneaky = { ...input, email: "admin-gia@example.com", role: "admin" as "renter" };
       expect(await gateway.register(sneaky)).toBe("created");
       const [profile] = await db.select().from(profiles).where(eq(profiles.email, sneaky.email));
       expect(profile!.role).toBe("renter");

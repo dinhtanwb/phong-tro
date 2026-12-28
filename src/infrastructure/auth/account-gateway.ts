@@ -2,6 +2,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { eq } from "drizzle-orm";
 import type { AccountGateway } from "@/core/accounts/ports";
+import type { SignUpRole } from "@/core/accounts/roles";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/core/accounts/sign-up";
 import type { Database } from "@/infrastructure/postgres/client";
 import { accounts, profiles, sessions, verifications } from "@/infrastructure/postgres/schema";
@@ -18,7 +19,7 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
       schema: { user: profiles, account: accounts, session: sessions, verification: verifications },
       transaction: true,
     }),
-    user: { fields: { name: "fullName" } },
+    user: { fields: { name: "fullName" }, additionalFields: { role: { type: "string", required: true } } },
     advanced: { database: { generateId: "uuid" } },
     emailAndPassword: {
       enabled: true,
@@ -32,12 +33,14 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
   const isTaken = async (email: string) => (await db.$count(profiles, eq(profiles.email, email))) > 0;
 
   return {
-    async register({ fullName, email: rawEmail, password }) {
+    async register({ fullName, email: rawEmail, password, role }) {
       const email = rawEmail.toLowerCase();
+      // Lớp chặn thứ hai sau core: đường đăng ký không thể tạo ra admin.
+      const safeRole: SignUpRole = role === "landlord" ? "landlord" : "renter";
       // Khi autoSignIn tắt, Better Auth không báo lỗi trùng email mà trả về như đã tạo, nên phải tự kiểm tra.
       if (await isTaken(email)) return "email_taken";
       try {
-        const { user } = await auth.api.signUpEmail({ body: { name: fullName, email, password } });
+        const { user } = await auth.api.signUpEmail({ body: { name: fullName, email, password, role: safeRole } });
         // Người khác vừa đăng ký cùng email ngay sau lần kiểm tra ở trên: id trả về không có thật.
         return (await db.$count(profiles, eq(profiles.id, user.id))) > 0 ? "created" : "email_taken";
       } catch (error) {

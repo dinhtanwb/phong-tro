@@ -2,20 +2,20 @@ import { expect, test, vi } from "vitest";
 import type { AccountGateway, NewAccount } from "@/core/accounts/ports";
 import { signUp } from "@/core/accounts/sign-up";
 
-const valid: NewAccount = { fullName: "Trần Thị Bình", email: "binh@example.com", password: "12345678" };
+const valid: NewAccount = { fullName: "Trần Thị Bình", email: "binh@example.com", password: "12345678", role: "renter" };
 const fake = (result: "created" | "email_taken" = "created") => ({ register: vi.fn<AccountGateway["register"]>(async () => result) });
 
 test("chuẩn hóa họ tên và email, giữ nguyên mật khẩu", async () => {
   const accounts = fake();
-  const result = await signUp(accounts, { fullName: "  Trần  Thị Bình ", email: " Binh@Example.COM ", password: " mật khẩu " });
+  const result = await signUp(accounts, { fullName: "  Trần  Thị Bình ", email: " Binh@Example.COM ", password: " mật khẩu ", role: "landlord" });
   expect(result).toEqual({ ok: true, email: "binh@example.com" });
-  expect(accounts.register).toHaveBeenCalledWith({ fullName: "Trần Thị Bình", email: "binh@example.com", password: " mật khẩu " });
+  expect(accounts.register).toHaveBeenCalledWith({ fullName: "Trần Thị Bình", email: "binh@example.com", password: " mật khẩu ", role: "landlord" });
 });
 
 test("báo lỗi mọi ô còn trống cùng lúc", async () => {
   const accounts = fake();
-  expect(await signUp(accounts, { fullName: " ", email: "", password: "" })).toEqual({
-    ok: false, errors: { fullName: "required", email: "required", password: "required" },
+  expect(await signUp(accounts, { fullName: " ", email: "", password: "", role: "" })).toEqual({
+    ok: false, errors: { role: "invalid", fullName: "required", email: "required", password: "required" },
   });
   expect(accounts.register).not.toHaveBeenCalled();
 });
@@ -32,6 +32,12 @@ test.each([
 ])("từ chối dữ liệu sai %#", async (change, errors) => {
   const accounts = fake();
   expect(await signUp(accounts, { ...valid, ...change })).toEqual({ ok: false, errors });
+  expect(accounts.register).not.toHaveBeenCalled();
+});
+
+test.each(["", "admin", "ADMIN", "Renter", "chu_tro"])("không nhận vai trò %j", async (role) => {
+  const accounts = fake();
+  expect(await signUp(accounts, { ...valid, role })).toEqual({ ok: false, errors: { role: "invalid" } });
   expect(accounts.register).not.toHaveBeenCalled();
 });
 
