@@ -33,6 +33,7 @@ test("gửi được khi tin đủ thông tin, đã xác nhận email và có s�
   const drafts = fake();
   expect(await submitDraft(drafts, actor, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
   expect(drafts.submit).toHaveBeenCalledWith(actor.id, "nhap", expect.any(Function));
+  expect(await submitDraft(fake(), { ...actor, role: "admin" }, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
 });
 
 test.each([

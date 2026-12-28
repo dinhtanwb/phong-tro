@@ -1,5 +1,6 @@
 import { checkAccess } from "../accounts/access";
 import type { CurrentUser } from "../accounts/ports";
+import { LISTING_ROLES } from "../accounts/roles";
 import { normalizePhone } from "./contact";
 import type { DraftValues } from "./draft";
 import { draftErrors } from "./draft-errors";
@@ -56,7 +57,7 @@ export async function submitDraft(
   id: string,
   known: KnownOptions,
 ): Promise<SubmitDraftResult> {
-  const access = checkAccess(actor, ["landlord"]);
+  const access = checkAccess(actor, LISTING_ROLES);
   if (!actor || access !== "ok") return { status: access === "wrong_role" ? "wrong_role" : "sign_in" };
   if (missingRequirements(actor).length > 0) return { status: "not_ready" };
   const draft = await drafts.find(actor.id, id);

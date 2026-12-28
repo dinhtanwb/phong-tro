@@ -121,18 +121,18 @@
 
 ### MR 2.3: Quản lý tin (12 func)
 
-- [ ] **S2-27** Danh sách tin của tôi
-- [ ] **S2-28** Lọc tin của tôi theo trạng thái +
-- [ ] **S2-29** Sửa tin, chỉ chủ tin mới sửa được
-- [ ] **S2-30** Tự chuyển về chờ duyệt khi sửa giá, địa chỉ hoặc ảnh
-- [ ] **S2-31** Ẩn và hiện lại tin
-- [ ] **S2-32** Đánh dấu đã cho thuê
-- [ ] **S2-33** Mở cho thuê lại +
-- [ ] **S2-34** Xóa tin +
-- [ ] **S2-35** Nhân bản tin cho phòng giống nhau +
-- [ ] **S2-36** Xem lý do tin bị từ chối
-- [ ] **S2-37** Đếm lượt xem từng tin +
-- [ ] **S2-38** Xem các tin khác của cùng chủ trọ +
+- [x] **S2-27** Danh sách tin của tôi
+- [x] **S2-28** Lọc tin của tôi theo trạng thái +
+- [x] **S2-29** Sửa tin, chỉ chủ tin mới sửa được
+- [x] **S2-30** Tự chuyển về chờ duyệt khi sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy
+- [x] **S2-31** Ẩn và hiện lại tin
+- [x] **S2-32** Đánh dấu đã cho thuê
+- [x] **S2-33** Mở cho thuê lại +
+- [x] **S2-34** Xóa tin +
+- [x] **S2-35** Sao chép tin cho phòng giống nhau +
+- [x] **S2-36** Xem lý do tin bị từ chối
+- [x] **S2-37** Đếm lượt xem từng tin +
+- [x] **S2-38** Xem các tin khác của cùng chủ trọ +
 
 ## Sprint 3: Duyệt tin và độ tin cậy
 
@@ -156,10 +156,10 @@
 ### MR 3.2: Admin duyệt tin (13 func)
 
 - [ ] **S3-13** Trang tổng quan cho admin +
-- [ ] **S3-14** Danh sách tin chờ duyệt
-- [ ] **S3-15** Xem đầy đủ tin trước khi duyệt
-- [ ] **S3-16** Duyệt tin
-- [ ] **S3-17** Từ chối tin, bắt buộc ghi lý do
+- [x] **S3-14** Danh sách tin chờ duyệt
+- [x] **S3-15** Xem đầy đủ tin trước khi duyệt
+- [x] **S3-16** Duyệt tin
+- [x] **S3-17** Từ chối tin, bắt buộc ghi lý do
 - [ ] **S3-18** Gắn nhãn "Đã xác minh"
 - [ ] **S3-19** Gỡ nhãn "Đã xác minh"
 - [ ] **S3-20** Giải thích ý nghĩa nhãn cho người thuê +

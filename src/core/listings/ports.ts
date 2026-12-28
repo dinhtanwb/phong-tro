@@ -1,7 +1,7 @@
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ListingDetail, ListingSummary, RoomType, School } from "./types";
+import type { ListingDetail, ListingStatus, ListingSummary, OwnListing, PendingListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -12,6 +12,8 @@ export interface ListingRepository {
   findPublishedById(id: string): Promise<ListingDetail | null>;
   /** Không theo thứ tự nào. Bỏ qua id sai định dạng và tin không ở trạng thái đang hiển thị. */
   findPublishedByIds(ids: string[]): Promise<ListingSummary[]>;
+  /** Tin khác đang hiển thị của cùng chủ trọ với tin `id`, mới nhất trước. */
+  findBySameLandlord(query: { id: string; limit: number }): Promise<ListingSummary[]>;
   /** Tin khác đang hiển thị trong khoảng giá: cùng phường trước, rồi cùng loại, rồi giá gần nhất. */
   findSimilar(query: {
     id: string; ward: string; roomType: RoomType; monthlyRent: number; minRent: number; maxRent: number; limit: number;
@@ -41,6 +43,8 @@ export interface StreetDirectory {
 /** Nơi chứa ảnh chủ trọ tải lên. */
 export interface ImageStorage {
   put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;
+  /** Chép tệp trong cùng nơi lưu. Báo lỗi nếu ảnh gốc không còn. */
+  copy(from: string, to: string): Promise<void>;
   /** Không báo lỗi nếu ảnh không còn. */
   remove(key: string): Promise<void>;
 }
@@ -58,6 +62,40 @@ export type NewListing = Pick<
   "title" | "description" | "houseRules" | "roomType" | "monthlyRent" | "deposit" | "areaSqm" | "bedrooms" | "maxOccupants"
   | "houseNumber" | "street" | "ward" | "legacyArea" | "latitude" | "longitude" | "fees"
 > & { imageKeys: string[]; amenityCodes: string[] };
+
+/** Tin đã gửi, ở mọi trạng thái. `ownerId` luôn là người đang đăng nhập; tin của người khác coi như không tồn tại. */
+export interface OwnListingStore {
+  /** Tin gửi gần nhất trước. */
+  list(ownerId: string): Promise<OwnListing[]>;
+  /** `rejectionReason` chỉ có khi tin đang bị từ chối. */
+  find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
+  /**
+   * Thay toàn bộ nội dung và đặt trạng thái. "published" và "hidden" chỉ để giữ nguyên trạng thái đang có, không chuyển tin khác sang được.
+   * Trả về false nếu không phải tin của `ownerId` hoặc tin không ở trạng thái sửa được.
+   */
+  update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published" | "hidden"): Promise<boolean>;
+  /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
+  changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
+  /** Trả về khóa các ảnh của tin vừa xóa. Rỗng nếu không phải tin của `ownerId`. */
+  remove(ownerId: string, id: string): Promise<string[]>;
+}
+
+export interface ViewCounter {
+  /** Chỉ đếm tin đang hiển thị, và bỏ qua khi `viewerId` là chủ tin. Không đổi ngày cập nhật của tin. */
+  add(id: string, viewerId: string | null): Promise<void>;
+}
+
+/** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
+export interface ReviewStore {
+  /** Tin chờ lâu nhất trước. */
+  listPending(): Promise<PendingListing[]>;
+  /** null nếu tin không còn chờ duyệt. */
+  findPending(id: string): Promise<ListingDetail | null>;
+  /** Cho tin hiển thị. `seen` là updatedAt của bản admin đã xem. Trả về false nếu tin không còn chờ duyệt hoặc đã được sửa sau đó. */
+  approve(id: string, seen: Date): Promise<boolean>;
+  /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */
+  reject(id: string, seen: Date, reason: string): Promise<boolean>;
+}
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
 export interface ListingDraftStore {

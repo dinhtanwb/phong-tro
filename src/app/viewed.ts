@@ -27,17 +27,23 @@ function read(): string | null {
   }
 }
 
-function write(ids: string[]) {
+function write(ids: string[]): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(ids));
     window.dispatchEvent(new Event(CHANGED));
+    return true;
   } catch {
     // Trình duyệt chặn lưu trữ: bỏ qua, chỉ mất phần lịch sử xem.
+    return false;
   }
 }
 
-export const recordViewed = (id: string) => write(addViewed(parseViewed(read()), id));
-export const clearViewed = () => write([]);
+/** Trả về true nếu máy này mới xem phòng lần đầu. Không lưu được thì coi như đã xem, để không đếm lặp mãi. */
+export function recordViewed(id: string): boolean {
+  const before = parseViewed(read());
+  return write(addViewed(before, id)) && !before.includes(id);
+}
+export const clearViewed = () => void write([]);
 
 function subscribe(onChange: () => void) {
   window.addEventListener("storage", onChange);

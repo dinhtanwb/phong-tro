@@ -122,6 +122,8 @@ export const listings = app.table(
     longitude: doublePrecision("longitude"),
     status: listingStatus("status").notNull().default("pending"),
     rejectionReason: text("rejection_reason"),
+    /** Mỗi máy tính một lượt, không tính chủ trọ. */
+    viewCount: integer("view_count").notNull().default(0),
     isVerified: boolean("is_verified").notNull().default(false),
     isSample: boolean("is_sample").notNull().default(false),
     ...timestamps,

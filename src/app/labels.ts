@@ -1,13 +1,21 @@
 import type { UserRole } from "@/core/accounts/roles";
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
 import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
-import type { RoomType, SchoolType } from "@/core/listings/types";
+import type { ListingStatus, RoomType, SchoolType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
   room: "Phòng trọ",
   mini_apartment: "Căn hộ mini",
   dorm_bed: "Giường ở ghép",
   whole_house: "Nhà nguyên căn",
+};
+
+export const listingStatusLabels: Record<ListingStatus, string> = {
+  pending: "Chờ duyệt",
+  published: "Đang hiển thị",
+  rejected: "Bị từ chối",
+  rented: "Đã cho thuê",
+  hidden: "Đã ẩn",
 };
 
 export const feeLabels: Record<FeeType, string> = {

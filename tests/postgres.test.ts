@@ -1,4 +1,4 @@
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm, pointOf } from "@/core/geo";
@@ -8,18 +8,21 @@ import { newImageKey } from "@/core/listings/images";
 import type { NewListing } from "@/core/listings/ports";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { streetName } from "@/core/listings/streets";
-import { KITCHEN_CODES } from "@/core/listings/types";
+import { KITCHEN_CODES, type ListingStatus } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createReviewStore } from "@/infrastructure/postgres/review-store";
+import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -439,7 +442,68 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
 
       // Chưa duyệt thì không ai thấy. Duyệt rồi thì đủ ảnh, phí và tiện ích.
       expect(await repository.findPublishedById(listingId!)).toBeNull();
-      await db.update(listings).set({ status: "published" }).where(eq(listings.id, listingId!));
+
+      // Chủ trọ thấy tin của mình ở mọi trạng thái, người khác thì không.
+      const own = createOwnListingStore(db);
+      expect(await own.list(an)).toMatchObject([{ id: listingId, title: "Phòng chờ duyệt", status: "pending", coverImageKey: images[0] }]);
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "pending", detail: { houseNumber: "12/5", imageKeys: images } });
+      expect(await own.list(binh)).toEqual([]);
+      // Admin chỉ thấy tin thật đang chờ, dữ liệu mẫu chờ duyệt không lẫn vào.
+      const reviews = createReviewStore(db);
+      expect(await db.$count(listings, eq(listings.status, "pending"))).toBeGreaterThan(1);
+      expect(await reviews.listPending()).toMatchObject([{ id: listingId, landlordName: "An", coverImageKey: images[0] }]);
+      expect(await reviews.findPending(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, amenities: ["Wifi"] });
+      const [sample] = await db.select().from(listings).where(and(eq(listings.status, "pending"), eq(listings.isSample, true)));
+      expect(await reviews.findPending(sample!.id)).toBeNull();
+      expect(await reviews.findPending("sai-dinh-dang")).toBeNull();
+      expect(await own.find(binh, listingId!)).toBeNull();
+      expect(await own.find(an, "sai-dinh-dang")).toBeNull();
+      expect(await reviews.approve(sample!.id, sample!.updatedAt)).toBe(false);
+      expect(await reviews.approve("sai-dinh-dang", new Date())).toBe(false);
+      expect(await reviews.reject(sample!.id, sample!.updatedAt, "Ảnh mờ")).toBe(false);
+      expect(await reviews.reject("sai-dinh-dang", new Date(), "Ảnh mờ")).toBe(false);
+      // Từ chối thì lưu lý do, rời danh sách chờ và không ai duyệt hay từ chối lại được.
+      const seen = async () => (await reviews.findPending(listingId!))!.updatedAt;
+      const firstSeen = await seen();
+      expect(await reviews.reject(listingId!, new Date(Number.NaN), "Ảnh mờ")).toBe(false);
+      expect(await reviews.reject(listingId!, firstSeen, "Ảnh mờ")).toBe(true);
+      const [rejected] = await db.select().from(listings).where(eq(listings.id, listingId!));
+      expect(rejected).toMatchObject({ status: "rejected", rejectionReason: "Ảnh mờ" });
+      expect(await reviews.listPending()).toEqual([]);
+      expect(await repository.findPublishedById(listingId!)).toBeNull();
+      // Chỉ chủ tin đọc được lý do.
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "rejected", rejectionReason: "Ảnh mờ" });
+      expect(await own.find(binh, listingId!)).toBeNull();
+      expect(await reviews.reject(listingId!, rejected!.updatedAt, "Lý do khác")).toBe(false);
+      expect(await reviews.approve(listingId!, rejected!.updatedAt)).toBe(false);
+
+      // Chỉ chủ tin sửa được. Sửa xong thì chờ duyệt lại với nội dung mới, phần cũ được thay hết.
+      const edited: NewListing = { ...listing, title: "Phòng đã sửa", fees: [{ type: "electricity", unit: "per_kwh", amount: 3500 }], imageKeys: images.toReversed(), amenityCodes: [] };
+      expect(await own.update(binh, listingId!, edited, "pending")).toBe(false);
+      expect(await own.update(an, "sai-dinh-dang", edited, "pending")).toBe(false);
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "rejected", detail: { title: "Phòng chờ duyệt", imageKeys: images } });
+      // Không dùng đường "giữ nguyên hiển thị" để tự đưa tin bị từ chối lên được.
+      expect(await own.update(an, listingId!, edited, "published")).toBe(false);
+      expect(await own.update(an, listingId!, edited, "pending")).toBe(true);
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "pending", detail: { title: "Phòng đã sửa", fees: edited.fees, imageKeys: edited.imageKeys, amenities: [] } });
+      // Admin đang mở bản cũ thì không duyệt hay từ chối được bản mới chưa xem.
+      expect(await reviews.approve(listingId!, firstSeen)).toBe(false);
+      expect(await reviews.reject(listingId!, firstSeen, "Ảnh mờ")).toBe(false);
+      // Tin đã cho thuê thì không sửa được. Tin ẩn sửa được, nhưng không dùng việc sửa để tự hiện lại.
+      const setStatus = (status: ListingStatus) => db.update(listings).set({ status }).where(eq(listings.id, listingId!));
+      await setStatus("rented");
+      for (const status of ["pending", "hidden", "published"] as const) expect(await own.update(an, listingId!, listing, status)).toBe(false);
+      await setStatus("hidden");
+      expect(await own.update(an, listingId!, listing, "published")).toBe(false);
+      expect(await own.update(an, listingId!, listing, "hidden")).toBe(true);
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "hidden" });
+      await db.update(listings).set({ status: "pending", rejectionReason: "Cũ" }).where(eq(listings.id, listingId!));
+      expect(await own.update(an, listingId!, listing, "pending")).toBe(true);
+      const latest = await seen();
+      // Tin chờ duyệt lại thì không hiện lý do cũ.
+      expect(await own.find(an, listingId!)).toMatchObject({ status: "pending", rejectionReason: null });
+      expect((await Promise.all([reviews.approve(listingId!, latest), reviews.approve(listingId!, latest)])).toSorted()).toEqual([false, true]);
+      expect(await reviews.listPending()).toEqual([]);
       expect(await repository.findPublishedById(listingId!)).toMatchObject({ houseNumber: "12/5", imageKeys: images, fees: listing.fees, amenities: ["Wifi"], latitude: null, longitude: null });
       // Tin chưa có vị trí vẫn tìm thấy theo khu vực, nhưng không nằm trong bán kính của trường nào.
       const ids = async (filters: Partial<ListingFilters>) => (await repository.findPublished({ filters: { ...NO_FILTERS, ...filters }, limit: 2000, offset: 0 })).map((row) => row.id);
@@ -455,6 +519,63 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await drafts.count(binh)).toBe(2);
       await drafts.remove(binh, id);
       expect((await drafts.list(binh)).map((row) => row.id)).toEqual([newer]);
+    });
+  });
+
+  describe("quản lý tin đã gửi", () => {
+    const own = createOwnListingStore(db);
+    let an: string, binh: string;
+    const add = async (ownerId: string, title: string, status: ListingStatus = "published") => {
+      const [row] = await db.insert(listings).values({
+        ownerId, title, status, description: "Mô tả", roomType: "room", monthlyRent: 3_000_000, areaSqm: 20, maxOccupants: 2, street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "",
+      }).returning();
+      return row!.id;
+    };
+    beforeAll(async () => {
+      const people = await db.insert(profiles).values(["An", "Bình"].map((fullName) => ({ fullName, role: "landlord" as const }))).returning();
+      [an, binh] = people.map(({ id }) => id) as [string, string];
+    });
+    afterAll(() => db.delete(profiles).where(eq(profiles.isSample, false)));
+
+    test("đổi trạng thái: chỉ chủ tin, và chỉ từ trạng thái cho phép", async () => {
+      const id = await add(an, "Đổi trạng thái");
+      expect(await own.changeStatus(binh, id, ["published"], "hidden")).toBe(false);
+      expect(await own.changeStatus(an, "sai-dinh-dang", ["published"], "hidden")).toBe(false);
+      expect(await repository.findPublishedById(id)).not.toBeNull();
+      expect(await own.changeStatus(an, id, ["published"], "hidden")).toBe(true);
+      expect(await repository.findPublishedById(id)).toBeNull();
+      expect(await own.changeStatus(an, id, ["published"], "hidden")).toBe(false);
+      expect(await own.changeStatus(an, id, ["hidden"], "published")).toBe(true);
+      expect(await repository.findPublishedById(id)).not.toBeNull();
+    });
+
+    test("đếm lượt xem: không tính chủ tin và tin đang ẩn, không đổi ngày cập nhật", async () => {
+      const views = createViewCounter(db);
+      const [id, hidden] = [await add(an, "Đếm lượt xem"), await add(an, "Đang ẩn", "hidden")];
+      const before = (await own.find(an, id))!.detail.updatedAt;
+      await Promise.all([views.add(id, null), views.add(id, null), views.add(id, binh), views.add(id, an), views.add(hidden, null), views.add("sai-dinh-dang", null)]);
+      const counts = new Map((await own.list(an)).map((row) => [row.id, row.viewCount]));
+      expect([counts.get(id), counts.get(hidden)]).toEqual([3, 0]);
+      expect((await own.find(an, id))!.detail.updatedAt).toEqual(before);
+    });
+
+    test("tin khác của cùng chủ trọ: chỉ tin đang hiển thị, không gồm tin đang xem", async () => {
+      const current = await add(binh, "Đang xem");
+      const [other] = [await add(binh, "Tin khác"), await add(binh, "Chờ duyệt", "pending"), await add(binh, "Đang ẩn", "hidden"), await add(an, "Của An")];
+      expect((await repository.findBySameLandlord({ id: current, limit: 6 })).map(({ id }) => id)).toEqual([other]);
+      expect(await repository.findBySameLandlord({ id: current, limit: 0 })).toEqual([]);
+      expect(await repository.findBySameLandlord({ id: "sai-dinh-dang", limit: 6 })).toEqual([]);
+    });
+
+    test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
+      const id = await add(an, "Sắp xóa");
+      await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));
+      expect(await own.remove(binh, id)).toEqual([]);
+      expect(await own.remove(an, "sai-dinh-dang")).toEqual([]);
+      expect(await own.find(an, id)).not.toBeNull();
+      expect((await own.remove(an, id)).toSorted()).toEqual(["anh-0", "anh-1"]);
+      expect(await own.find(an, id)).toBeNull();
+      expect(await db.$count(listingImages, eq(listingImages.listingId, id))).toBe(0);
     });
   });
 

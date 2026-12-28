@@ -9,7 +9,7 @@ import { getContainer, getDrafts, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 
 export interface DraftState {
-  outcome?: "saved" | "not_found" | "too_many" | "failed";
+  outcome?: "saved" | "not_found" | "too_many" | "failed" | "not_ready" | "incomplete";
 }
 
 export interface SaveRequest {

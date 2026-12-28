@@ -35,10 +35,18 @@ test("nháp của người khác coi như không có, quá nhiều nháp thì d�
   expect(await saveDraft({ drafts: fake({ count: MAX_DRAFTS }), removeImages }, landlord, null, EMPTY_DRAFT)).toEqual({ status: "too_many" });
 });
 
-test("người thuê, admin và khách không lưu được", async () => {
+test("admin đăng tin được như chủ trọ, nhưng không sửa được nháp của người khác", async () => {
+  const admin = { id: "ad", role: "admin" as const };
+  const drafts = fake();
+  expect(await saveDraft({ drafts, removeImages }, admin, null, EMPTY_DRAFT)).toEqual({ status: "saved", id: "moi" });
+  expect(drafts.create).toHaveBeenCalledWith("ad", EMPTY_DRAFT);
+  expect(await saveDraft({ drafts: fake({ owned: false }), removeImages }, admin, "cua-binh", EMPTY_DRAFT)).toEqual({ status: "not_found" });
+});
+
+test("người thuê và khách không lưu được", async () => {
   const drafts = fake();
   expect(await saveDraft({ drafts, removeImages }, null, null, EMPTY_DRAFT)).toEqual({ status: "sign_in" });
-  for (const role of ["renter", "admin"] as const) expect(await saveDraft({ drafts, removeImages }, { id: "x", role }, "cu", EMPTY_DRAFT)).toEqual({ status: "wrong_role" });
+  expect(await saveDraft({ drafts, removeImages }, { id: "x", role: "renter" }, "cu", EMPTY_DRAFT)).toEqual({ status: "wrong_role" });
   expect(drafts.create).not.toHaveBeenCalled();
   expect(drafts.update).not.toHaveBeenCalled();
 });

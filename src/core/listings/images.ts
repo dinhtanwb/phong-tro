@@ -8,6 +8,8 @@ const KEY = new RegExp(`^tin/(${UUID})/${UUID}\\.(?:jpg|png|webp)$`);
 
 /** Khóa ảnh gồm id người tải lên, nên biết ngay ảnh của ai mà không cần tra thêm bảng. */
 export const newImageKey = (ownerId: string, type: ImageType) => `tin/${ownerId}/${crypto.randomUUID()}.${EXTENSIONS[type]}`;
+/** Khóa mới cho bản chép của một ảnh, giữ nguyên đuôi tệp. */
+export const copiedImageKey = (ownerId: string, key: string) => `tin/${ownerId}/${crypto.randomUUID()}${key.slice(key.lastIndexOf("."))}`;
 export const isImageKey = (value: string) => KEY.test(value);
 export const isOwnImage = (ownerId: string, key: string) => KEY.exec(key)?.[1] === ownerId;
 

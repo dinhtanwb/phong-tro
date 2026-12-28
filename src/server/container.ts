@@ -9,6 +9,9 @@ import { createConsoleMailer, createSmtpMailer } from "@/infrastructure/email/sm
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
+import { createReviewStore } from "@/infrastructure/postgres/review-store";
+import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import type { ImageStorage, RemoveImages } from "@/core/listings/ports";
 import { createLocalStorage } from "@/infrastructure/storage/local-storage";
@@ -76,6 +79,12 @@ export function getMailer(): Mailer {
   if (NODE_ENV === "production") throw new Error("Thiếu SMTP_URL hoặc MAIL_FROM. Xem .env.example.");
   return (mailer = createConsoleMailer());
 }
+
+export const getOwnListings = () => createOwnListingStore(getDatabase());
+
+export const getViewCounter = () => createViewCounter(getDatabase());
+
+export const getReviews = () => createReviewStore(getDatabase());
 
 export const getDrafts = () => createListingDraftStore(getDatabase());
 

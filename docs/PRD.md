@@ -17,7 +17,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 |---|---|
 | Người thuê (sinh viên, người đi làm) | Tìm phòng vừa túi tiền, gần chỗ học/làm, không bị lừa |
 | Chủ trọ | Đăng tin nhanh, có người liên hệ, dễ báo hết phòng |
-| Admin | Duyệt tin, xử lý báo cáo |
+| Admin | Duyệt tin, xử lý báo cáo. Đăng tin được như chủ trọ |
 
 ## 3. Phạm vi
 
@@ -71,7 +71,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tin mới ở trạng thái "Chờ duyệt".
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
   - Chủ trọ chỉ sửa được tin của mình.
-  - Sửa giá, địa chỉ hoặc ảnh thì tin phải duyệt lại.
+  - Sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy thì tin phải duyệt lại. Sửa chỗ khác thì tin vẫn hiển thị.
 
 ### Epic 5: Admin
 - **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.

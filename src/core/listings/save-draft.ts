@@ -1,5 +1,6 @@
 import { checkAccess } from "../accounts/access";
 import type { CurrentUser } from "../accounts/ports";
+import { LISTING_ROLES } from "../accounts/roles";
 import type { DraftValues } from "./draft";
 import { isOwnImage } from "./images";
 import type { ListingDraftStore, RemoveImages } from "./ports";
@@ -16,7 +17,7 @@ export async function saveDraft(
   id: string | null,
   input: DraftValues,
 ): Promise<SaveDraftResult> {
-  const access = checkAccess(actor, ["landlord"]);
+  const access = checkAccess(actor, LISTING_ROLES);
   if (!actor || access !== "ok") return { status: access === "wrong_role" ? "wrong_role" : "sign_in" };
   // Không cho gắn ảnh của người khác vào tin của mình.
   const values = { ...input, images: input.images.filter((key) => isOwnImage(actor.id, key)) };

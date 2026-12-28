@@ -53,6 +53,12 @@ export type ListingSummary = {
   coverImageKey: string | null;
 };
 
+/** Một dòng trong danh sách tin của chủ trọ. */
+export type OwnListing = Pick<ListingSummary, "id" | "title" | "monthlyRent" | "street" | "ward" | "coverImageKey" | "createdAt"> & { status: ListingStatus; viewCount: number };
+
+/** Một dòng trong danh sách tin chờ admin duyệt. */
+export type PendingListing = Omit<OwnListing, "status" | "viewCount"> & { landlordName: string };
+
 export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;
   /** Số nhà, hẻm. Trống nếu chủ trọ không ghi. */

@@ -1,4 +1,4 @@
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { isImageKey } from "../../core/listings/images";
 import type { ImageStorage } from "../../core/listings/ports";
@@ -15,6 +15,11 @@ export function createLocalStorage(folder: string): ImageStorage & { read(key: s
       const path = pathOf(key);
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, bytes);
+    },
+    async copy(from, to) {
+      const path = pathOf(to);
+      await mkdir(dirname(path), { recursive: true });
+      await copyFile(pathOf(from), path);
     },
     async remove(key) {
       await rm(pathOf(key), { force: true });

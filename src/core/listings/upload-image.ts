@@ -1,5 +1,6 @@
 import { checkAccess } from "../accounts/access";
 import type { CurrentUser, RateLimiter } from "../accounts/ports";
+import { LISTING_ROLES } from "../accounts/roles";
 import { takeAttempt, type RateRule } from "../accounts/rate-limit";
 import { detectImageType, MAX_IMAGE_BYTES, newImageKey } from "./images";
 import type { ImageStorage } from "./ports";
@@ -15,7 +16,7 @@ export async function uploadImage(
   actor: Pick<CurrentUser, "id" | "role"> | null,
   bytes: Uint8Array<ArrayBuffer>,
 ): Promise<UploadResult> {
-  const access = checkAccess(actor, ["landlord"]);
+  const access = checkAccess(actor, LISTING_ROLES);
   if (!actor || access !== "ok") return { ok: false, error: access === "wrong_role" ? "wrong_role" : "sign_in" };
   if (bytes.length > MAX_IMAGE_BYTES) return { ok: false, error: "too_large" };
   const type = detectImageType(bytes);
