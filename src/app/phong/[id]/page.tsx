@@ -103,7 +103,11 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
 }
 
 async function SimilarListings({ listing }: { listing: ListingDetailData }) {
-  const items = await getSimilarListings(getContainer(), listing);
+  // Phần phụ của trang: tải lỗi thì ẩn đi, không làm hỏng thông tin chính.
+  const items = await getSimilarListings(getContainer(), listing).catch((error: unknown) => {
+    console.error("Không tải được phòng tương tự:", error);
+    return [];
+  });
   if (items.length === 0) return null;
   return (
     <section className="mt-12 border-t border-line pt-8">
