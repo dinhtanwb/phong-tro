@@ -12,6 +12,7 @@ test("tìm tên đã nhập trong danh mục đường của phường", () => {
   const names = ["Lý Thường Kiệt", "Đường số 5"];
   expect(findStreet(names, " đường lý thường kiệt")).toBe("Lý Thường Kiệt");
   expect(findStreet(names, "Đường số 5")).toBe("Đường số 5");
+  expect(findStreet(["Đường 3 Tháng 2"], "3 tháng 2")).toBe("Đường 3 Tháng 2");
   expect(findStreet(names, "Lý Thường")).toBeUndefined();
   expect(findStreet(names, "")).toBeUndefined();
 });

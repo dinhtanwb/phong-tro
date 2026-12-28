@@ -8,8 +8,9 @@ export const streetName = (street: string) => street.normalize("NFC").trim().rep
 
 /** Tên trong danh mục ứng với tên đã nhập, không phân biệt hoa thường và chữ "Đường" ở đầu. */
 export function findStreet(streets: readonly string[], typed: string): string | undefined {
-  const key = streetName(typed).toLocaleLowerCase("vi");
-  return streets.find((name) => streetName(name).toLocaleLowerCase("vi") === key);
+  const keyOf = (name: string) => name.normalize("NFC").trim().toLocaleLowerCase("vi").replace(/^đường\s+/u, "");
+  const key = keyOf(typed);
+  return streets.find((name) => keyOf(name) === key);
 }
 
 /** Chưa chọn khu vực: các đường đang có phòng, xếp theo khu vực. Đã chọn: mọi đường của khu vực đó, đường có phòng lên trước. */
