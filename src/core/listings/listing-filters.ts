@@ -1,9 +1,15 @@
 import { isKitchenCode, KITCHEN_CODES, ROOM_TYPES, type KitchenCode, type RoomType } from "./types";
 
 /** Giá trị đầu là mặc định và không ghi lên URL. */
-export const SORTS = ["gia_giam", "gia_tang", "moi_nhat"] as const;
+export const SORTS = ["gia_giam", "gia_tang", "moi_nhat", "gan_truong"] as const;
 export type ListingSort = (typeof SORTS)[number];
 const DEFAULT_SORT: ListingSort = SORTS[0];
+
+/** Chọn trường thì xếp gần trước. Bỏ trường thì không còn xếp theo khoảng cách được nữa. */
+export function withUniversity(filters: ListingFilters, university: string | undefined): ListingFilters {
+  const sort = university ? "gan_truong" : filters.sort === "gan_truong" ? DEFAULT_SORT : filters.sort;
+  return { ...filters, university, sort };
+}
 
 export type ListingFilters = {
   /** Thứ tự kết quả. Không phải điều kiện lọc nên không nằm trong FilterGroup. */
@@ -69,12 +75,14 @@ export function parseFilters(params: RawParams): ListingFilters {
   const types = list(params.loai);
   const bedrooms = list(params.pn);
   const kitchens = list(params.bep);
+  const university = typeof params.truong === "string" && /^[a-z0-9_]{1,40}$/.test(params.truong) ? params.truong : undefined;
+  const sort = SORTS.find((value) => value === params.sap_xep) ?? DEFAULT_SORT;
   return {
-    sort: SORTS.find((sort) => sort === params.sap_xep) ?? DEFAULT_SORT,
+    sort: sort === "gan_truong" && !university ? DEFAULT_SORT : sort,
     keyword: cleanKeyword(params.tu_khoa),
     // PostgreSQL không nhận ký tự \0 trong chuỗi.
     area: area && area.length <= 100 && !area.includes("\0") ? area : undefined,
-    university: typeof params.truong === "string" && /^[a-z0-9_]{1,40}$/.test(params.truong) ? params.truong : undefined,
+    university,
     minRent,
     maxRent,
     minSize,
@@ -127,7 +135,7 @@ export function withoutGroup(filters: ListingFilters, group: FilterGroup): Listi
   switch (group) {
     case "keyword": return { ...filters, keyword: undefined };
     case "area": return { ...filters, area: undefined };
-    case "university": return { ...filters, university: undefined };
+    case "university": return withUniversity(filters, undefined);
     case "bedrooms": return { ...filters, bedrooms: [] };
     case "rent": return { ...filters, minRent: undefined, maxRent: undefined };
     case "size": return { ...filters, minSize: undefined, maxSize: undefined };

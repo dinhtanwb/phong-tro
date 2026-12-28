@@ -29,6 +29,7 @@ export const sortLabels: Record<ListingSort, string> = {
   gia_giam: "Giá giảm dần",
   gia_tang: "Giá tăng dần",
   moi_nhat: "Mới nhất",
+  gan_truong: "Gần trường nhất",
 };
 
 const numberFormat = new Intl.NumberFormat("vi-VN");

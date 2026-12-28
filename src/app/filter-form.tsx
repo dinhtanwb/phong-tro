@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { FilterOptions } from "@/core/listings/get-filter-options";
-import { BEDROOM_CHOICES, SORTS, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { BEDROOM_CHOICES, SORTS, toQuery, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
 import { ROOM_TYPES } from "@/core/listings/types";
 import { formatMillion, formatSize, roomTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
@@ -98,7 +98,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
         <label className="min-w-0 text-sm font-medium">
           Gần trường
           <select
-            name="truong" value={draft.university ?? ""} onChange={(event) => update({ university: event.target.value || undefined })}
+            name="truong" value={draft.university ?? ""} onChange={(event) => update(withUniversity(draft, event.target.value || undefined))}
             className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
           >
             <option value="">Không chọn trường</option>
@@ -154,7 +154,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             onChange={(event) => update({ sort: SORTS.find((sort) => sort === event.target.value) })}
             className="h-12 flex-1 rounded-lg border border-line bg-white px-3 text-base text-ink"
           >
-            {SORTS.map((sort) => <option key={sort} value={sort}>{sortLabels[sort]}</option>)}
+            {SORTS.filter((sort) => sort !== "gan_truong" || draft.university).map((sort) => <option key={sort} value={sort}>{sortLabels[sort]}</option>)}
           </select>
         </label>
       </div>

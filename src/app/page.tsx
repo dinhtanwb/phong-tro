@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter-options";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
-  activeGroups, DEFAULT_RADIUS_KM, NO_FILTERS, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
+  activeGroups, DEFAULT_RADIUS_KM, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
@@ -23,6 +23,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   ]);
   const groups = activeGroups(filters);
   const isFiltered = groups.length > 0;
+  const withoutFilters = groups.reduce(withoutGroup, filters);
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
@@ -50,7 +51,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </li>
           ))}
           <li>
-            <Link href={listHref({ ...NO_FILTERS, sort: filters.sort })} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
+            <Link href={listHref(withoutFilters)} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
               Xóa hết
             </Link>
           </li>
@@ -117,7 +118,7 @@ function NoResults({ filters, options, suggestions }: {
     return (
       <p className="mt-6">
         Bỏ một điều kiện vẫn chưa có phòng.{" "}
-        <Link href={listHref({ ...NO_FILTERS, sort: filters.sort })} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
+        <Link href={listHref(activeGroups(filters).reduce(withoutGroup, filters))} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
       </p>
     );
   }

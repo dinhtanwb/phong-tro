@@ -3,7 +3,7 @@ import { getFilterOptions } from "@/core/listings/get-filter-options";
 import { getListingDetail } from "@/core/listings/get-listing-detail";
 import { getListingsByIds } from "@/core/listings/get-listings-by-ids";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
-import { NO_FILTERS, parseFilters, toQuery, type ListingFilters } from "@/core/listings/listing-filters";
+import { NO_FILTERS, parseFilters, toQuery, withoutGroup, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
 import { toCardData } from "@/core/listings/listing-card-data";
 import type { ListingRepository } from "@/core/listings/ports";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
@@ -171,4 +171,12 @@ test("từ khóa: gọn khoảng trắng, URL không đổi khi đang gõ dấu 
   expect(parseFilters({ tu_khoa: "   " }).keyword).toBeUndefined();
   expect(toQuery({ ...NO_FILTERS, keyword: "wifi " })).toBe(toQuery({ ...NO_FILTERS, keyword: "wifi" }));
   expect(toQuery({ ...NO_FILTERS, keyword: " " })).toBe("");
+});
+
+test("xếp theo khoảng cách chỉ có nghĩa khi đã chọn trường", () => {
+  expect(parseFilters({ sap_xep: "gan_truong" }).sort).toBe("gia_giam");
+  expect(parseFilters({ sap_xep: "gan_truong", truong: "uit" }).sort).toBe("gan_truong");
+  const chosen = withUniversity({ ...NO_FILTERS, sort: "gia_tang" }, "uit");
+  expect(chosen).toMatchObject({ university: "uit", sort: "gan_truong" });
+  expect(withoutGroup(chosen, "university")).toEqual(NO_FILTERS);
 });

@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
-import { DEFAULT_RADIUS_KM, type ListingFilters, type ListingSort } from "../../core/listings/listing-filters";
+import { DEFAULT_RADIUS_KM, type ListingFilters } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import { searchWords, stripAccents } from "../../core/text";
 import type { Database } from "./client";
@@ -34,11 +34,14 @@ const distanceTo = (university: string) => sql<number | null>`(
   ))) from ${universities} u where u.code = ${university}
 )`;
 
-const orderFor: Record<ListingSort, SQL[]> = {
-  gia_giam: [desc(listings.monthlyRent)],
-  gia_tang: [asc(listings.monthlyRent)],
-  moi_nhat: [],
-};
+function orderFor({ sort, university }: ListingFilters): SQL[] {
+  switch (sort) {
+    case "gia_giam": return [desc(listings.monthlyRent)];
+    case "gia_tang": return [asc(listings.monthlyRent)];
+    case "moi_nhat": return [];
+    case "gan_truong": return university ? [asc(distanceTo(university))] : [];
+  }
+}
 
 const baseColumns = {
   id: listings.id,
@@ -105,7 +108,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
     findPublished({ filters, limit, offset }) {
       return selectSummaries()
         .where(matches(filters))
-        .orderBy(...orderFor[filters.sort], desc(listings.createdAt), desc(listings.id))
+        .orderBy(...orderFor(filters), desc(listings.createdAt), desc(listings.id))
         .limit(limit)
         .offset(offset);
     },

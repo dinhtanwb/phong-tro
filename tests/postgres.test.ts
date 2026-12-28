@@ -92,6 +92,15 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const hcmut = (await repository.findUniversities()).find((u) => u.code === "hcmut")!;
       await expectSame({ university: "hcmut" }, (r) => distanceKm(r, hcmut) <= DEFAULT_RADIUS_KM);
     });
+    test("xếp gần trường trước", async () => {
+      const [uit, all] = await Promise.all([
+        repository.findUniversities().then((list) => list.find((u) => u.code === "uit")!), db.select().from(listings),
+      ]);
+      const rows = await repository.findPublished({ filters: { ...NO_FILTERS, university: "uit", sort: "gan_truong" }, limit: 100, offset: 0 });
+      const distances = rows.map((r) => distanceKm(all.find((l) => l.id === r.id)!, uit));
+      expect(distances.length).toBeGreaterThan(3);
+      expect(distances).toEqual(distances.toSorted((a, b) => a - b));
+    });
     test("trường không tồn tại thì không có phòng", async () => {
       expect(await repository.countPublished({ ...NO_FILTERS, university: "khong_co" })).toBe(0);
     });
