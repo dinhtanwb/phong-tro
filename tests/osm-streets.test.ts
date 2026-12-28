@@ -14,7 +14,7 @@ test.each([
 ])("làm sạch tên đường: %s", (raw, expected) => expect(cleanStreet(raw)).toBe(expected));
 
 test.each([
-  ["Duong so 2", "Đường số 2"], ["Đướng Sồ 18", "Đường số 18"], ["Đương Số 57 - TML", "Đường số 57 - TML"], ["Sô 15", "Đường số 15"], ["Dường D4", "D4"], ["Dường B", "B"], ["Duong So 7 TM-TX", "Đường số 7 TM-TX"],
+  ["Duong so 2", "Đường số 2"], ["Đướng Sồ 18", "Đường số 18"], ["Đương Số 57 - TML", "Đường số 57 - TML"], ["Sô 15", "Đường số 15"], ["Dường D4", "D4"], ["Dường B", null], ["Đường D", null], ["Đường D2", "D2"], ["Duong So 7 TM-TX", "Đường số 7 TM-TX"],
   ["Dương Bá Trạc", "Dương Bá Trạc"], ["Đường Dương Văn Mạnh", "Dương Văn Mạnh"],
   ["Road Number 2A", "Đường số 2A"], ["Pasteur Avenue", "Pasteur"], ["RAI _65_HCM_032", null], ["Orchard Garden access road", null],
   ["3 tháng 2", "Đường 3 Tháng 2"], ["Ba Tháng Hai", "Đường 3 Tháng 2"], ["Đường Cách Mạng Tháng 8", "Cách Mạng Tháng Tám"],

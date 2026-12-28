@@ -38,6 +38,8 @@ export function cleanStreet(raw: string, isBridge = false): string | null {
   if (text.length < 2 || text.length > 60 || /[;/]/.test(text) || NOT_STREETS.test(text) || NOT_NAMES.test(text) || HOUSE_NUMBER.test(text) || (isBridge && /^cầu /iu.test(text))) return null;
   // Cùng một đường, bản đồ ghi khi thì "Số 5", khi thì "Đường Số 5".
   const plain = streetName(text);
+  // "Đường D", "Đường N": tên tạm trong khu dân cư, không đủ để tìm ra địa chỉ.
+  if (/^\p{L}$/u.test(plain)) return null;
   const name = (FIXES.get(plain.toLowerCase()) ?? plain).replace(/^(?:đường )?số (?=\d)/iu, "Đường số ").replace(/^(?:đường )?(\d+) tháng (?=\d+$)/iu, "Đường $1 Tháng ").replace(/^(quốc|tỉnh|hương) lộ/iu, (road) => road.charAt(0).toUpperCase() + road.slice(1).toLowerCase());
   return name.charAt(0).toLocaleUpperCase("vi") + name.slice(1);
 }
