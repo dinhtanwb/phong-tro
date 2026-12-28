@@ -3,7 +3,7 @@ import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { distanceKm } from "@/core/geo";
 import { FEE_TYPES } from "@/core/listings/fees";
-import { DEFAULT_RADIUS_KM, NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
+import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
 import { KITCHEN_CODES } from "@/core/listings/types";
 import { searchWords } from "@/core/text";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
@@ -90,7 +90,8 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     });
     test("gần trường: khớp với cách tính trong core", async () => {
       const hcmut = (await repository.findUniversities()).find((u) => u.code === "hcmut")!;
-      await expectSame({ university: "hcmut" }, (r) => distanceKm(r, hcmut) <= DEFAULT_RADIUS_KM);
+      await expectSame({ university: "hcmut" }, (r) => distanceKm(r, hcmut) <= 3);
+      await expectSame({ university: "hcmut", radiusKm: 5 }, (r) => distanceKm(r, hcmut) <= 5);
     });
     test("xếp gần trường trước", async () => {
       const [uit, all] = await Promise.all([

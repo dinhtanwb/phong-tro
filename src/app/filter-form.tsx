@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import type { FilterOptions } from "@/core/listings/get-filter-options";
-import { BEDROOM_CHOICES, SORTS, toQuery, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
+import { BEDROOM_CHOICES, RADIUS_CHOICES, SORTS, toQuery, withUniversity, type ListingFilters } from "@/core/listings/listing-filters";
 import { ROOM_TYPES } from "@/core/listings/types";
 import { formatMillion, formatSize, roomTypeLabels, sortLabels } from "./labels";
 import { RangeSlider } from "./range-slider";
@@ -105,6 +105,17 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             {options.universities.map(({ code, name, campus }) => <option key={code} value={code}>{name} ({campus})</option>)}
           </select>
         </label>
+        {draft.university && (
+          <label className="min-w-0 text-sm font-medium">
+            Cách trường tối đa
+            <select
+              name="ban_kinh" value={draft.radiusKm} onChange={(event) => update({ radiusKm: Number(event.target.value) })}
+              className="mt-1 h-12 w-full rounded-lg border border-line bg-white px-3 text-base text-ink"
+            >
+              {RADIUS_CHOICES.map((km) => <option key={km} value={km}>{km} km</option>)}
+            </select>
+          </label>
+        )}
         <Checkboxes
           inline legend="Số phòng ngủ" name="pn" selected={draft.bedrooms} onChange={(bedrooms) => update({ bedrooms })}
           choices={BEDROOM_CHOICES.map((n) => ({ value: n, label: `${n} PN` }))}

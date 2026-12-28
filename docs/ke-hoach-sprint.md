@@ -70,7 +70,7 @@
 - [x] **S1-30** Chọn trường đại học để tìm phòng gần đó
 - [x] **S1-31** Sắp xếp theo khoảng cách tới trường
 - [x] **S1-32** Hiện khoảng cách đường chim bay trên từng phòng
-- [ ] **S1-33** Lọc theo bán kính quanh trường +
+- [x] **S1-33** Lọc theo bán kính quanh trường +
 - [ ] **S1-34** Bản đồ kết quả
 - [ ] **S1-35** Bấm ghim trên bản đồ để xem tóm tắt
 - [ ] **S1-36** Chuyển qua lại giữa danh sách và bản đồ

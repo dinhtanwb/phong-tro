@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter-options";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
-  activeGroups, DEFAULT_RADIUS_KM, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
+  activeGroups, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
@@ -98,7 +98,7 @@ function describe(group: FilterGroup, filters: ListingFilters, options: FilterOp
     case "area": return filters.area ?? "";
     case "university": {
       const name = options.universities.find((u) => u.code === filters.university)?.name ?? "trường đã chọn";
-      return `Cách ${name} tối đa ${DEFAULT_RADIUS_KM} km`;
+      return `Cách ${name} tối đa ${filters.radiusKm} km`;
     }
     case "bedrooms": return filters.bedrooms.map((n) => `${n} PN`).join(" hoặc ");
     case "rent": return `Giá ${describeRange(filters.minRent, filters.maxRent, formatMillion)}`;

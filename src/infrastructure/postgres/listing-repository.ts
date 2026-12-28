@@ -1,5 +1,5 @@
 import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
-import { DEFAULT_RADIUS_KM, type ListingFilters } from "../../core/listings/listing-filters";
+import type { ListingFilters } from "../../core/listings/listing-filters";
 import type { ListingRepository } from "../../core/listings/ports";
 import { searchWords, stripAccents } from "../../core/text";
 import type { Database } from "./client";
@@ -63,7 +63,7 @@ export function createPostgresListingRepository(db: Database): ListingRepository
       isPublished,
       f.keyword === undefined ? undefined : matchesKeyword(f.keyword),
       f.area === undefined ? undefined : eq(listings.ward, f.area),
-      f.university === undefined ? undefined : lte(distanceTo(f.university), DEFAULT_RADIUS_KM),
+      f.university === undefined ? undefined : lte(distanceTo(f.university), f.radiusKm),
       f.minRent === undefined ? undefined : gte(listings.monthlyRent, f.minRent),
       f.maxRent === undefined ? undefined : lte(listings.monthlyRent, f.maxRent),
       f.minSize === undefined ? undefined : gte(listings.areaSqm, f.minSize),

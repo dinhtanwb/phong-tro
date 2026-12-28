@@ -8,7 +8,7 @@ const DEFAULT_SORT: ListingSort = SORTS[0];
 /** Chọn trường thì xếp gần trước. Bỏ trường thì không còn xếp theo khoảng cách được nữa. */
 export function withUniversity(filters: ListingFilters, university: string | undefined): ListingFilters {
   const sort = university ? "gan_truong" : filters.sort === "gan_truong" ? DEFAULT_SORT : filters.sort;
-  return { ...filters, university, sort };
+  return { ...filters, university, sort, radiusKm: university ? filters.radiusKm : DEFAULT_RADIUS_KM };
 }
 
 export type ListingFilters = {
@@ -18,8 +18,10 @@ export type ListingFilters = {
   keyword?: string;
   /** Tên phường, xã, đặc khu hiện hành. */
   area?: string;
-  /** Mã trường. Chỉ lấy phòng trong bán kính DEFAULT_RADIUS_KM, tính theo đường chim bay. */
+  /** Mã trường. Chỉ lấy phòng trong bán kính radiusKm, tính theo đường chim bay. */
   university?: string;
+  /** Chỉ có tác dụng khi đã chọn trường. */
+  radiusKm: number;
   minRent?: number;
   maxRent?: number;
   minSize?: number;
@@ -37,9 +39,11 @@ export type ListingFilters = {
 /** Mỗi nhóm được hiện và bỏ đi như một điều kiện. */
 export type FilterGroup = "keyword" | "area" | "university" | "bedrooms" | "rent" | "size" | "roomTypes" | "kitchens" | "amenities";
 
-export const NO_FILTERS: ListingFilters = { sort: DEFAULT_SORT, bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
+export const RADIUS_CHOICES = [1, 2, 3, 5, 10];
+const DEFAULT_RADIUS_KM = 3;
 
-export const DEFAULT_RADIUS_KM = 3;
+export const NO_FILTERS: ListingFilters = { sort: DEFAULT_SORT, radiusKm: DEFAULT_RADIUS_KM, bedrooms: [], roomTypes: [], kitchens: [], amenities: [] };
+
 export const BEDROOM_CHOICES = [1, 2, 3];
 
 // Nằm trong giới hạn kiểu integer và smallint, để số quá lớn trên URL không gây lỗi cơ sở dữ liệu.
@@ -83,6 +87,7 @@ export function parseFilters(params: RawParams): ListingFilters {
     // PostgreSQL không nhận ký tự \0 trong chuỗi.
     area: area && area.length <= 100 && !area.includes("\0") ? area : undefined,
     university,
+    radiusKm: (university && RADIUS_CHOICES.find((km) => String(km) === params.ban_kinh)) || DEFAULT_RADIUS_KM,
     minRent,
     maxRent,
     minSize,
@@ -103,6 +108,7 @@ export function toQuery(filters: ListingFilters, page = 1): string {
   add("tu_khoa", cleanKeyword(filters.keyword));
   add("khu_vuc", filters.area);
   add("truong", filters.university);
+  if (filters.university && filters.radiusKm !== DEFAULT_RADIUS_KM) add("ban_kinh", filters.radiusKm);
   filters.bedrooms.forEach((n) => add("pn", n));
   add("gia_tu", filters.minRent);
   add("gia_den", filters.maxRent);

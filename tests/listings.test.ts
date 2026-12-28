@@ -85,7 +85,7 @@ test("đọc bộ lọc từ URL rồi ghi lại ra đúng URL cũ", () => {
     loai: ["room", "dorm_bed"], bep: ["kitchen_private", "x"], tien_ich: ["wifi", "kitchen_shared"],
   });
   expect(filters).toEqual({
-    sort: "gia_giam", area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
+    sort: "gia_giam", radiusKm: 3, area: "Phường Diên Hồng", bedrooms: [1, 3], minRent: 2_000_000, maxRent: 4_000_000, minSize: 15, maxSize: 25,
     roomTypes: ["room", "dorm_bed"], kitchens: ["kitchen_private"], amenities: ["wifi"],
   });
   const query = new URLSearchParams(toQuery(filters, 2));
@@ -179,4 +179,11 @@ test("xếp theo khoảng cách chỉ có nghĩa khi đã chọn trường", () 
   const chosen = withUniversity({ ...NO_FILTERS, sort: "gia_tang" }, "uit");
   expect(chosen).toMatchObject({ university: "uit", sort: "gan_truong" });
   expect(withoutGroup(chosen, "university")).toEqual(NO_FILTERS);
+});
+
+test("bán kính chỉ nhận mức có sẵn và chỉ khi đã chọn trường", () => {
+  expect(parseFilters({ truong: "uit", ban_kinh: "5" }).radiusKm).toBe(5);
+  expect(parseFilters({ truong: "uit", ban_kinh: "999" }).radiusKm).toBe(3);
+  expect(parseFilters({ ban_kinh: "5" }).radiusKm).toBe(3);
+  expect(toQuery(parseFilters({ truong: "uit", ban_kinh: "5" }))).toBe("truong=uit&ban_kinh=5");
 });
