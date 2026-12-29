@@ -24,6 +24,7 @@ import { createDatabase } from "@/infrastructure/postgres/client";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
@@ -940,6 +941,22 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.find(an, id)).toMatchObject({ status, blockedReason: null });
       expect((await repository.findPublishedById(id)) !== null).toBe(status === "published");
       expect((await reviews.listActions({ listingId: id, limit: 9 })).map(({ action }) => action)).toEqual(["unblock", "block"]);
+    });
+
+    test("danh sách người dùng: tìm theo tên, email, số điện thoại, không gồm chủ trọ mẫu", async () => {
+      const members = createMemberStore(db);
+      const [dung] = await db.insert(profiles).values({ fullName: "Đỗ Dũng", email: "dung@example.com", phone: "0911222333", role: "landlord" }).returning();
+      await add("Một", "published", dung!.id);
+      await add("Hai", "rejected", dung!.id);
+      for (const text of ["do dung", "DUNG@example", "0911222333"]) {
+        expect(await members.search({ text, limit: 9 })).toMatchObject({ total: 1, items: [{ id: dung!.id, fullName: "Đỗ Dũng", email: "dung@example.com", role: "landlord", listingCount: 2 }] });
+      }
+      expect((await members.search({ text: "do dung", role: "renter", limit: 9 })).total).toBe(0);
+      expect((await members.search({ text: "", id: binh, limit: 9 })).items).toMatchObject([{ fullName: "Bình", listingCount: 0 }]);
+      expect(await members.search({ text: "", id: "sai-dinh-dang", limit: 9 })).toEqual({ items: [], total: 0 });
+      const all = await members.search({ text: "", limit: 1 });
+      expect(all.items).toHaveLength(1);
+      expect(all.total).toBe(await db.$count(profiles, eq(profiles.isSample, false)));
     });
   });
 

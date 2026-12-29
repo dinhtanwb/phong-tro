@@ -49,6 +49,8 @@ export default async function OverviewPage() {
         ))}
       </dl>
 
+      <Link href="/nguoi-dung" className={linkStyle}>Xem danh sách người dùng</Link>
+
       <h2 className="mt-8 text-lg font-bold">Thao tác gần đây</h2>
       {actions.length === 0 ? <p className="mt-2 text-muted">Chưa có thao tác nào.</p> : (
         <>

@@ -1,3 +1,4 @@
+import type { Member, MemberQuery } from "./members";
 import type { RateRule } from "./rate-limit";
 import type { SignUpRole, UserRole } from "./roles";
 
@@ -65,4 +66,10 @@ export interface AccountStore {
   imageKeysOf(userId: string): Promise<string[]>;
   /** Xóa tài khoản cùng tin đã đăng, tin đã lưu và mọi phiên. Trả về false nếu mật khẩu không đúng. */
   deleteAccount(userId: string, password: string): Promise<boolean>;
+}
+
+/** Người dùng thật, chỉ dành cho admin. */
+export interface MemberStore {
+  /** Mới đăng ký trước. `total` là số người khớp, kể cả phần vượt `limit`. */
+  search(query: MemberQuery): Promise<{ items: Member[]; total: number }>;
 }
