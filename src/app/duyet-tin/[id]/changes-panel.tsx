@@ -2,6 +2,7 @@ import { compareVersions, splitChange, type ListingContent, type PreviousVersion
 import type { ListingFee } from "@/core/listings/fees";
 import type { ImageUrls } from "@/core/listings/ports";
 import { feeLabels, feeUnitLabels, formatSize, formatVnd, roomTypeLabels } from "../../labels";
+import { Photo } from "../../photo";
 
 const fieldLabels: Record<SingleField, string> = {
   title: "Tiêu đề", monthlyRent: "Giá thuê", deposit: "Tiền cọc", houseNumber: "Số nhà", street: "Tên đường", ward: "Phường, xã", legacyArea: "Tên quận, huyện cũ",
@@ -39,8 +40,7 @@ export function ChangesPanel({ previous, current, images }: { previous: Previous
           {changes.images.isReordered && <p>Đổi thứ tự ảnh.</p>}
           {changes.images.added.length > 0 && (
             <div className="mt-2 flex flex-wrap gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {changes.images.added.map((key, i) => <img key={key} src={images.toPublicUrl(key)} alt={`Ảnh mới ${i + 1}`} className="size-20 rounded-md bg-line object-cover" />)}
+              {changes.images.added.map((key, i) => <Photo key={key} src={images.toPublicUrl(key)} alt={`Ảnh mới ${i + 1}`} sizes="80px" className="size-20 rounded-md bg-line object-cover" />)}
             </div>
           )}
         </ListRow>)}

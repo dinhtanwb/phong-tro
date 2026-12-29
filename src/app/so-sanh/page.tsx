@@ -4,6 +4,7 @@ import { bestOf, COMPARE_USAGE, compareListings, MIN_COMPARE, type ComparedListi
 import { FEE_TYPES } from "@/core/listings/fees";
 import { getContainer } from "@/server/container";
 import { feeLabels, feeUnitLabels, formatSize, formatVnd, formatWard, roomTypeLabels } from "../labels";
+import { Photo } from "../photo";
 
 export const metadata: Metadata = { title: "So sánh phòng | Phòng trọ TP.HCM" };
 
@@ -59,8 +60,7 @@ export default async function ComparePage({ searchParams }: PageProps<"/so-sanh"
             <tr>
               {items.map(({ id, title, imageUrls }) => (
                 <th key={id} scope="col" className="p-1 text-left align-top sm:p-2">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {imageUrls[0] && <img src={imageUrls[0]} alt="" className="aspect-[4/3] w-full rounded-lg bg-line object-cover" />}
+                  {imageUrls[0] && <Photo src={imageUrls[0]} alt="" sizes="(min-width: 896px) 290px, 50vw" className="aspect-[4/3] w-full rounded-lg bg-line object-cover" />}
                   <Link href={`/phong/${id}`} className="mt-2 block break-words font-semibold text-brand underline">{title}</Link>
                 </th>
               ))}

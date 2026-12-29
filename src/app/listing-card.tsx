@@ -3,6 +3,7 @@ import type { ListingCardData } from "@/core/listings/listing-card-data";
 import { formatDistance, formatSize, formatVnd, formatWard, roomTypeLabels } from "./labels";
 import { SaveButton } from "./save-button";
 import { ViewedBadge } from "./viewed-badge";
+import { Photo } from "./photo";
 
 /** `note` hiện ngay dưới giá. `children` nằm cuối thẻ và bấm được. */
 export function ListingCard({ listing, showViewed = true, note, children }: { listing: ListingCardData; showViewed?: boolean; note?: React.ReactNode; children?: React.ReactNode }) {
@@ -10,9 +11,7 @@ export function ListingCard({ listing, showViewed = true, note, children }: { li
     <li className="group relative">
       <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
         {listing.coverImageUrl && (
-          // Ảnh mẫu là SVG nhỏ, không cần bộ tối ưu ảnh.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={listing.coverImageUrl} alt="" loading="lazy" className="size-full object-cover" />
+          <Photo src={listing.coverImageUrl} alt="" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover" />
         )}
       </div>
       <div className="absolute top-2 left-2 flex gap-2">

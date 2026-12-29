@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Photo } from "../../photo";
 
 const navClass = "h-12 rounded-lg bg-white/15 px-5 font-semibold text-white hover:bg-white/25 disabled:opacity-40";
 
@@ -30,8 +31,9 @@ export function Gallery({ urls }: { urls: string[] }) {
             className="aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:first:col-span-2 sm:first:row-span-2 sm:only:col-span-3"
           >
             <button type="button" onClick={() => open(i)} aria-label={`Phóng to ảnh ${i + 1}`} className="block size-full cursor-zoom-in">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={url} alt={`Ảnh ${i + 1} của phòng`} loading={i === 0 ? "eager" : "lazy"} className="size-full object-cover" />
+              <Photo
+                src={url} alt={`Ảnh ${i + 1} của phòng`} eager={i === 0} sizes={i === 0 ? "(min-width: 896px) 580px, (min-width: 640px) 66vw, 88vw" : "(min-width: 896px) 290px, (min-width: 640px) 33vw, 88vw"}
+                className="size-full object-cover" />
             </button>
           </li>
         ))}
@@ -57,8 +59,7 @@ export function Gallery({ urls }: { urls: string[] }) {
           >
             {urls.map((url, i) => (
               <li key={url} className="h-full w-full shrink-0 snap-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={url} alt={`Ảnh ${i + 1} của phòng`} loading="lazy" className="size-full object-contain" />
+                <Photo src={url} alt={`Ảnh ${i + 1} của phòng`} sizes="100vw" className="size-full object-contain" />
               </li>
             ))}
           </ul>

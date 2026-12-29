@@ -24,7 +24,7 @@ Cần Node.js 22 trở lên.
 3. Thêm biến môi trường trước lần deploy đầu, theo `.env.example`:
    - Bắt buộc: `DATABASE_URL` (Transaction pooler, cổng 6543) và `AUTH_SECRET` (khác khóa trên máy). Chuyển từ nơi cũ sang thì dùng lại khóa của trang cũ.
    - Gửi thư xác nhận email và đặt lại mật khẩu: `APP_URL` (địa chỉ trang web), `SMTP_URL` và `MAIL_FROM`.
-   - Chủ trọ tải ảnh lên: `IMAGE_BASE_URL` và các biến `S3_*`.
+   - Chủ trọ tải ảnh lên: `IMAGE_BASE_URL` và các biến `S3_*`. Đổi `IMAGE_BASE_URL` thì phải build lại, vì phần thu nhỏ ảnh đọc biến này lúc build.
    - Không đưa `DATABASE_MIGRATION_URL` lên, biến này chỉ dùng trên máy.
 4. Deploy. Lần đầu chưa biết địa chỉ trang thì sau khi deploy điền `APP_URL`, rồi bấm **Redeploy** để biến có hiệu lực.
 

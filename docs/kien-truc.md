@@ -12,6 +12,7 @@ Supabase là nơi thuê PostgreSQL, không phải nền tảng của ứng dụn
 | Đăng nhập | Better Auth, lưu người dùng trong PostgreSQL của mình, chỉ gọi từ máy chủ | Supabase Auth |
 | Gửi email | Giao thức SMTP, đổi nhà cung cấp chỉ cần đổi `SMTP_URL` | SDK của dịch vụ email |
 | Lưu ảnh (Sprint 2) | Giao thức S3, dữ liệu chỉ lưu khóa ảnh | SDK Storage |
+| Thu nhỏ ảnh theo màn hình | `next/image`, tự chạy được ở mọi máy chủ Node. Không thu nhỏ được thì tải ảnh gốc | Địa chỉ ảnh riêng của một nhà cung cấp |
 | Thời gian thực, hàm nền | Chưa cần | Realtime, Edge Functions |
 
 ## Các lớp

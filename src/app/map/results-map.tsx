@@ -7,6 +7,7 @@ import type { School } from "@/core/listings/types";
 import { pointOf } from "@/core/geo";
 import { formatDistance, formatMillion, formatSize, formatVnd, roomTypeLabels } from "../labels";
 import { MapView, type MapMarker } from "./map-view";
+import { Photo } from "../photo";
 
 export function ResultsMap({ items, school, radiusKm }: {
   items: ListingCardData[]; school: School | undefined; radiusKm: number;
@@ -52,8 +53,7 @@ function Summary({ listing, onClose }: { listing: ListingCardData; onClose: () =
   return (
     <div className="flex gap-4 rounded-lg border border-line bg-white p-3">
       {listing.coverImageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={listing.coverImageUrl} alt="" className="size-24 shrink-0 rounded-md object-cover sm:size-28" />
+        <Photo src={listing.coverImageUrl} alt="" sizes="112px" className="size-24 shrink-0 rounded-md object-cover sm:size-28" />
       )}
       <div className="min-w-0 flex-1">
         <p className="font-bold">{formatVnd(listing.monthlyRent)}<span className="text-sm font-normal text-muted">/tháng</span></p>
