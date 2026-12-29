@@ -8,6 +8,7 @@ import { removeDraft } from "@/core/listings/remove-draft";
 import { removeListing } from "@/core/listings/remove-listing";
 import { getContainer, getDrafts, getImageStorage, getOwnListings, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 /** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã xóa. */
 export async function removeDraftAction(id: string): Promise<string> {
@@ -15,7 +16,7 @@ export async function removeDraftAction(id: string): Promise<string> {
   try {
     result = await removeDraft({ drafts: getDrafts(), removeImages }, await getCurrentUser(), String(id));
   } catch (error) {
-    console.error("Xóa nháp lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Xóa nháp", error);
     return "Chưa xóa được. Bạn thử lại sau ít phút.";
   }
   if (result === "sign_in") redirect("/dang-nhap?tiep=/tin-cua-toi");
@@ -30,7 +31,7 @@ export async function changeStatusAction(id: string, change: StatusChange): Prom
   try {
     result = await changeStatus(getOwnListings(), await getCurrentUser(), String(id), String(change));
   } catch (error) {
-    console.error("Đổi trạng thái tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đổi trạng thái tin", error);
     return "Chưa đổi được. Bạn thử lại sau ít phút.";
   }
   if (result === "sign_in") redirect("/dang-nhap?tiep=/tin-cua-toi");
@@ -45,7 +46,7 @@ export async function removeListingAction(id: string): Promise<string> {
   try {
     result = await removeListing({ own: getOwnListings(), removeImages }, await getCurrentUser(), String(id));
   } catch (error) {
-    console.error("Xóa tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Xóa tin", error);
     return "Chưa xóa được. Bạn thử lại sau ít phút.";
   }
   if (result === "sign_in") redirect("/dang-nhap?tiep=/tin-cua-toi");
@@ -61,7 +62,7 @@ export async function duplicateListingAction(id: string): Promise<string> {
     const amenities = await getContainer().listings.findAmenities();
     result = await duplicateListing({ own: getOwnListings(), drafts: getDrafts(), storage: getImageStorage(), removeImages }, await getCurrentUser(), String(id), amenities);
   } catch (error) {
-    console.error("Sao chép tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Sao chép tin", error);
     return "Chưa sao chép được. Bạn thử lại sau ít phút.";
   }
   switch (result.status) {

@@ -22,6 +22,7 @@ import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-s
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
+import { createErrorLog } from "@/infrastructure/postgres/error-log";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
@@ -29,7 +30,7 @@ import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, adminActions, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, adminActions, amenities, errorGroups, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -1061,6 +1062,20 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const [sample] = await db.select().from(listings).where(eq(listings.isSample, true)).limit(1);
       for (const id of [sample!.id, "sai-dinh-dang"]) expect(await reviews.findOwnerContact(id)).toBeNull();
     });
+  });
+
+  test("lỗi hệ thống: gom lỗi giống nhau kể cả khi xảy ra cùng lúc, tự dọn lỗi cũ", async () => {
+    const log = createErrorLog(db);
+    const report = { source: "server" as const, task: "Gửi duyệt", message: "Error: hỏng" };
+    await log.add("cu", report);
+    await db.update(errorGroups).set({ lastAt: sql`now() - interval '31 days'` });
+    await Promise.all([1, 2, 3].map(() => log.add("a", report)));
+    await log.add("b", { ...report, source: "browser" });
+    const { items, total } = await log.list(1);
+    expect([items.map(({ key }) => key), total]).toEqual([["b"], 2]);
+    expect((await log.list(9)).items[1]).toMatchObject({ key: "a", total: 3, ...report });
+    expect([await log.remove("a"), await log.remove("a")]).toEqual([true, false]);
+    await db.delete(errorGroups);
   });
 
   describe("giới hạn số lần thử", () => {

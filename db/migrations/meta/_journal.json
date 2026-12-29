@@ -148,6 +148,13 @@
       "when": 1798527598453,
       "tag": "0020_unlock_account",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1798530030636,
+      "tag": "0021_error_groups",
+      "breakpoints": true
     }
   ]
 }

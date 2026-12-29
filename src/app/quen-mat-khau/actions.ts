@@ -4,6 +4,7 @@ import { after } from "next/server";
 import { requestPasswordReset } from "@/core/accounts/reset-password";
 import { getAccountStore, getMailer, getRateLimiter } from "@/server/container";
 import { resetPasswordLink } from "@/server/links";
+import { reportError } from "@/server/report-error";
 import { readText } from "../read-text";
 
 export interface ForgotState {
@@ -14,7 +15,7 @@ export interface ForgotState {
   outcome?: "accepted" | "failed";
 }
 
-const logError = (error: unknown) => console.error("Gửi thư đặt lại mật khẩu lỗi:", error instanceof Error ? error.message : "không rõ");
+const logError = (error: unknown) => reportError("Gửi thư đặt lại mật khẩu", error);
 
 export async function forgotPasswordAction(previous: ForgotState, form: FormData): Promise<ForgotState> {
   const email = readText(form, "email");

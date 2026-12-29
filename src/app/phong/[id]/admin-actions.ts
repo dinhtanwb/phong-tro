@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { unverifyListing, verifyListing } from "@/core/listings/verify-listing";
 import { getReviews } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 type Result = "done" | "not_found" | "sign_in" | "wrong_role";
 
@@ -14,7 +15,7 @@ async function run(id: string, change: () => Promise<Result>, notFound: string):
   try {
     result = await change();
   } catch (error) {
-    console.error("Đổi nhãn xác minh lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đổi nhãn xác minh", error);
     return "Chưa đổi được nhãn. Bạn thử lại sau ít phút.";
   }
   if (result === "sign_in") redirect(`/dang-nhap?tiep=${encodeURIComponent(`/phong/${id}`)}`);

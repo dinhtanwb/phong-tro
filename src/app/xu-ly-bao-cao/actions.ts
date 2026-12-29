@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { closeReports, type CloseReportsResult } from "@/core/listings/close-reports";
 import { getReports } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 const errorTexts: Record<Exclude<CloseReportsResult, "closed" | "sign_in" | "wrong_role">, string> = {
   outcome_required: "Bạn chọn một kết quả.",
@@ -17,7 +18,7 @@ export async function closeReportsAction(ids: string[], input: { outcome: string
     // Dữ liệu từ trình duyệt có thể bị sửa, nên ép về chữ rồi mới kiểm tra.
     result = await closeReports(getReports(), await getCurrentUser(), Array.isArray(ids) ? ids.map(String) : [], { outcome: String(input?.outcome), note: String(input?.note ?? "") });
   } catch (error) {
-    console.error("Đóng báo cáo lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đóng báo cáo", error);
     return "Chưa đóng được. Bạn thử lại sau ít phút.";
   }
   if (result === "sign_in") redirect("/dang-nhap?tiep=/xu-ly-bao-cao");

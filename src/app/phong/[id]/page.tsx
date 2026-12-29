@@ -8,6 +8,7 @@ import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { wardPath } from "@/core/listings/ward-slug";
 import { getContainer } from "@/server/container";
 import { siteBase } from "@/server/links";
+import { reportError } from "@/server/report-error";
 import { AdminPanel } from "./admin-panel";
 import { listingMetadata } from "./listing-metadata";
 import { ListingView } from "./listing-view";
@@ -70,7 +71,7 @@ type Cards = Awaited<ReturnType<typeof getSimilarListings>>;
 // Phần phụ của trang: tải lỗi thì ẩn đi, không làm hỏng thông tin chính.
 const orNothing = (name: string, cards: Promise<Cards>) =>
   cards.catch((error: unknown): Cards => {
-    console.error(`Không tải được ${name}:`, error);
+    reportError(`Tải ${name}`, error);
     return [];
   });
 

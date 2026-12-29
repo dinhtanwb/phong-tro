@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { checkRent } from "@/core/listings/check-rent";
 import { toDetailData } from "@/core/listings/get-listing-detail";
 import { getContainer, getReviews } from "@/server/container";
+import { reportError } from "@/server/report-error";
 import { formatDate } from "../../labels";
 import { ListingView } from "../../phong/[id]/listing-view";
 import { requirePage } from "../../require-page";
@@ -23,7 +24,7 @@ export default async function ReviewListingPage({ params }: PageProps<"/duyet-ti
   if (!listing) notFound();
   // Lỗi khi so giá thì không được chặn việc duyệt.
   const rent = await checkRent(reviews, listing).catch((error: unknown) => {
-    console.error("So giá thuê lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("So giá thuê", error);
     return null;
   });
   const seen = listing.updatedAt.getTime();

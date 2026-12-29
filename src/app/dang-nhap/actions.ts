@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { signIn, type SignInErrors } from "@/core/accounts/sign-in";
 import { getAccounts, getRateLimiter } from "@/server/container";
 import { saveSession } from "@/server/session";
+import { reportError } from "@/server/report-error";
 import { readText } from "../read-text";
 import { safeReturnPath } from "../return-path";
 
@@ -23,7 +24,7 @@ export async function signInAction(previous: SignInState, form: FormData): Promi
     if (!result.ok) return { ...state, errors: result.errors };
     await saveSession(result.session);
   } catch (error) {
-    console.error("Đăng nhập lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đăng nhập", error);
     return { ...state, failed: true };
   }
   // redirect hoạt động bằng cách ném lỗi, nên phải nằm ngoài try.

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { lockAccount, unlockAccount } from "@/core/accounts/lock-account";
 import { getMembers } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 /** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã khóa. */
 export async function lockAccountAction(id: string, reason: string): Promise<string> {
@@ -12,7 +13,7 @@ export async function lockAccountAction(id: string, reason: string): Promise<str
   try {
     result = await lockAccount(getMembers(), await getCurrentUser(), String(id), String(reason));
   } catch (error) {
-    console.error("Khóa tài khoản lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Khóa tài khoản", error);
     return "Chưa khóa được. Bạn thử lại sau ít phút.";
   }
   switch (result) {
@@ -31,7 +32,7 @@ export async function unlockAccountAction(id: string): Promise<string> {
   try {
     result = await unlockAccount(getMembers(), await getCurrentUser(), String(id));
   } catch (error) {
-    console.error("Mở khóa tài khoản lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Mở khóa tài khoản", error);
     return "Chưa mở khóa được. Bạn thử lại sau ít phút.";
   }
   switch (result) {

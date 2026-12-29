@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { submitDraft } from "@/core/listings/submit-draft";
 import { getContainer, getDrafts } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 /** Trả về câu báo lỗi. Gửi được thì chuyển sang trang Tin của tôi. */
 export async function submitDraftAction(id: string): Promise<string> {
@@ -14,7 +15,7 @@ export async function submitDraftAction(id: string): Promise<string> {
     const amenities = (await listings.findAmenities()).map(({ code }) => code);
     result = await submitDraft({ drafts: getDrafts(), places }, await getCurrentUser(), String(id), { wards: wards.wardNames(), amenities });
   } catch (error) {
-    console.error("Gửi duyệt lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Gửi duyệt", error);
     return "Chưa gửi được. Bạn thử lại sau ít phút.";
   }
   switch (result.status) {

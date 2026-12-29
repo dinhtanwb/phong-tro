@@ -9,6 +9,7 @@ import { getMailer, getReviews } from "@/server/container";
 import { listingLinks } from "@/server/links";
 import { sendLater } from "@/server/send-later";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 /** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã ẩn. */
 export async function blockListingAction(id: string, reason: string): Promise<string> {
@@ -16,7 +17,7 @@ export async function blockListingAction(id: string, reason: string): Promise<st
   try {
     result = await blockListing(getReviews(), await getCurrentUser(), String(id), String(reason));
   } catch (error) {
-    console.error("Ẩn tin vi phạm lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Ẩn tin vi phạm", error);
     return "Chưa ẩn được. Bạn thử lại sau ít phút.";
   }
   switch (result) {
@@ -36,7 +37,7 @@ export async function unblockListingAction(id: string): Promise<string> {
   try {
     result = await unblockListing(getReviews(), await getCurrentUser(), String(id));
   } catch (error) {
-    console.error("Khôi phục tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Khôi phục tin", error);
     return "Chưa khôi phục được. Bạn thử lại sau ít phút.";
   }
   switch (result) {

@@ -6,6 +6,7 @@ import { USER_ROLES } from "../../core/accounts/roles";
 import { ADMIN_ACTIONS } from "../../core/listings/admin-log";
 import type { ListingContent } from "../../core/listings/compare-versions";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
+import { ERROR_SOURCES } from "../../core/ops/ports";
 import { REPORT_REASONS, REPORT_STATUSES } from "../../core/listings/reports";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
 
@@ -22,6 +23,7 @@ export const feeType = app.enum("fee_type", FEE_TYPES);
 export const feeUnit = app.enum("fee_unit", FEE_UNITS);
 export const adminAction = app.enum("admin_action", ADMIN_ACTIONS);
 export const reportReason = app.enum("report_reason", REPORT_REASONS);
+export const errorSource = app.enum("error_source", ERROR_SOURCES);
 export const reportStatus = app.enum("report_status", REPORT_STATUSES);
 
 const timestamps = {
@@ -295,4 +297,19 @@ export const adminActions = app.table(
     createdAt: timestamps.createdAt,
   },
   (t) => [index("admin_actions_created_idx").on(t.createdAt.desc()), index("admin_actions_listing_idx").on(t.listingId, t.createdAt.desc())],
+);
+
+/** Lỗi của web, các lần giống nhau gom thành một dòng. Không chứa thông tin cá nhân. */
+export const errorGroups = app.table(
+  "error_groups",
+  {
+    key: text("key").primaryKey(),
+    source: errorSource("source").notNull(),
+    task: text("task").notNull(),
+    message: text("message").notNull(),
+    total: integer("total").notNull().default(1),
+    firstAt: timestamp("first_at", { withTimezone: true }).notNull().defaultNow(),
+    lastAt: timestamp("last_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("error_groups_last_at_idx").on(t.lastAt)],
 );

@@ -4,6 +4,7 @@ import { signUp, type SignUpErrors } from "@/core/accounts/sign-up";
 import { sendVerification } from "@/core/accounts/verify-email";
 import { getAccounts, getAccountStore, getMailer, getRateLimiter } from "@/server/container";
 import { verifyEmailLink } from "@/server/links";
+import { reportError } from "@/server/report-error";
 import { readText } from "../read-text";
 
 export interface SignUpState {
@@ -23,7 +24,7 @@ async function trySendVerification(email: string): Promise<boolean> {
     const deps = { store: getAccountStore(), mailer: getMailer(), limiter: getRateLimiter() };
     return (await sendVerification(deps, { email, emailVerified: false }, verifyEmailLink())).status === "sent";
   } catch (error) {
-    console.error("Gửi thư xác nhận lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Gửi thư xác nhận", error);
     return false;
   }
 }
@@ -36,7 +37,7 @@ export async function signUpAction(previous: SignUpState, form: FormData): Promi
     if (!result.ok) return { ...state, errors: result.errors };
     return { ...state, createdEmail: result.email, mailSent: await trySendVerification(result.email) };
   } catch (error) {
-    console.error("Đăng ký lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đăng ký", error);
     return { ...state, failed: true };
   }
 }

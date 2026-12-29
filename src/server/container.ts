@@ -8,6 +8,7 @@ import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createConsoleMailer, createSmtpMailer } from "@/infrastructure/email/smtp-mailer";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
+import { createErrorLog } from "@/infrastructure/postgres/error-log";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
@@ -98,6 +99,8 @@ export const getReviews = () => createReviewStore(getDatabase());
 export const getFavorites = () => createFavoriteStore(getDatabase());
 
 export const getSavedFilterStore = () => createSavedFilterStore(getDatabase());
+
+export const getErrorLog = () => createErrorLog(getDatabase());
 
 export const getReports = () => createReportStore(getDatabase());
 
