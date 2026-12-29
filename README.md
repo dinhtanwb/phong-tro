@@ -67,6 +67,14 @@ Mỗi đêm bản vừa cất được tải lại và khôi phục thử vào m
 4. `RESTORE_DATABASE_URL="..." npx tsx scripts/check-restore.ts`
 5. Đổi `DATABASE_URL` trên Vercel sang cơ sở dữ liệu mới rồi **Redeploy**.
 
+## Cảnh báo khi web ngừng hoạt động
+
+Khoảng 15 phút một lần, GitHub Actions (`.github/workflows/kiem-tra-web.yml`) mở trang chủ và `/api/tinh-trang`. Hỏng ba lần liền thì mở một issue tên "Web ngừng hoạt động", GitHub gửi email cho người theo dõi kho code. Web chạy lại thì issue tự đóng.
+
+- Đổi tên miền: thêm biến `SITE_URL` ở **Settings > Secrets and variables > Actions > Variables**.
+- GitHub có thể chạy trễ vài phút đến vài chục phút. Cần biết ngay thì cho thêm một dịch vụ theo dõi bên ngoài gọi `/api/tinh-trang`: 200 là tốt, 503 là hỏng.
+- Xem chi tiết hỏng ở đâu: đăng nhập admin, vào **Tình trạng hệ thống** và **Lỗi hệ thống**.
+
 ## Lệnh khác
 
 | Lệnh | Việc |

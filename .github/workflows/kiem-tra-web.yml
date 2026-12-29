@@ -1,0 +1,21 @@
+name: Kiểm tra web
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+concurrency: kiem-tra-web
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/check-site.sh
+        env:
+          # Đổi tên miền thì sửa biến SITE_URL trong Settings > Secrets and variables > Actions > Variables.
+          SITE_URL: ${{ vars.SITE_URL || 'https://phong-tro-six.vercel.app' }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

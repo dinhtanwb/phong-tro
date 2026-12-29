@@ -215,7 +215,7 @@
 - [x] **S4-20** Cấu hình bảo mật cho trình duyệt +
 - [x] **S4-21** Tự đo tốc độ trang trong CI +
 - [x] **S4-22** Test tự động trọn luồng đăng, duyệt, tìm +
-- [ ] **S4-23** Cảnh báo khi web ngừng hoạt động +
+- [x] **S4-23** Cảnh báo khi web ngừng hoạt động +
 
 ### MR 4.3: Dùng thử và nội dung (11 func)
 
