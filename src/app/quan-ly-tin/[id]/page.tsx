@@ -4,11 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import { isBlockable } from "@/core/listings/block-listing";
 import { toDetailData } from "@/core/listings/get-listing-detail";
 import { getContainer, getReviews } from "@/server/container";
+import { ActionButton } from "../../action-button";
 import { formatDate, listingStatusLabels } from "../../labels";
 import { LogList } from "../../log-list";
 import { AdminPanel } from "../../phong/[id]/admin-panel";
 import { ListingView } from "../../phong/[id]/listing-view";
 import { requirePage } from "../../require-page";
+import { unblockListingAction } from "../actions";
 import { BlockForm } from "../block-form";
 
 export const metadata: Metadata = { title: "Xem tin | Phòng trọ TP.HCM" };
@@ -32,6 +34,14 @@ export default async function ManageListingPage({ params }: PageProps<"/quan-ly-
         {blockedReason && <p className="mt-1 whitespace-pre-line break-words"><span className="font-medium">Lý do ẩn tin:</span> {blockedReason}</p>}
         {status === "published" && <Link href={`/phong/${id}`} className="inline-flex min-h-12 items-center font-semibold text-brand underline">Mở trang người thuê thấy</Link>}
         {isBlockable(status) && <BlockForm id={id} />}
+        {status === "blocked" && (
+          <div className="-mx-3">
+            <ActionButton
+              action={unblockListingAction.bind(null, id)} label="Khôi phục tin" name={detail.title} pendingText="Đang khôi phục…"
+              confirmText="Khôi phục tin về trạng thái trước khi bị ẩn? Nếu trước đó tin đang hiển thị thì người thuê thấy lại ngay."
+            />
+          </div>
+        )}
       </div>
       {/* Tin không hiển thị thì chỉ gỡ được nhãn, không gắn được. */}
       {(status === "published" || detail.isVerified) && <AdminPanel listing={listing} />}

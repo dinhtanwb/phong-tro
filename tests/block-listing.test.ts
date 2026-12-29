@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { blockListing, isBlockable, MAX_BLOCK_REASON_LENGTH } from "@/core/listings/block-listing";
+import { blockListing, isBlockable, MAX_BLOCK_REASON_LENGTH, unblockListing } from "@/core/listings/block-listing";
 import { changesFrom } from "@/core/listings/change-status";
 import { isEditable } from "@/core/listings/edit-listing";
 import type { ReviewStore } from "@/core/listings/ports";
@@ -25,6 +25,16 @@ test.each(others)("người khác không ẩn được %#", async (actor, result
   const reviews = fake();
   expect(await blockListing(reviews, actor, "tin", "Ảnh giả")).toBe(result);
   expect(reviews.block).not.toHaveBeenCalled();
+});
+
+test("chỉ admin khôi phục được tin bị ẩn nhầm", async () => {
+  const reviews = { unblock: vi.fn<ReviewStore["unblock"]>(async () => true) };
+  for (const [actor, result] of others) expect(await unblockListing(reviews, actor, "tin")).toBe(result);
+  expect(reviews.unblock).not.toHaveBeenCalled();
+  expect(await unblockListing(reviews, admin, "tin")).toBe("unblocked");
+  expect(reviews.unblock).toHaveBeenCalledWith("ad", "tin");
+  reviews.unblock.mockResolvedValueOnce(false);
+  expect(await unblockListing(reviews, admin, "tin")).toBe("not_found");
 });
 
 test("chủ trọ không có cách nào tự đưa tin bị ẩn lên lại", () => {

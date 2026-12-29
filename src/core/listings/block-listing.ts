@@ -22,3 +22,12 @@ export async function blockListing(
   if (!reason) return "reason_required";
   return (await reviews.block(actor.id, id, reason)) ? "blocked" : "not_found";
 }
+
+/** Khôi phục tin bị ẩn nhầm về đúng trạng thái trước khi ẩn. */
+export async function unblockListing(
+  reviews: Pick<ReviewStore, "unblock">, actor: Actor, id: string,
+): Promise<"unblocked" | "not_found" | "sign_in" | "wrong_role"> {
+  const access = checkAccess(actor, ["admin"]);
+  if (!actor || access !== "ok") return access === "wrong_role" ? "wrong_role" : "sign_in";
+  return (await reviews.unblock(actor.id, id)) ? "unblocked" : "not_found";
+}

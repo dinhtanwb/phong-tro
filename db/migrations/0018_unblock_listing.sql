@@ -1,0 +1,1 @@
+ALTER TYPE "app"."admin_action" ADD VALUE 'unblock';

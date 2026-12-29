@@ -135,6 +135,13 @@ export function createReviewStore(db: Database): ReviewStore {
         set: { status: "blocked", blockedReason: reason, blockedFrom: sql`${listings.status}`, ...keepUpdatedAt },
       }),
 
+    unblock: (adminId, id) =>
+      change({
+        adminId, id, action: "unblock", when: eq(listings.status, "blocked"),
+        // Không rõ trạng thái cũ thì về "hidden", để chủ trọ tự quyết định có hiện lại không.
+        set: { status: sql`coalesce(${listings.blockedFrom}, 'hidden')`, blockedReason: null, blockedFrom: null, ...keepUpdatedAt },
+      }),
+
     async listActions({ listingId, limit, offset = 0 }) {
       if (listingId !== undefined && !isUuid(listingId)) return [];
       return db

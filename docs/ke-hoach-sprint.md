@@ -175,7 +175,7 @@
 - [x] **S3-26** Gom báo cáo theo từng tin +
 - [x] **S3-27** Đóng báo cáo kèm kết quả
 - [x] **S3-28** Ẩn tin vi phạm
-- [ ] **S3-29** Khôi phục tin bị ẩn nhầm +
+- [x] **S3-29** Khôi phục tin bị ẩn nhầm +
 - [ ] **S3-30** Danh sách người dùng +
 - [ ] **S3-31** Khóa tài khoản vi phạm +
 - [ ] **S3-32** Mở khóa tài khoản +

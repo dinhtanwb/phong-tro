@@ -929,6 +929,18 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await reviews.listActions({ listingId: id, limit: 9 })).toMatchObject([{ action: "block", note: "Ảnh giả" }]);
       expect((await reviews.overview()).byStatus.blocked).toBe(1);
     });
+
+    test.each(["published", "hidden", "rented"] as const)("khôi phục tin bị ẩn nhầm về đúng trạng thái cũ: %s", async (status) => {
+      const reviews = createReviewStore(db);
+      const id = await add("Ẩn nhầm", status);
+      expect(await reviews.unblock(admin, id)).toBe(false);
+      await reviews.block(admin, id, "Nhầm");
+      expect(await reviews.unblock(admin, "sai-dinh-dang")).toBe(false);
+      expect((await Promise.all([reviews.unblock(admin, id), reviews.unblock(admin, id)])).toSorted()).toEqual([false, true]);
+      expect(await own.find(an, id)).toMatchObject({ status, blockedReason: null });
+      expect((await repository.findPublishedById(id)) !== null).toBe(status === "published");
+      expect((await reviews.listActions({ listingId: id, limit: 9 })).map(({ action }) => action)).toEqual(["unblock", "block"]);
+    });
   });
 
   describe("giới hạn số lần thử", () => {

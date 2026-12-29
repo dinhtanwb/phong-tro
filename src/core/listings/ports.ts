@@ -130,6 +130,8 @@ export interface ReviewStore {
   unverify(adminId: string, id: string): Promise<boolean>;
   /** Ẩn tin vi phạm và lưu lý do. Trả về false nếu tin không ở một trong các trạng thái BLOCKABLE_STATUSES. Không đổi ngày cập nhật của tin. */
   block(adminId: string, id: string, reason: string): Promise<boolean>;
+  /** Đưa tin admin đã ẩn về trạng thái trước đó. Trả về false nếu tin không bị admin ẩn. */
+  unblock(adminId: string, id: string): Promise<boolean>;
   /** Nhật ký, mới nhất trước. Có `listingId` thì chỉ lấy của tin đó. */
   listActions(query: { listingId?: string; limit: number; offset?: number }): Promise<AdminLogEntry[]>;
 }

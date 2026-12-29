@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { blockListing } from "@/core/listings/block-listing";
+import { blockListing, unblockListing } from "@/core/listings/block-listing";
 import { getReviews } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 
@@ -20,6 +20,24 @@ export async function blockListingAction(id: string, reason: string): Promise<st
     case "wrong_role": redirect("/khong-co-quyen");
     case "reason_required": return "Bạn cần ghi lý do.";
     case "not_found": return "Tin này đã bị ẩn, đang chờ duyệt lại hoặc không còn. Bạn tải lại trang.";
+  }
+  refresh();
+  return "";
+}
+
+/** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã khôi phục. */
+export async function unblockListingAction(id: string): Promise<string> {
+  let result;
+  try {
+    result = await unblockListing(getReviews(), await getCurrentUser(), String(id));
+  } catch (error) {
+    console.error("Khôi phục tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    return "Chưa khôi phục được. Bạn thử lại sau ít phút.";
+  }
+  switch (result) {
+    case "sign_in": redirect("/dang-nhap?tiep=/quan-ly-tin");
+    case "wrong_role": redirect("/khong-co-quyen");
+    case "not_found": return "Tin này không còn bị ẩn, hoặc đã bị xóa. Bạn tải lại trang.";
   }
   refresh();
   return "";
