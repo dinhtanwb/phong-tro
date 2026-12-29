@@ -144,7 +144,7 @@
 - [x] **S3-02** Bỏ lưu tin
 - [x] **S3-03** Trang tin đã lưu
 - [x] **S3-04** Báo tin đã lưu đổi giá hoặc hết phòng +
-- [ ] **S3-05** So sánh 2-3 phòng cạnh nhau +
+- [x] **S3-05** So sánh 2-3 phòng cạnh nhau +
 - [ ] **S3-06** Ghi chú riêng cho tin đã lưu +
 - [ ] **S3-07** Lưu bộ lọc hay dùng +
 - [ ] **S3-08** Báo cáo tin theo lý do

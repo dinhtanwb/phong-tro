@@ -8,6 +8,7 @@ import { formatDate, formatVnd } from "../labels";
 import { ListingCard } from "../listing-card";
 import { requirePage } from "../require-page";
 import { markSavedSeenAction, removeSavedAction } from "./actions";
+import { CompareCheckbox, ComparePicker } from "./compare-picker";
 
 export const metadata: Metadata = { title: "Tin đã lưu | Phòng trọ TP.HCM" };
 
@@ -31,9 +32,15 @@ export default async function SavedPage() {
           <div className="-mx-3 -mb-3"><ActionButton action={markSavedSeenAction} label="Đã xem các thay đổi" name="của tin đã lưu" pendingText="Đang ghi nhận…" /></div>
         </div>
       )}
-      <ul className="mt-6 grid gap-x-5 gap-y-8 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((item) => <ListingCard key={item.id} listing={item} showViewed={false} note={item.change && <ChangeNote change={item.change} rent={item.monthlyRent} />} />)}
-      </ul>
+      <ComparePicker>
+        <ul className="mt-6 grid gap-x-5 gap-y-8 empty:hidden sm:grid-cols-2 lg:grid-cols-3">
+          {items.map((item) => (
+            <ListingCard key={item.id} listing={item} showViewed={false} note={item.change && <ChangeNote change={item.change} rent={item.monthlyRent} />}>
+              {items.length > 1 && <CompareCheckbox id={item.id} title={item.title} />}
+            </ListingCard>
+          ))}
+        </ul>
+      </ComparePicker>
       {gone.length > 0 && (
         <section className="mt-10">
           <h2 className="text-lg font-bold">Không còn hiển thị</h2>
