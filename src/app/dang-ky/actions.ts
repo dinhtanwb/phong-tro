@@ -5,6 +5,7 @@ import { sendVerification } from "@/core/accounts/verify-email";
 import { getAccounts, getAccountStore, getMailer, getRateLimiter } from "@/server/container";
 import { verifyEmailLink } from "@/server/links";
 import { reportError } from "@/server/report-error";
+import { limitVisitor } from "@/server/visitor";
 import { readText } from "../read-text";
 
 export interface SignUpState {
@@ -13,6 +14,8 @@ export interface SignUpState {
   values: { role: string; fullName: string; email: string };
   errors: SignUpErrors;
   failed?: boolean;
+  /** Địa chỉ mạng này gửi quá nhiều: số phút phải chờ. */
+  busyMinutes?: number;
   createdEmail?: string;
   /** Đã gửi được thư xác nhận chưa. */
   mailSent?: boolean;
@@ -33,6 +36,8 @@ export async function signUpAction(previous: SignUpState, form: FormData): Promi
   const values = { role: readText(form, "vai_tro"), fullName: readText(form, "ho_ten"), email: readText(form, "email") };
   const state: SignUpState = { attempt: previous.attempt + 1, values, errors: {} };
   try {
+    const busyMinutes = await limitVisitor("dang-ky");
+    if (busyMinutes > 0) return { ...state, busyMinutes };
     const result = await signUp(getAccounts(), { ...values, password: readText(form, "mat_khau") });
     if (!result.ok) return { ...state, errors: result.errors };
     return { ...state, createdEmail: result.email, mailSent: await trySendVerification(result.email) };

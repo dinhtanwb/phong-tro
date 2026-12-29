@@ -67,6 +67,7 @@ export function SignUpForm() {
           label="Mật khẩu" name="mat_khau" type="password" autoComplete="new-password" hint={newPasswordHint}
           error={errors.password && messages.password[errors.password]}
         />
+        {state.busyMinutes && <p role="alert" className="font-medium text-red-700">Có quá nhiều yêu cầu từ mạng của bạn. Thử lại sau {state.busyMinutes} phút.</p>}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa tạo được tài khoản. Bạn thử lại sau ít phút.</p>}
         <LockableButton isLocked={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white aria-disabled:opacity-60">
           {isPending ? "Đang tạo tài khoản…" : "Đăng ký"}

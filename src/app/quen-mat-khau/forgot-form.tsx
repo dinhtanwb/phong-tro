@@ -10,7 +10,7 @@ const INITIAL: ForgotState = { attempt: 0, email: "" };
 const emailErrors = { required: "Bạn chưa nhập email.", invalid: "Email chưa đúng, ví dụ đúng: ten@gmail.com." };
 
 export function ForgotForm() {
-  const [{ attempt, email, error, limitedMinutes, outcome }, action, isPending] = useActionState(forgotPasswordAction, INITIAL);
+  const [{ attempt, email, error, limitedMinutes, busyMinutes, outcome }, action, isPending] = useActionState(forgotPasswordAction, INITIAL);
   const ref = useFocusInvalid(attempt);
 
   if (outcome === "accepted") {
@@ -29,6 +29,7 @@ export function ForgotForm() {
         label="Email" name="email" type="email" autoComplete="email" defaultValue={email}
         hint="Chúng tôi sẽ gửi liên kết đặt mật khẩu mới tới email này." error={error && emailErrors[error]}
       />
+      {busyMinutes && <FormError>Có quá nhiều yêu cầu từ mạng của bạn. Thử lại sau {busyMinutes} phút.</FormError>}
       {limitedMinutes && <FormError>Email này đã được yêu cầu nhiều lần. Bạn thử lại sau {limitedMinutes} phút.</FormError>}
       {outcome === "failed" && <FormError>Chưa gửi được thư. Bạn thử lại sau ít phút.</FormError>}
       <SubmitButton isPending={isPending} pendingText="Đang gửi…">Gửi liên kết</SubmitButton>

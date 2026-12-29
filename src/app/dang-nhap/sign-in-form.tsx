@@ -41,6 +41,7 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
             {errors.lockReason && <p className="mt-1 whitespace-pre-line break-words"><span className="font-medium">Lý do:</span> {errors.lockReason}</p>}
           </div>
         )}
+        {state.busyMinutes && <p role="alert" className="font-medium text-red-700">Có quá nhiều yêu cầu từ mạng của bạn. Thử lại sau {state.busyMinutes} phút.</p>}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa đăng nhập được. Bạn thử lại sau ít phút.</p>}
         <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-medium text-brand underline">Quên mật khẩu?</Link></p>
         <LockableButton isLocked={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white aria-disabled:opacity-60">

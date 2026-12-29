@@ -209,7 +209,7 @@
 - [x] **S4-14** Trang kiểm tra tình trạng hệ thống +
 - [x] **S4-15** Sao lưu dữ liệu tự động
 - [x] **S4-16** Kiểm tra khôi phục từ bản sao lưu +
-- [ ] **S4-17** Giới hạn số yêu cầu từ một người +
+- [x] **S4-17** Giới hạn số yêu cầu từ một người +
 - [ ] **S4-18** Chống spam đăng tin
 - [ ] **S4-19** Xác thực số điện thoại
 - [ ] **S4-20** Cấu hình bảo mật cho trình duyệt +

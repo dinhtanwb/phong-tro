@@ -1,6 +1,7 @@
 import type { RateRule } from "@/core/accounts/rate-limit";
 import { getRateLimiter } from "@/server/container";
 import { saveError } from "@/server/report-error";
+import { limitVisitor } from "@/server/visitor";
 
 /** Tính chung mọi người: chỉ cần biết có lỗi gì, không cần đếm đủ. Cũng chặn việc gửi rác làm đầy bảng. */
 const RULE: RateRule = { max: 50, minutes: 10 };
@@ -13,6 +14,7 @@ export async function POST(request: Request) {
   try {
     const { message, path }: { message?: unknown; path?: unknown } = JSON.parse(await request.text()) ?? {};
     if (typeof message !== "string" || typeof path !== "string") return done();
+    if ((await limitVisitor("bao-loi")) > 0) return done();
     if (await getRateLimiter().take("bao-loi", RULE)) return done();
     await saveError("browser", `Trang ${path}`, message);
   } catch {
