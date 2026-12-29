@@ -6,6 +6,7 @@ import { USER_ROLES } from "../../core/accounts/roles";
 import { ADMIN_ACTIONS } from "../../core/listings/admin-log";
 import type { ListingContent } from "../../core/listings/compare-versions";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
+import { REPORT_REASONS } from "../../core/listings/reports";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
 
 /**
@@ -20,7 +21,7 @@ export const listingStatus = app.enum("listing_status", LISTING_STATUSES);
 export const feeType = app.enum("fee_type", FEE_TYPES);
 export const feeUnit = app.enum("fee_unit", FEE_UNITS);
 export const adminAction = app.enum("admin_action", ADMIN_ACTIONS);
-export const reportReason = app.enum("report_reason", ["wrong_price", "already_rented", "fake_photos", "scam", "other"]);
+export const reportReason = app.enum("report_reason", REPORT_REASONS);
 export const reportStatus = app.enum("report_status", ["open", "resolved", "dismissed"]);
 
 const timestamps = {
@@ -250,7 +251,10 @@ export const reports = app.table(
   "reports",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    listingId: listingId(),
+    /** Trống khi tin đã bị xóa. Báo cáo vẫn được giữ, để xóa tin không phải là cách xóa dấu vết. */
+    listingId: uuid("listing_id").references(() => listings.id, { onDelete: "set null" }),
+    /** Tiêu đề lúc báo cáo. */
+    listingTitle: text("listing_title").notNull(),
     reporterId: uuid("reporter_id").references(() => profiles.id, { onDelete: "set null" }),
     reason: reportReason("reason").notNull(),
     details: text("details"),

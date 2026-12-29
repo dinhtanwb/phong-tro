@@ -5,6 +5,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
+import type { ReportReason } from "./reports";
 import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
@@ -142,6 +143,12 @@ export interface FavoriteStore {
   add(profileId: string, listingId: string, max: number): Promise<"saved" | "not_found" | "too_many">;
   /** Không báo lỗi nếu tin không có trong danh sách. */
   remove(profileId: string, listingId: string): Promise<void>;
+}
+
+/** Báo cáo tin vi phạm. */
+export interface ReportStore {
+  /** Chỉ nhận báo cáo về tin thật đang hiển thị. */
+  add(reporterId: string, listingId: string, report: { reason: ReportReason }): Promise<"sent" | "not_found" | "own_listing">;
 }
 
 /** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */

@@ -14,6 +14,7 @@ import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createReportStore } from "@/infrastructure/postgres/report-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
 import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-store";
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
@@ -25,7 +26,7 @@ import { createPostgresListingRepository } from "@/infrastructure/postgres/listi
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -805,6 +806,20 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       // Tin chờ duyệt lúc bấm "Đã xem" thì duyệt xong vẫn được báo giá mới.
       await db.update(listings).set({ status: "published" }).where(eq(listings.ownerId, an));
       expect(await news(me)).toEqual({ "Hết phòng": { kind: "available" }, "Chờ duyệt": { kind: "rent", before: 3_000_000 } });
+    });
+
+    test("báo cáo tin: chỉ tin thật đang hiển thị của người khác, xóa tin vẫn còn báo cáo", async () => {
+      const store = createReportStore(db);
+      const [id, hidden] = [await add(an, "Bị báo cáo"), await add(an, "Đang ẩn", "hidden")];
+      const [sample] = await db.select().from(listings).where(and(eq(listings.status, "published"), eq(listings.isSample, true)));
+      const report = { reason: "scam" as const };
+      expect(await store.add(an, id, report)).toBe("own_listing");
+      for (const other of [hidden, sample!.id, "sai-dinh-dang"]) expect(await store.add(binh, other, report)).toBe("not_found");
+      expect(await db.$count(reports)).toBe(0);
+      expect(await store.add(binh, id, report)).toBe("sent");
+      await own.remove(an, id);
+      expect(await db.select().from(reports)).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo", reporterId: binh, reason: "scam", status: "open" }]);
+      await db.delete(reports);
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

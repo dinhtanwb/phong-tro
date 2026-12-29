@@ -147,7 +147,7 @@
 - [x] **S3-05** So sánh 2-3 phòng cạnh nhau +
 - [x] **S3-06** Ghi chú riêng cho tin đã lưu +
 - [x] **S3-07** Lưu bộ lọc hay dùng +
-- [ ] **S3-08** Báo cáo tin theo lý do
+- [x] **S3-08** Báo cáo tin theo lý do
 - [ ] **S3-09** Viết thêm mô tả khi báo cáo
 - [ ] **S3-10** Chặn báo cáo trùng +
 - [ ] **S3-11** Xem kết quả báo cáo đã gửi +

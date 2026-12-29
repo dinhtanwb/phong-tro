@@ -12,6 +12,7 @@ import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
+import { createReportStore } from "@/infrastructure/postgres/report-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
 import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-store";
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
@@ -93,6 +94,8 @@ export const getReviews = () => createReviewStore(getDatabase());
 export const getFavorites = () => createFavoriteStore(getDatabase());
 
 export const getSavedFilterStore = () => createSavedFilterStore(getDatabase());
+
+export const getReports = () => createReportStore(getDatabase());
 
 export const getDrafts = () => createListingDraftStore(getDatabase());
 

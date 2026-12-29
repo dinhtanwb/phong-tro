@@ -1,6 +1,7 @@
 import type { UserRole } from "@/core/accounts/roles";
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
 import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
+import type { ReportReason } from "@/core/listings/reports";
 import type { ListingStatus, RoomType, SchoolType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
@@ -16,6 +17,14 @@ export const listingStatusLabels: Record<ListingStatus, string> = {
   rejected: "Bị từ chối",
   rented: "Đã cho thuê",
   hidden: "Đã ẩn",
+};
+
+export const reportReasonLabels: Record<ReportReason, string> = {
+  wrong_price: "Sai giá",
+  already_rented: "Đã hết phòng",
+  fake_photos: "Ảnh không đúng với phòng",
+  scam: "Nghi lừa đảo",
+  other: "Lý do khác",
 };
 
 export const feeLabels: Record<FeeType, string> = {
