@@ -206,7 +206,7 @@
 ### MR 4.2: Vận hành và an toàn (11 func)
 
 - [x] **S4-13** Theo dõi lỗi
-- [ ] **S4-14** Trang kiểm tra tình trạng hệ thống +
+- [x] **S4-14** Trang kiểm tra tình trạng hệ thống +
 - [ ] **S4-15** Sao lưu dữ liệu tự động
 - [ ] **S4-16** Kiểm tra khôi phục từ bản sao lưu +
 - [ ] **S4-17** Giới hạn số yêu cầu từ một người +

@@ -22,6 +22,7 @@ import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-s
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
+import { checkMigrations, pingDatabase } from "@/infrastructure/postgres/database-health";
 import { createErrorLog } from "@/infrastructure/postgres/error-log";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
@@ -1062,6 +1063,12 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const [sample] = await db.select().from(listings).where(eq(listings.isSample, true)).limit(1);
       for (const id of [sample!.id, "sai-dinh-dang"]) expect(await reviews.findOwnerContact(id)).toBeNull();
     });
+  });
+
+  test("tình trạng: báo khi cơ sở dữ liệu thiếu migration mà code cần", async () => {
+    await pingDatabase(db);
+    await checkMigrations(db);
+    await expect(checkMigrations(db, [{ when: 1, tag: "0000_cu" }, { when: 9e15, tag: "9999_moi" }])).rejects.toThrow("Thiếu 1 migration, từ 9999");
   });
 
   test("lỗi hệ thống: gom lỗi giống nhau kể cả khi xảy ra cùng lúc, tự dọn lỗi cũ", async () => {

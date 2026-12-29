@@ -1,13 +1,13 @@
 import "server-only";
-import type { Mailer } from "@/core/accounts/ports";
 import { createAddressLocator } from "@/infrastructure/areas/address-locator";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
-import { createConsoleMailer, createSmtpMailer } from "@/infrastructure/email/smtp-mailer";
+import { createConsoleMailer, createSmtpMailer, type CheckableMailer } from "@/infrastructure/email/smtp-mailer";
 import { createDatabase, type Database } from "@/infrastructure/postgres/client";
+import { checkMigrations, pingDatabase } from "@/infrastructure/postgres/database-health";
 import { createErrorLog } from "@/infrastructure/postgres/error-log";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
@@ -80,9 +80,9 @@ export const getAccountStore = () => createAccountStore(getDatabase());
 
 export const getMembers = () => createMemberStore(getDatabase());
 
-let mailer: Mailer | undefined;
+let mailer: CheckableMailer | undefined;
 
-export function getMailer(): Mailer {
+export function getMailer(): CheckableMailer {
   if (mailer) return mailer;
   const { SMTP_URL, MAIL_FROM, NODE_ENV } = process.env;
   if (SMTP_URL && MAIL_FROM) return (mailer = createSmtpMailer(SMTP_URL, MAIL_FROM));
@@ -99,6 +99,11 @@ export const getReviews = () => createReviewStore(getDatabase());
 export const getFavorites = () => createFavoriteStore(getDatabase());
 
 export const getSavedFilterStore = () => createSavedFilterStore(getDatabase());
+
+export const databaseProbes = [
+  { name: "database", run: () => pingDatabase(getDatabase()) },
+  { name: "migrations", run: () => checkMigrations(getDatabase()) },
+] as const;
 
 export const getErrorLog = () => createErrorLog(getDatabase());
 
