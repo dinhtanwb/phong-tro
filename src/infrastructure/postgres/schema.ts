@@ -40,6 +40,9 @@ export const profiles = app.table("profiles", {
   phone: text("phone"),
   role: userRole("role").notNull().default("renter"),
   isSample: boolean("is_sample").notNull().default(false),
+  /** Trống khi tài khoản không bị khóa. */
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  lockReason: text("lock_reason"),
   ...timestamps,
 });
 
@@ -283,8 +286,11 @@ export const adminActions = app.table(
     adminId: uuid("admin_id").references(() => profiles.id, { onDelete: "set null" }),
     action: adminAction("action").notNull(),
     listingId: uuid("listing_id").references(() => listings.id, { onDelete: "set null" }),
-    /** Tiêu đề lúc thao tác, để vẫn đọc được khi tin đã đổi hoặc đã xóa. */
-    listingTitle: text("listing_title").notNull(),
+    /** Tiêu đề lúc thao tác, để vẫn đọc được khi tin đã đổi hoặc đã xóa. Trống khi thao tác với tài khoản. */
+    listingTitle: text("listing_title"),
+    /** Người bị khóa hoặc được mở khóa, và tên lúc đó. Trống khi thao tác với tin. */
+    memberId: uuid("member_id").references(() => profiles.id, { onDelete: "set null" }),
+    memberName: text("member_name"),
     note: text("note").notNull().default(""),
     createdAt: timestamps.createdAt,
   },

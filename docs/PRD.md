@@ -99,12 +99,13 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Đóng báo cáo phải chọn kết quả: có vi phạm đã xử lý, hoặc không thấy vi phạm. Ghi chú thêm được, người gửi đọc được ghi chú.
   - Ẩn tin vi phạm phải ghi lý do, chủ trọ đọc được. Chủ trọ không tự hiện lại hay sửa được tin này, chỉ sao chép thành tin mới để gửi duyệt.
   - Ẩn nhầm thì admin khôi phục được, tin về đúng trạng thái trước khi bị ẩn.
-- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, ẩn hoặc khôi phục tin nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
+- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, ẩn hoặc khôi phục tin nào, khóa ai, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
 - **5.5** Danh sách người dùng: tìm theo tên, email hoặc số điện thoại, lọc theo vai trò.
+  - Khóa tài khoản vi phạm phải ghi lý do. Người bị khóa bị đăng xuất khỏi mọi thiết bị, đăng nhập lại thì thấy lý do, và tin của họ không hiện với người thuê. Không khóa được admin.
 
 ## 5. Dữ liệu chính
 
-- **profiles:** id, họ tên, số điện thoại, vai trò
+- **profiles:** id, họ tên, số điện thoại, vai trò, ngày và lý do bị khóa
 - **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, lý do admin ẩn và trạng thái trước đó, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
 - **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
@@ -112,7 +113,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **amenities**, **listing_amenities:** tiện ích
 - **favorites:** người dùng, tin, giá và tình trạng người lưu đã biết, ghi chú riêng
 - **saved_filters:** người dùng, mô tả, bộ lọc
-- **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
+- **admin_actions:** admin, thao tác, tin và tiêu đề lúc đó, hoặc người dùng và tên lúc đó, lý do hoặc ghi chú, ngày giờ
 - **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái, ghi chú và admin đã đóng, ngày đóng
 
 **Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn (chủ trọ tự ẩn), Bị ẩn do vi phạm (admin ẩn).

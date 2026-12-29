@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { distanceKm, pointOf } from "@/core/geo";
+import { AccountLockedError } from "@/core/accounts/lock-account";
 import { STATUS_CHANGES } from "@/core/listings/change-status";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
@@ -957,6 +958,48 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const all = await members.search({ text: "", limit: 1 });
       expect(all.items).toHaveLength(1);
       expect(all.total).toBe(await db.$count(profiles, eq(profiles.isSample, false)));
+    });
+
+    /** Chủ trọ mới có tài khoản đăng nhập và một tin đang hiển thị. */
+    async function newLandlord(email: string) {
+      const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+      const open = (password = "mat-khau-dai") => gateway.open(email, password);
+      await gateway.register({ fullName: "Chủ trọ", email, password: "mat-khau-dai", role: "landlord" });
+      const { token } = (await open())!;
+      const { id } = (await gateway.findUser(token))!;
+      return { id, open, listing: await add("Của người bị khóa", "published", id), isSignedIn: async () => (await gateway.findUser(token)) !== null };
+    }
+
+    test("khóa tài khoản: đăng xuất mọi nơi, không đăng nhập lại được, tin không hiện, không đụng người khác", async () => {
+      const members = createMemberStore(db);
+      const reviews = createReviewStore(db);
+      const [bad, good] = [await newLandlord("bi-khoa@example.com"), await newLandlord("khong-sao@example.com")];
+      const [sampleOwner] = await db.select().from(profiles).where(eq(profiles.isSample, true)).limit(1);
+      for (const id of [admin, sampleOwner!.id, "sai-dinh-dang"]) expect(await members.lock(admin, id, "Thử")).toBe(false);
+      const total = await repository.countPublished(NO_FILTERS);
+      expect((await Promise.all([members.lock(admin, bad.id, "Lừa cọc"), members.lock(admin, bad.id, "Lừa cọc")])).toSorted()).toEqual([false, true]);
+
+      expect([await bad.isSignedIn(), await good.isSignedIn()]).toEqual([false, true]);
+      const before = await db.$count(sessions);
+      await expect(bad.open()).rejects.toThrow(AccountLockedError);
+      expect(await bad.open("sai-mat-khau")).toBeNull();
+      expect(await db.$count(sessions)).toBe(before);
+      // Phiên mở đúng lúc đang khóa cũng không dùng được.
+      await db.insert(sessions).values({ userId: bad.id, token: "phien-lot", expiresAt: new Date(Date.now() + 60_000) });
+      expect(await createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef").findUser("phien-lot")).toBeNull();
+
+      // Tin biến mất khỏi mọi chỗ người thuê nhìn thấy, nhưng trạng thái giữ nguyên.
+      expect(await repository.countPublished(NO_FILTERS)).toBe(total - 1);
+      expect(await repository.findPublishedById(bad.listing)).toBeNull();
+      expect(await repository.findPublishedByIds([bad.listing, good.listing])).toMatchObject([{ id: good.listing }]);
+      expect(await createFavoriteStore(db).add(binh, bad.listing, 9)).toBe("not_found");
+      expect(await store.add(binh, bad.listing, scam)).toBe("not_found");
+      await createViewCounter(db).add(bad.listing, null);
+      expect((await own.list(bad.id))[0]).toMatchObject({ status: "published", viewCount: 0 });
+      expect(await reviews.find(bad.listing)).toMatchObject({ status: "published", ownerId: bad.id, isOwnerLocked: true });
+      expect(await reviews.find(good.listing)).toMatchObject({ isOwnerLocked: false });
+      expect((await members.search({ text: "", onlyLocked: true, limit: 9 })).items).toMatchObject([{ id: bad.id, lockReason: "Lừa cọc", lockedAt: expect.any(Date) }]);
+      expect((await reviews.listActions({ limit: 1 }))[0]).toMatchObject({ action: "lock", memberId: bad.id, memberName: "Chủ trọ", listingId: null, listingTitle: null, note: "Lừa cọc" });
     });
   });
 

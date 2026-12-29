@@ -13,7 +13,7 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
   const { errors } = state;
 
   useEffect(() => {
-    if (state.errors.form || state.errors.lockedMinutes) formRef.current?.querySelector<HTMLInputElement>('[name="mat_khau"]')?.focus();
+    if (state.errors.form || state.errors.lockedMinutes || state.errors.lockReason !== undefined) formRef.current?.querySelector<HTMLInputElement>('[name="mat_khau"]')?.focus();
     else formRef.current?.querySelector<HTMLInputElement>('[aria-invalid="true"]')?.focus();
   }, [state]);
 
@@ -33,6 +33,12 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
         {errors.form && <p role="alert" className="font-medium text-red-700">Email hoặc mật khẩu chưa đúng.</p>}
         {errors.lockedMinutes && (
           <p role="alert" className="font-medium text-red-700">Email này đã nhập sai quá nhiều lần. Bạn thử lại sau {errors.lockedMinutes} phút.</p>
+        )}
+        {errors.lockReason !== undefined && (
+          <div role="alert" className="rounded-lg border border-red-700 bg-white p-4">
+            <p className="font-medium text-red-700">Tài khoản này đã bị khóa.</p>
+            {errors.lockReason && <p className="mt-1 whitespace-pre-line break-words"><span className="font-medium">Lý do:</span> {errors.lockReason}</p>}
+          </div>
         )}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa đăng nhập được. Bạn thử lại sau ít phút.</p>}
         <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-medium text-brand underline">Quên mật khẩu?</Link></p>

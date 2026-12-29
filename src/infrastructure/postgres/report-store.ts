@@ -4,6 +4,7 @@ import type { ReportStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { adminActions, listings, profiles, reports } from "./schema";
 import { isUuid } from "./uuid";
+import { isVisible } from "./visible-listing";
 
 export function createReportStore(db: Database): ReportStore {
   return {
@@ -12,7 +13,7 @@ export function createReportStore(db: Database): ReportStore {
       const [listing] = await db
         .select({ ownerId: listings.ownerId, title: listings.title })
         .from(listings)
-        .where(and(eq(listings.id, listingId), eq(listings.status, "published"), eq(listings.isSample, false)));
+        .where(and(eq(listings.id, listingId), isVisible, eq(listings.isSample, false)));
       if (!listing) return "not_found";
       if (listing.ownerId === reporterId) return "own_listing";
       // Ràng buộc trong cơ sở dữ liệu quyết định, nên bấm hai lần cùng lúc cũng chỉ có một báo cáo.
@@ -28,7 +29,7 @@ export function createReportStore(db: Database): ReportStore {
           status: reports.status, createdAt: reports.createdAt, note: reports.note,
         })
         .from(reports)
-        .leftJoin(listings, and(eq(listings.id, reports.listingId), eq(listings.status, "published")))
+        .leftJoin(listings, and(eq(listings.id, reports.listingId), isVisible))
         .where(eq(reports.reporterId, reporterId))
         .orderBy(desc(reports.createdAt), desc(reports.id))
         .limit(limit);

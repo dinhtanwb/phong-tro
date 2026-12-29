@@ -82,7 +82,8 @@ export function createReviewStore(db: Database): ReviewStore {
     async find(id) {
       if (!isUuid(id)) return null;
       const [[row], detail] = await Promise.all([
-        db.select({ status: listings.status, rejectionReason: listings.rejectionReason, blockedReason: listings.blockedReason }).from(listings).where(and(eq(listings.id, id), isReal)),
+        db.select({ status: listings.status, rejectionReason: listings.rejectionReason, blockedReason: listings.blockedReason, ownerId: listings.ownerId, isOwnerLocked: sql<boolean>`${profiles.lockedAt} is not null` })
+          .from(listings).innerJoin(profiles, eq(profiles.id, listings.ownerId)).where(and(eq(listings.id, id), isReal)),
         findDetail(db, id, isReal),
       ]);
       return row && detail ? { ...row, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
@@ -147,7 +148,7 @@ export function createReviewStore(db: Database): ReviewStore {
       return db
         .select({
           id: adminActions.id, action: adminActions.action, adminName: profiles.fullName, listingId: adminActions.listingId,
-          listingTitle: adminActions.listingTitle, note: adminActions.note, createdAt: adminActions.createdAt,
+          listingTitle: adminActions.listingTitle, memberId: adminActions.memberId, memberName: adminActions.memberName, note: adminActions.note, createdAt: adminActions.createdAt,
         })
         .from(adminActions)
         .leftJoin(profiles, eq(profiles.id, adminActions.adminId))

@@ -13,12 +13,13 @@ const LIMIT = 50;
 /** `ma` là id của một người, dùng cho liên kết từ trang khác. */
 export default async function MembersPage({ searchParams }: PageProps<"/nguoi-dung">) {
   await requirePage("/nguoi-dung");
-  const { tim, vai_tro, ma } = await searchParams;
+  const { tim, vai_tro, ma, khoa } = await searchParams;
   const text = typeof tim === "string" ? tim.trim().slice(0, 200) : "";
   const role = USER_ROLES.find((value) => value === vai_tro);
   const id = typeof ma === "string" ? ma : undefined;
-  const { items, total } = await getMembers().search({ text, role, id, limit: LIMIT });
-  const isFiltered = text !== "" || role !== undefined || id !== undefined;
+  const onlyLocked = khoa === "1";
+  const { items, total } = await getMembers().search({ text, role, id, onlyLocked, limit: LIMIT });
+  const isFiltered = text !== "" || role !== undefined || id !== undefined || onlyLocked;
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
       <h1 className="text-2xl font-bold">Người dùng</h1>
@@ -33,6 +34,10 @@ export default async function MembersPage({ searchParams }: PageProps<"/nguoi-du
           <option value="">Tất cả</option>
           {USER_ROLES.map((value) => <option key={value} value={value}>{userRoleLabels[value]}</option>)}
         </select>
+        <label className="mt-1 flex min-h-12 cursor-pointer items-center gap-3">
+          <input key={String(onlyLocked)} type="checkbox" name="khoa" value="1" defaultChecked={onlyLocked} className="size-5 accent-brand" />
+          Chỉ hiện tài khoản bị khóa
+        </label>
         <p id="tim-ghi-chu" className="mt-1 text-sm text-muted">Gõ không dấu cũng được. Không gồm chủ trọ minh họa.</p>
       </Form>
       <p role="status" className="mt-6 text-muted">

@@ -12,12 +12,17 @@ export type Member = {
   createdAt: Date;
   /** Số tin ở mọi trạng thái. */
   listingCount: number;
+  /** null khi không bị khóa. */
+  lockedAt: Date | null;
+  lockReason: string | null;
 };
 
 export type MemberQuery = {
   /** Mọi từ phải có trong tên, email hoặc số điện thoại, không phân biệt dấu và chữ hoa. Trống thì lấy mọi người. */
   text: string;
   role?: UserRole;
+  /** Chỉ lấy người đang bị khóa. */
+  onlyLocked?: boolean;
   /** Chỉ lấy đúng người này. */
   id?: string;
   limit: number;

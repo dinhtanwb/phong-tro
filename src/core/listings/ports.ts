@@ -111,7 +111,7 @@ export interface ReviewStore {
    */
   search(query: { text: string; status?: ListingStatus; limit: number }): Promise<{ items: ManagedListing[]; total: number }>;
   /** Một tin ở bất kỳ trạng thái nào. `rejectionReason` chỉ có khi tin đang bị từ chối, `blockedReason` chỉ có khi admin đang ẩn tin. */
-  find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; blockedReason: string | null; detail: ListingDetail } | null>;
+  find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; blockedReason: string | null; ownerId: string; isOwnerLocked: boolean; detail: ListingDetail } | null>;
   /** Tin chờ duyệt, chờ lâu nhất trước. */
   listPending(): Promise<PendingListing[]>;
   /** null nếu tin không còn chờ duyệt. */
