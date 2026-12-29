@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
 import type { ReviewStore } from "@/core/listings/ports";
-import { verifyListing } from "@/core/listings/verify-listing";
+import { unverifyListing, verifyListing } from "@/core/listings/verify-listing";
 
 const seen = new Date(0);
 const outsiders = [[null, "sign_in"], [{ role: "renter" as const }, "wrong_role"], [{ role: "landlord" as const }, "wrong_role"]] as const;
@@ -17,4 +17,14 @@ test.each(outsiders)("người khác không gắn được nhãn %#", async (act
   const verify = vi.fn<ReviewStore["verify"]>(async () => true);
   expect(await verifyListing({ verify }, actor, "tin", seen)).toBe(status);
   expect(verify).not.toHaveBeenCalled();
+});
+
+test("chỉ admin gỡ được nhãn", async () => {
+  const unverify = vi.fn<ReviewStore["unverify"]>(async () => true);
+  for (const [actor, status] of outsiders) expect(await unverifyListing({ unverify }, actor, "tin")).toBe(status);
+  expect(unverify).not.toHaveBeenCalled();
+  expect(await unverifyListing({ unverify }, { role: "admin" }, "tin")).toBe("done");
+  expect(unverify).toHaveBeenCalledWith("tin");
+  unverify.mockResolvedValueOnce(false);
+  expect(await unverifyListing({ unverify }, { role: "admin" }, "tin")).toBe("not_found");
 });

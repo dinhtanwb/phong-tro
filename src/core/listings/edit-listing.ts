@@ -73,9 +73,10 @@ export async function editListing(
   const detail = { ...before.detail, street: streetName(before.detail.street) };
   // Form không hỏi vị trí. Địa chỉ giữ nguyên thì vị trí cũ vẫn đúng, đổi địa chỉ thì phải bỏ.
   const isSamePlace = (["ward", "street", "houseNumber"] as const).every((field) => detail[field] === listing[field]);
-  const location = isSamePlace ? { latitude: detail.latitude, longitude: detail.longitude } : { latitude: null, longitude: null };
+  // Nhãn đã xác minh cũng vậy: chưa ai kiểm tra phòng ở địa chỉ mới.
+  const place = isSamePlace ? { latitude: detail.latitude, longitude: detail.longitude } : { latitude: null, longitude: null, isVerified: false as const };
   const status = (before.status === "published" || before.status === "hidden") && !needsReview(detail, listing) ? before.status : "pending";
-  if (!(await own.update(actor.id, id, { ...listing, ...location }, status))) return "not_found";
+  if (!(await own.update(actor.id, id, { ...listing, ...place }, status))) return "not_found";
   // Chỉ xóa tệp sau khi đã lưu.
   await removeImages(detail.imageKeys.filter((key) => !listing.imageKeys.includes(key)));
   return status === "pending" ? "sent" : "saved";

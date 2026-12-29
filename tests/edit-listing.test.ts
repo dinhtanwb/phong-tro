@@ -81,13 +81,14 @@ test.each(["pending", "rejected"] as const)("tin %s không tự lên sóng dù k
   expect(deps.own.update.mock.lastCall![3]).toBe("pending");
 });
 
-test("giữ vị trí khi địa chỉ không đổi, bỏ vị trí khi đổi địa chỉ", async () => {
+test("giữ vị trí và nhãn xác minh khi địa chỉ không đổi, bỏ cả hai khi đổi địa chỉ", async () => {
   const deps = setup();
   await edit(deps, { title: "Tiêu đề mới cho phòng" });
   expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: 10.77, longitude: 106.65 });
+  expect(deps.own.update.mock.lastCall![2]).not.toHaveProperty("isVerified");
   for (const change of [{ ward: "Phường B" }, { street: "Tô Hiến Thành" }, { houseNumber: "" }]) {
     await edit(deps, change);
-    expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: null, longitude: null });
+    expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: null, longitude: null, isVerified: false });
   }
 });
 

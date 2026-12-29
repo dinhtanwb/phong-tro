@@ -595,6 +595,20 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await detail()).isVerified).toBe(false);
       expect(await reviews.verify(id, updatedAt)).toBe(true);
       expect(await detail()).toMatchObject({ isVerified: true, updatedAt });
+
+      expect(await reviews.unverify(sample!.id)).toBe(false);
+      expect(await reviews.unverify("sai-dinh-dang")).toBe(false);
+      expect(await reviews.unverify(id)).toBe(true);
+      expect(await detail()).toMatchObject({ isVerified: false, updatedAt });
+
+      // Chủ trọ sửa tin thì nhãn giữ nguyên, trừ khi yêu cầu gỡ vì đổi địa chỉ.
+      await reviews.verify(id, updatedAt);
+      const { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea } = await detail();
+      const content = { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea, latitude: null, longitude: null, fees: [], imageKeys: [], amenityCodes: [] };
+      expect(await own.update(an, id, content, "published")).toBe(true);
+      expect((await detail()).isVerified).toBe(true);
+      expect(await own.update(an, id, { ...content, isVerified: false }, "pending")).toBe(true);
+      expect((await detail()).isVerified).toBe(false);
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

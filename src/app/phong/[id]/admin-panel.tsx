@@ -1,7 +1,7 @@
 import type { ListingDetailData } from "@/core/listings/get-listing-detail";
 import { getCurrentUser } from "@/server/session";
 import { ActionButton } from "../../action-button";
-import { verifyListingAction } from "./admin-actions";
+import { unverifyListingAction, verifyListingAction } from "./admin-actions";
 
 /** Chỉ admin thấy. Phòng minh họa không có thật nên không xác minh được. */
 export async function AdminPanel({ listing: { id, title, isVerified, updatedAt, contact } }: { listing: ListingDetailData }) {
@@ -12,7 +12,12 @@ export async function AdminPanel({ listing: { id, title, isVerified, updatedAt, 
       <p className="font-semibold">Dành cho admin</p>
       <p className="mt-1 text-sm text-muted">{isVerified ? "Tin đang có nhãn Đã xác minh." : "Chỉ gắn nhãn khi đã kiểm tra phòng có thật tại địa chỉ này."}</p>
       <div className="-mx-3">
-        {!isVerified && (
+        {isVerified ? (
+          <ActionButton
+            action={unverifyListingAction.bind(null, id)} label="Gỡ nhãn Đã xác minh" name={title} pendingText="Đang gỡ…" danger
+            confirmText="Gỡ nhãn Đã xác minh của tin này?"
+          />
+        ) : (
           <ActionButton
             action={verifyListingAction.bind(null, id, updatedAt.getTime())} label="Gắn nhãn Đã xác minh" name={title} pendingText="Đang gắn…"
             confirmText="Bạn đã kiểm tra phòng này có thật tại địa chỉ ghi trong tin?"

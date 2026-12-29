@@ -47,5 +47,15 @@ export function createReviewStore(db: Database): ReviewStore {
         .returning({ id: listings.id });
       return rows.length > 0;
     },
+
+    async unverify(id) {
+      if (!isUuid(id)) return false;
+      const rows = await db
+        .update(listings)
+        .set({ isVerified: false, ...keepUpdatedAt })
+        .where(and(eq(listings.id, id), eq(listings.isSample, false)))
+        .returning({ id: listings.id });
+      return rows.length > 0;
+    },
   };
 }

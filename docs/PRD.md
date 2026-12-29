@@ -77,6 +77,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.
 - **5.2** Gắn hoặc gỡ nhãn "Đã xác minh".
   - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
+  - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
 
 ## 5. Dữ liệu chính

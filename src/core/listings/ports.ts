@@ -72,9 +72,10 @@ export interface OwnListingStore {
   find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
   /**
    * Thay toàn bộ nội dung và đặt trạng thái. "published" và "hidden" chỉ để giữ nguyên trạng thái đang có, không chuyển tin khác sang được.
+   * `isVerified: false` để gỡ nhãn đã xác minh, bỏ trống thì giữ nguyên.
    * Trả về false nếu không phải tin của `ownerId` hoặc tin không ở trạng thái sửa được.
    */
-  update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published" | "hidden"): Promise<boolean>;
+  update(ownerId: string, id: string, listing: NewListing & { isVerified?: false }, status: "pending" | "published" | "hidden"): Promise<boolean>;
   /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
   changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
   /** Trả về false nếu không phải tin của `ownerId` hoặc tin chưa được duyệt. */
@@ -100,6 +101,8 @@ export interface ReviewStore {
   reject(id: string, seen: Date, reason: string): Promise<boolean>;
   /** Gắn nhãn đã xác minh cho tin đang hiển thị. `seen` giống `approve`. Không đổi ngày cập nhật của tin. */
   verify(id: string, seen: Date): Promise<boolean>;
+  /** Trả về false nếu không có tin này hoặc là dữ liệu mẫu. */
+  unverify(id: string): Promise<boolean>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
