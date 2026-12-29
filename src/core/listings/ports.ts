@@ -5,7 +5,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
+import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -100,11 +100,12 @@ export interface ViewCounter {
 
 /** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. Thao tác nào đổi được tin thì cũng ghi vào nhật ký, tên người làm là `adminId`. */
 export interface ReviewStore {
+  overview(): Promise<AdminOverview>;
   /**
    * Tin ở mọi trạng thái, mới nhất trước. Mọi từ trong `text` phải có trong tiêu đề, tên hoặc số điện thoại chủ trọ;
-   * không phân biệt dấu và chữ hoa. Chuỗi trống thì trả về mọi tin. `total` là số tin khớp, kể cả phần vượt `limit`.
+   * không phân biệt dấu và chữ hoa. Chuỗi trống thì trả về mọi tin. Có `status` thì chỉ lấy tin ở trạng thái đó. `total` là số tin khớp, kể cả phần vượt `limit`.
    */
-  search(text: string, limit: number): Promise<{ items: ManagedListing[]; total: number }>;
+  search(query: { text: string; status?: ListingStatus; limit: number }): Promise<{ items: ManagedListing[]; total: number }>;
   /** Một tin ở bất kỳ trạng thái nào. `rejectionReason` chỉ có khi tin đang bị từ chối. */
   find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
   /** Tin chờ duyệt, chờ lâu nhất trước. */

@@ -634,7 +634,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const [owner] = await db.insert(profiles).values({ fullName: "Đặng Thị Ngọc", phone: "0987654321", role: "landlord" }).returning();
       const ids = [await add(owner!.id, "Phòng ĐẸP 100% có gác", "hidden"), await add(owner!.id, "Căn hộ mini", "rejected")];
       const [loft, mini] = ids as [string, string];
-      const search = async (text: string) => (await reviews.search(text, 50)).items.map(({ id }) => id).toSorted();
+      const search = async (text: string) => (await reviews.search({ text, limit: 50 })).items.map(({ id }) => id).toSorted();
       expect(await search("phong dep")).toEqual([loft]);
       expect(await search("  GÁC   phòng ")).toEqual([loft]);
       expect(await search("Phòng đẹp".normalize("NFD"))).toEqual([loft]);
@@ -645,7 +645,9 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await search("100%")).toEqual([loft]);
       expect(await search("%ngoc_")).toEqual([]);
       expect(await search("khong co tin nay")).toEqual([]);
-      const all = await reviews.search("", 1);
+      expect((await reviews.search({ text: "ngoc", status: "hidden", limit: 50 })).items.map(({ id }) => id)).toEqual([loft]);
+      expect(await reviews.search({ text: "ngoc", status: "rented", limit: 50 })).toEqual({ items: [], total: 0 });
+      const all = await reviews.search({ text: "", limit: 1 });
       expect(all.items).toHaveLength(1);
       expect(all.total).toBe(await db.$count(listings, eq(listings.isSample, false)));
 
@@ -696,6 +698,25 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       await expect(reviews.unverify("00000000-0000-4000-8000-000000000000", id)).resolves.toBe(false);
       await expect(reviews.verify("00000000-0000-4000-8000-000000000000", id, await seen(id))).rejects.toThrow();
       expect((await own.find(an, id))!.detail.isVerified).toBe(false);
+    });
+
+    test("số liệu tổng quan: đếm đúng từng trạng thái, không gồm dữ liệu mẫu", async () => {
+      const reviews = createReviewStore(db);
+      const before = await reviews.overview();
+      const [waiting] = [await add(an, "Chờ lâu nhất", "pending"), await add(an, "Chờ sau", "pending"), await add(an, "Đã ẩn", "hidden")];
+      const shown = await add(an, "Đang hiển thị");
+      await db.update(listings).set({ isVerified: true, latitude: 10.77, longitude: 106.65 }).where(eq(listings.id, shown));
+      await add(an, "Chưa có vị trí");
+      const since = new Date("2020-01-02T03:04:05Z");
+      await db.update(listings).set({ updatedAt: since }).where(eq(listings.id, waiting));
+      const after = await reviews.overview();
+      expect(after.byStatus).toEqual({ ...before.byStatus, pending: before.byStatus.pending + 2, hidden: before.byStatus.hidden + 1, published: before.byStatus.published + 2 });
+      expect(Object.values(after.byStatus).reduce((sum, total) => sum + total)).toBe(await db.$count(listings, eq(listings.isSample, false)));
+      expect(after.published).toEqual({ verified: before.published.verified + 1, withoutLocation: before.published.withoutLocation + 1 });
+      expect(after.waitingSince).toEqual(since);
+      expect(after.people.landlords).toBe(await db.$count(profiles, and(eq(profiles.isSample, false), eq(profiles.role, "landlord"))));
+      await db.delete(listings).where(and(eq(listings.isSample, false), eq(listings.status, "pending")));
+      expect((await reviews.overview()).waitingSince).toBeNull();
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

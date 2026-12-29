@@ -1,7 +1,9 @@
 import { and, asc, between, count, desc, eq, ne, sql, type SQL } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import type { UserRole } from "../../core/accounts/roles";
 import type { AdminAction } from "../../core/listings/admin-log";
 import type { ReviewStore } from "../../core/listings/ports";
+import type { ListingStatus } from "../../core/listings/types";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
 import { adminActions, listingImages, listingPreviousVersions, listings, profiles } from "./schema";
@@ -44,8 +46,31 @@ export function createReviewStore(db: Database): ReviewStore {
       .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
 
   return {
-    async search(text, limit) {
-      const matches = and(isReal, matchesWords(text, [listings.title, profiles.fullName, profiles.phone]));
+    async overview() {
+      const [statuses, [listing], roles] = await Promise.all([
+        db.select({ status: listings.status, total: count() }).from(listings).where(isReal).groupBy(listings.status),
+        db
+          .select({
+            verified: sql<number>`count(*) filter (where ${listings.status} = 'published' and ${listings.isVerified})`.mapWith(Number),
+            withoutLocation: sql<number>`count(*) filter (where ${listings.status} = 'published' and ${listings.latitude} is null)`.mapWith(Number),
+            // Tin chờ duyệt chỉ đổi khi chủ trọ gửi hoặc sửa, nên ngày cập nhật là lúc bắt đầu chờ.
+            waitingSince: sql<Date | null>`min(${listings.updatedAt}) filter (where ${listings.status} = 'pending')`.mapWith(listings.updatedAt),
+          })
+          .from(listings)
+          .where(isReal),
+        db.select({ role: profiles.role, total: count() }).from(profiles).where(eq(profiles.isSample, false)).groupBy(profiles.role),
+      ]);
+      const inStatus = (status: ListingStatus) => statuses.find((row) => row.status === status)?.total ?? 0;
+      const inRole = (role: UserRole) => roles.find((row) => row.role === role)?.total ?? 0;
+      const { waitingSince, ...published } = listing!;
+      return {
+        byStatus: { pending: inStatus("pending"), published: inStatus("published"), rejected: inStatus("rejected"), rented: inStatus("rented"), hidden: inStatus("hidden") },
+        waitingSince, published, people: { renters: inRole("renter"), landlords: inRole("landlord") },
+      };
+    },
+
+    async search({ text, status, limit }) {
+      const matches = and(isReal, status && eq(listings.status, status), matchesWords(text, [listings.title, profiles.fullName, profiles.phone]));
       const [items, [row]] = await Promise.all([
         selectRows().where(matches).orderBy(desc(listings.createdAt), desc(listings.id)).limit(limit),
         db.select({ value: count() }).from(listings).innerJoin(profiles, eq(profiles.id, listings.ownerId)).where(matches),

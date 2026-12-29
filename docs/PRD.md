@@ -75,6 +75,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy thì tin phải duyệt lại. Sửa chỗ khác thì tin vẫn hiển thị.
 
 ### Epic 5: Admin
+- **5.0** Trang tổng quan: số tin theo trạng thái, tin chờ lâu nhất, số người dùng, thao tác gần đây. Không gồm dữ liệu mẫu.
 - **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.
   - Tin sửa rồi gửi lại thì hiện rõ những chỗ đã đổi so với bản trước, kèm lý do từ chối lần trước nếu có.
   - Tìm tin ở mọi trạng thái theo tiêu đề, tên hoặc số điện thoại chủ trọ, gõ không dấu cũng được.

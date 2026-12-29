@@ -155,7 +155,7 @@
 
 ### MR 3.2: Admin duyệt tin (13 func)
 
-- [ ] **S3-13** Trang tổng quan cho admin +
+- [x] **S3-13** Trang tổng quan cho admin +
 - [x] **S3-14** Danh sách tin chờ duyệt
 - [x] **S3-15** Xem đầy đủ tin trước khi duyệt
 - [x] **S3-16** Duyệt tin
