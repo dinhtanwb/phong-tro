@@ -68,6 +68,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Ghi chú riêng cho từng tin đã lưu, tối đa 500 ký tự, chỉ người lưu thấy. Bỏ lưu thì ghi chú mất, nên hỏi lại trước.
   - Chọn 2-3 tin đã lưu để so sánh giá, chi phí, diện tích, phí, tiện ích cạnh nhau. Trang so sánh có link riêng để gửi cho người khác.
 - **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo, lý do khác. Phải đăng nhập, tối đa 10 lần mỗi giờ.
+  - Viết thêm mô tả được, bắt buộc khi chọn "Lý do khác".
   - Xóa tin không làm mất báo cáo.
 - **3.6** Lưu bộ lọc hay dùng (cần đăng nhập), tối đa 20. Trang "Bộ lọc đã lưu" hiện số phòng đang khớp với từng bộ lọc.
 

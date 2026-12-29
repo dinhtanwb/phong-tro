@@ -148,7 +148,7 @@ export interface FavoriteStore {
 /** Báo cáo tin vi phạm. */
 export interface ReportStore {
   /** Chỉ nhận báo cáo về tin thật đang hiển thị. */
-  add(reporterId: string, listingId: string, report: { reason: ReportReason }): Promise<"sent" | "not_found" | "own_listing">;
+  add(reporterId: string, listingId: string, report: { reason: ReportReason; details: string }): Promise<"sent" | "not_found" | "own_listing">;
 }
 
 /** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */

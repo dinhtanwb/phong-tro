@@ -812,13 +812,13 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const store = createReportStore(db);
       const [id, hidden] = [await add(an, "Bị báo cáo"), await add(an, "Đang ẩn", "hidden")];
       const [sample] = await db.select().from(listings).where(and(eq(listings.status, "published"), eq(listings.isSample, true)));
-      const report = { reason: "scam" as const };
+      const report = { reason: "scam" as const, details: "Đòi cọc trước" };
       expect(await store.add(an, id, report)).toBe("own_listing");
       for (const other of [hidden, sample!.id, "sai-dinh-dang"]) expect(await store.add(binh, other, report)).toBe("not_found");
       expect(await db.$count(reports)).toBe(0);
       expect(await store.add(binh, id, report)).toBe("sent");
       await own.remove(an, id);
-      expect(await db.select().from(reports)).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo", reporterId: binh, reason: "scam", status: "open" }]);
+      expect(await db.select().from(reports)).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo", reporterId: binh, reason: "scam", details: "Đòi cọc trước", status: "open" }]);
       await db.delete(reports);
     });
 
