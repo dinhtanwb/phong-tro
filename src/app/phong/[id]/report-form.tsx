@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { MAX_REPORT_DETAILS_LENGTH, REPORT_REASONS, type ReportResult } from "@/core/listings/reports";
 import { FormError, SubmitButton } from "../../form-parts";
 import { reportReasonLabels } from "../../labels";
@@ -28,7 +28,8 @@ export function ReportForm({ id }: { id: string }) {
   return (
     <details className="mt-8 border-t border-line pt-3">
       <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-red-700 underline">Báo cáo tin này</summary>
-      <form action={send} className="grid max-w-md gap-3 pb-3">
+      {/* Không dùng `action`: React sẽ đưa form về ban đầu sau mỗi lần gửi, làm mất lý do đang chọn khi có lỗi. */}
+      <form onSubmit={(event) => { event.preventDefault(); startTransition(send); }} className="grid max-w-md gap-3 pb-3">
         <fieldset>
           <legend className="text-sm font-medium">Tin này có vấn đề gì?</legend>
           {REPORT_REASONS.map((value) => (
