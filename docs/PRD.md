@@ -98,7 +98,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
   - Báo cáo đang chờ được gom theo tin, tin bị nhiều người báo cáo nhất ở trên, bằng nhau thì tin bị báo cáo trước ở trên. Xem lại được các báo cáo đã xử lý.
   - Đóng báo cáo phải chọn kết quả: có vi phạm đã xử lý, hoặc không thấy vi phạm. Ghi chú thêm được, người gửi đọc được ghi chú.
-  - Ẩn tin vi phạm phải ghi lý do, chủ trọ đọc được. Chủ trọ không tự hiện lại hay sửa được tin này, chỉ sao chép thành tin mới để gửi duyệt.
+  - Ẩn tin vi phạm phải ghi lý do, chủ trọ đọc được trên web và nhận email. Chủ trọ không tự hiện lại hay sửa được tin này, chỉ sao chép thành tin mới để gửi duyệt.
   - Ẩn nhầm thì admin khôi phục được, tin về đúng trạng thái trước khi bị ẩn.
 - **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, ẩn hoặc khôi phục tin nào, khóa hoặc mở khóa ai, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
 - **5.5** Danh sách người dùng: tìm theo tên, email hoặc số điện thoại, lọc theo vai trò.

@@ -2,8 +2,12 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { blockListing, unblockListing } from "@/core/listings/block-listing";
-import { getReviews } from "@/server/container";
+import { blockListing, MAX_BLOCK_REASON_LENGTH, unblockListing } from "@/core/listings/block-listing";
+import { cleanText } from "@/core/listings/draft";
+import { sendBlockedEmail } from "@/core/listings/listing-emails";
+import { getMailer, getReviews } from "@/server/container";
+import { listingLinks } from "@/server/links";
+import { sendLater } from "@/server/send-later";
 import { getCurrentUser } from "@/server/session";
 
 /** Trả về câu báo lỗi, hoặc chuỗi trống nếu đã ẩn. */
@@ -21,6 +25,7 @@ export async function blockListingAction(id: string, reason: string): Promise<st
     case "reason_required": return "Bạn cần ghi lý do.";
     case "not_found": return "Tin này đã bị ẩn, đang chờ duyệt lại hoặc không còn. Bạn tải lại trang.";
   }
+  sendLater(async () => sendBlockedEmail({ reviews: getReviews(), mailer: getMailer() }, String(id), cleanText(reason, MAX_BLOCK_REASON_LENGTH), listingLinks(String(id))));
   refresh();
   return "";
 }

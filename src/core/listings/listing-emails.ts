@@ -20,3 +20,17 @@ export async function sendReviewEmail({ reviews, mailer }: Deps, id: string, rea
         },
   );
 }
+
+/** Gọi sau khi admin đã ẩn tin vi phạm. Không nhắc tới người báo cáo. */
+export async function sendBlockedEmail({ reviews, mailer }: Deps, id: string, reason: string, links: { own: string }): Promise<void> {
+  const owner = await reviews.findOwnerContact(id);
+  if (!owner) return;
+  const { email, fullName, title } = owner;
+  await mailer.send({
+    to: email, subject: `Tin của bạn đã bị ẩn: ${title}`,
+    text: [
+      `Chào ${fullName},`, `Người quản trị đã ẩn tin "${title}" vì vi phạm quy định đăng tin. Người thuê không còn thấy tin này. Lý do:`, reason,
+      "Muốn đăng lại, bạn sao chép tin ở trang Tin của tôi, sửa cho đúng rồi gửi duyệt. Xem tin bị ẩn:", links.own,
+    ].join("\n\n"),
+  });
+}
