@@ -4,7 +4,7 @@ import { isEditable } from "@/core/listings/edit-listing";
 import { isLocatable } from "@/core/listings/set-location";
 import type { OwnListing } from "@/core/listings/types";
 import { formatDate, formatNumber, formatVnd, listingStatusLabels } from "../labels";
-import { ActionButton } from "./action-button";
+import { ActionButton } from "../action-button";
 import { changeStatusAction, duplicateListingAction, removeListingAction } from "./actions";
 
 const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại", mark_rented: "Đánh dấu đã cho thuê", reopen: "Cho thuê lại" };

@@ -98,6 +98,8 @@ export interface ReviewStore {
   approve(id: string, seen: Date): Promise<boolean>;
   /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */
   reject(id: string, seen: Date, reason: string): Promise<boolean>;
+  /** Gắn nhãn đã xác minh cho tin đang hiển thị. `seen` giống `approve`. Không đổi ngày cập nhật của tin. */
+  verify(id: string, seen: Date): Promise<boolean>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

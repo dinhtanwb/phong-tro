@@ -582,6 +582,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.find(an, id)).toMatchObject({ status: "published", detail: point });
     });
 
+    test("nhãn đã xác minh: chỉ tin thật đang hiển thị, đúng bản đã xem, không đổi ngày cập nhật", async () => {
+      const reviews = createReviewStore(db);
+      const [id, hidden] = [await add(an, "Xác minh"), await add(an, "Đang ẩn", "hidden")];
+      const detail = async () => (await own.find(an, id))!.detail;
+      const { updatedAt } = await detail();
+      const [sample] = await db.select().from(listings).where(and(eq(listings.status, "published"), eq(listings.isSample, true), eq(listings.isVerified, false)));
+      expect(await reviews.verify(sample!.id, sample!.updatedAt)).toBe(false);
+      expect(await reviews.verify(hidden, (await own.find(an, hidden))!.detail.updatedAt)).toBe(false);
+      expect(await reviews.verify(id, new Date(0))).toBe(false);
+      expect(await reviews.verify("sai-dinh-dang", updatedAt)).toBe(false);
+      expect((await detail()).isVerified).toBe(false);
+      expect(await reviews.verify(id, updatedAt)).toBe(true);
+      expect(await detail()).toMatchObject({ isVerified: true, updatedAt });
+    });
+
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
       const id = await add(an, "Sắp xóa");
       await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));

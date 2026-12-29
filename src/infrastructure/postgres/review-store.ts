@@ -7,13 +7,16 @@ import { isUuid } from "./uuid";
 
 const isWaiting = and(eq(listings.status, "pending"), eq(listings.isSample, false))!;
 
+// PostgreSQL lưu tới phần triệu giây, Date của JavaScript chỉ tới phần nghìn.
+const isVersion = (seen: Date) => sql`date_trunc('milliseconds', ${listings.updatedAt}) = ${seen.toISOString()}::timestamptz`;
+/** Gắn hay gỡ nhãn không phải là chủ trọ cập nhật tin. */
+const keepUpdatedAt = { updatedAt: sql`${listings.updatedAt}` };
+
 export function createReviewStore(db: Database): ReviewStore {
   /** Chỉ đổi được tin còn chờ duyệt và chưa bị sửa từ lúc admin mở xem, nên hai admin xử lý cùng lúc thì chỉ người đầu tiên thành công. */
   async function decide(id: string, seen: Date, change: { status: "published" } | { status: "rejected"; rejectionReason: string }) {
     if (!isUuid(id) || Number.isNaN(seen.getTime())) return false;
-    // PostgreSQL lưu tới phần triệu giây, Date của JavaScript chỉ tới phần nghìn.
-    const isSeenVersion = sql`date_trunc('milliseconds', ${listings.updatedAt}) = ${seen.toISOString()}::timestamptz`;
-    return (await db.update(listings).set(change).where(and(eq(listings.id, id), isWaiting, isSeenVersion)).returning({ id: listings.id })).length > 0;
+    return (await db.update(listings).set(change).where(and(eq(listings.id, id), isWaiting, isVersion(seen))).returning({ id: listings.id })).length > 0;
   }
 
   return {
@@ -34,5 +37,15 @@ export function createReviewStore(db: Database): ReviewStore {
     approve: (id, seen) => decide(id, seen, { status: "published" }),
 
     reject: (id, seen, reason) => decide(id, seen, { status: "rejected", rejectionReason: reason }),
+
+    async verify(id, seen) {
+      if (!isUuid(id) || Number.isNaN(seen.getTime())) return false;
+      const rows = await db
+        .update(listings)
+        .set({ isVerified: true, ...keepUpdatedAt })
+        .where(and(eq(listings.id, id), eq(listings.status, "published"), eq(listings.isSample, false), isVersion(seen)))
+        .returning({ id: listings.id });
+      return rows.length > 0;
+    },
   };
 }

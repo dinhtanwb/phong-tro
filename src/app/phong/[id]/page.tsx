@@ -5,6 +5,7 @@ import { getListingDetail, type ListingDetailData } from "@/core/listings/get-li
 import { getLandlordListings } from "@/core/listings/get-landlord-listings";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
+import { AdminPanel } from "./admin-panel";
 import { ListingView } from "./listing-view";
 import { RecordView } from "./record-view";
 import { BackToList } from "../../last-list";
@@ -26,6 +27,10 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
       <RecordView id={listing.id} />
       <BackToList />
+
+      <Suspense>
+        <AdminPanel listing={listing} />
+      </Suspense>
 
       <ListingView listing={listing} />
 

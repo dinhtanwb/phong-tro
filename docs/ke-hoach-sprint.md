@@ -160,7 +160,7 @@
 - [x] **S3-15** Xem đầy đủ tin trước khi duyệt
 - [x] **S3-16** Duyệt tin
 - [x] **S3-17** Từ chối tin, bắt buộc ghi lý do
-- [ ] **S3-18** Gắn nhãn "Đã xác minh"
+- [x] **S3-18** Gắn nhãn "Đã xác minh"
 - [ ] **S3-19** Gỡ nhãn "Đã xác minh"
 - [ ] **S3-20** Giải thích ý nghĩa nhãn cho người thuê +
 - [ ] **S3-21** So nội dung trước và sau khi chủ trọ sửa +

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getContainer, getDrafts, getOwnListings } from "@/server/container";
 import { formatDate } from "../labels";
 import { requirePage } from "../require-page";
-import { ActionButton } from "./action-button";
+import { ActionButton } from "../action-button";
 import { removeDraftAction } from "./actions";
 import { OwnListingRow } from "./own-listing-row";
 import { parseStatus } from "./status-filter";
