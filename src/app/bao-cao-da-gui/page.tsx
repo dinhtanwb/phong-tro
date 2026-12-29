@@ -16,7 +16,7 @@ export default async function MyReportsPage() {
       <h1 className="text-2xl font-bold">Báo cáo đã gửi</h1>
       <p className="mt-2 text-muted">{reports.length === 0 ? "Bạn chưa báo cáo tin nào. Thấy tin sai sự thật, bạn bấm “Báo cáo tin này” ở cuối trang phòng." : "Báo cáo mới nhất ở trên. Chủ trọ không biết ai đã báo cáo."}</p>
       <ul className="mt-4 grid gap-3 empty:hidden">
-        {reports.map(({ id, listingId, listingTitle, reason, details, status, createdAt }) => (
+        {reports.map(({ id, listingId, listingTitle, reason, details, status, createdAt, note }) => (
           <li key={id} className="rounded-lg border border-line bg-white p-4">
             {listingId
               ? <Link href={`/phong/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-semibold text-brand underline"><span className="min-w-0 break-words">{listingTitle}</span></Link>
@@ -27,6 +27,7 @@ export default async function MyReportsPage() {
               <span className={`rounded-full border px-2 py-0.5 text-xs font-medium ${status === "resolved" ? "border-brand text-brand" : "border-line text-ink"}`}>{reportStatusLabels[status]}</span>
               Gửi ngày {formatDate(createdAt)}
             </p>
+            {note && <p className="mt-2 whitespace-pre-line break-words"><span className="font-medium">Người quản trị:</span> {note}</p>}
           </li>
         ))}
       </ul>

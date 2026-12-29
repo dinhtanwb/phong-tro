@@ -2,6 +2,7 @@ import type { Point } from "../geo";
 import type { AdminLogEntry } from "./admin-log";
 import type { RentGroup } from "./check-rent";
 import type { PreviousVersion } from "./compare-versions";
+import type { ReportOutcome } from "./close-reports";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
@@ -153,6 +154,8 @@ export interface ReportStore {
   listByReporter(reporterId: string, limit: number): Promise<SentReport[]>;
   /** Báo cáo của mọi người, chỉ dành cho admin. Đang chờ thì cũ nhất trước, đã xong thì mới nhất trước. `total` kể cả phần vượt `limit`. */
   list(query: { status: ReportStatus; limit: number }): Promise<{ items: ReceivedReport[]; total: number }>;
+  /** Đóng các báo cáo còn chờ trong `ids`, mỗi tin ghi một dòng nhật ký. Trả về số báo cáo vừa đóng. */
+  close(adminId: string, ids: string[], outcome: ReportOutcome, note: string): Promise<number>;
 }
 
 /** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */

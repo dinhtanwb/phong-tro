@@ -13,12 +13,13 @@ const LIMIT = 500;
 
 export default async function ReceivedReportsPage({ searchParams }: PageProps<"/xu-ly-bao-cao">) {
   await requirePage("/xu-ly-bao-cao");
-  const { trang_thai } = await searchParams;
+  const { trang_thai, da_dong } = await searchParams;
   const status = REPORT_STATUSES.find((value) => value === trang_thai) ?? "open";
   const { items, total } = await getReports().list({ status, limit: LIMIT });
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
       <h1 className="text-2xl font-bold">Xử lý báo cáo</h1>
+      {da_dong === "1" && <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã đóng báo cáo. Người gửi xem được kết quả.</p>}
       <nav aria-label="Lọc báo cáo theo trạng thái" className="mt-4 flex flex-wrap gap-2">
         {REPORT_STATUSES.map((value) => (
           <Link

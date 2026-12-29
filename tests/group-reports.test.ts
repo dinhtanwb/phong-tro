@@ -3,7 +3,7 @@ import { groupReports } from "@/core/listings/group-reports";
 import type { ReceivedReport } from "@/core/listings/reports";
 
 const report = (id: string, listingId: string | null, reason: ReceivedReport["reason"] = "scam", listingTitle = `Tin ${listingId}`): ReceivedReport => ({
-  id, listingId, listingTitle, reason, listingStatus: listingId === null ? null : "published", landlordName: listingId === null ? null : "An", reporterName: "Bình", details: "", status: "open", createdAt: new Date(0),
+  id, listingId, listingTitle, reason, listingStatus: listingId === null ? null : "published", landlordName: listingId === null ? null : "An", reporterName: "Bình", details: "", status: "open", createdAt: new Date(0), note: "", handlerName: null, handledAt: null,
 });
 
 test("gom theo tin, tin bị báo cáo nhiều nhất trước, còn lại giữ thứ tự", () => {

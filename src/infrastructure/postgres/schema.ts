@@ -259,6 +259,10 @@ export const reports = app.table(
     reason: reportReason("reason").notNull(),
     details: text("details"),
     status: reportStatus("status").notNull().default("open"),
+    /** Ghi chú của admin khi đóng báo cáo, người gửi đọc được. */
+    note: text("note").notNull().default(""),
+    handledBy: uuid("handled_by").references(() => profiles.id, { onDelete: "set null" }),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
     createdAt: timestamps.createdAt,
   },
   (t) => [

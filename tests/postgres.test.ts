@@ -887,6 +887,24 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await store.list({ status: "open", limit: 9 })).items[1]).toMatchObject({ listingId: null, listingTitle: "Tin hai", listingStatus: null, landlordName: null, reporterName: null, details: "Sai địa chỉ" });
       expect(await store.list({ status: "resolved", limit: 9 })).toEqual({ items: [], total: 0 });
     });
+
+    test("đóng báo cáo: chỉ các báo cáo đã đọc, mỗi tin một dòng nhật ký, người gửi thấy kết quả", async () => {
+      const id = await add("Nhiều báo cáo");
+      await store.add(binh, id, scam);
+      await store.add(chi, id, scam);
+      const seen = (await store.list({ status: "open", limit: 9 })).items.map((report) => report.id);
+      const [guest] = await db.insert(profiles).values({ fullName: "Đến sau" }).returning();
+      await store.add(guest!.id, id, scam);
+      expect(await store.close(admin, ["sai-dinh-dang"], "resolved", "")).toBe(0);
+      const results = await Promise.all([store.close(admin, seen, "resolved", "Đã ẩn tin"), store.close(admin, seen, "dismissed", "")]);
+      expect(results.toSorted()).toEqual([0, 2]);
+      expect((await store.list({ status: "open", limit: 9 })).items).toMatchObject([{ reporterName: "Đến sau", handledAt: null }]);
+      const action = results[0] === 2 ? { action: "resolve_reports", note: "Đã ẩn tin" } : { action: "dismiss_reports", note: "" };
+      expect(await createReviewStore(db).listActions({ listingId: id, limit: 9 })).toMatchObject([{ ...action, listingTitle: "Nhiều báo cáo", adminName: "Quản trị" }]);
+      const status = results[0] === 2 ? "resolved" : "dismissed";
+      expect((await store.list({ status, limit: 9 })).items).toMatchObject([{ note: action.note, handlerName: "Quản trị", handledAt: expect.any(Date) }, { handlerName: "Quản trị" }]);
+      expect(await store.listByReporter(binh, 9)).toMatchObject([{ status, note: action.note }]);
+    });
   });
 
   describe("giới hạn số lần thử", () => {

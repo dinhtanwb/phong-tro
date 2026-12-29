@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReportGroup } from "@/core/listings/group-reports";
 import type { ReceivedReport } from "@/core/listings/reports";
+import { CloseForm } from "./close-form";
 import { formatDate, listingStatusLabels, reportReasonLabels } from "../labels";
 
 export function ReportedListing({ listingId, listingTitle, listingStatus, landlordName }: Pick<ReceivedReport, "listingId" | "listingTitle" | "listingStatus" | "landlordName">) {
@@ -14,12 +15,14 @@ export function ReportedListing({ listingId, listingTitle, listingStatus, landlo
   );
 }
 
-export function ReportBody({ report: { reporterName, reason, details, createdAt } }: { report: ReceivedReport }) {
+export function ReportBody({ report: { reporterName, reason, details, createdAt, note, handlerName, handledAt } }: { report: ReceivedReport }) {
   return (
     <>
       <p className="font-medium">{reportReasonLabels[reason]}</p>
       {details && <p className="whitespace-pre-line break-words">{details}</p>}
       <p className="mt-1 break-words text-sm text-muted">{reporterName ?? "Tài khoản đã xóa"}, gửi ngày {formatDate(createdAt)}</p>
+      {handledAt && <p className="break-words text-sm text-muted">{handlerName ?? "Tài khoản đã xóa"}, đóng ngày {formatDate(handledAt)}</p>}
+      {note && <p className="mt-1 whitespace-pre-line break-words"><span className="font-medium">Ghi chú:</span> {note}</p>}
     </>
   );
 }
@@ -36,6 +39,7 @@ export function ReportGroupCard({ group }: { group: ReportGroup }) {
       <ul className="mt-2 divide-y divide-line border-t border-line">
         {reports.map((report) => <li key={report.id} className="py-3"><ReportBody report={report} /></li>)}
       </ul>
+      <CloseForm ids={reports.map(({ id }) => id)} />
     </li>
   );
 }

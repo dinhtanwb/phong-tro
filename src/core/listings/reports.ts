@@ -18,6 +18,8 @@ export type SentReport = {
   /** Tiêu đề lúc báo cáo. */
   listingTitle: string;
   reason: ReportReason; details: string; status: ReportStatus; createdAt: Date;
+  /** Ghi chú của admin khi đóng báo cáo, trống nếu không ghi. */
+  note: string;
 };
 
 /** Báo cáo nhìn từ phía admin. */
@@ -28,6 +30,9 @@ export type ReceivedReport = Omit<SentReport, "listingId"> & {
   landlordName: string | null;
   /** null nếu người gửi đã xóa tài khoản. */
   reporterName: string | null;
+  /** Admin đã đóng báo cáo. null nếu đang chờ, hoặc tài khoản admin đó đã bị xóa. */
+  handlerName: string | null;
+  handledAt: Date | null;
 };
 
 export const MAX_REPORT_DETAILS_LENGTH = 1000;

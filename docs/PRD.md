@@ -96,7 +96,8 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
   - Báo cáo đang chờ được gom theo tin, tin bị nhiều người báo cáo nhất ở trên, bằng nhau thì tin bị báo cáo trước ở trên. Xem lại được các báo cáo đã xử lý.
-- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
+  - Đóng báo cáo phải chọn kết quả: có vi phạm đã xử lý, hoặc không thấy vi phạm. Ghi chú thêm được, người gửi đọc được ghi chú.
+- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
 
 ## 5. Dữ liệu chính
 
@@ -109,7 +110,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **favorites:** người dùng, tin, giá và tình trạng người lưu đã biết, ghi chú riêng
 - **saved_filters:** người dùng, mô tả, bộ lọc
 - **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
-- **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái
+- **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái, ghi chú và admin đã đóng, ngày đóng
 
 **Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
 
