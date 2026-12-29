@@ -9,6 +9,7 @@ export const PRIVATE_PAGES = {
   "/tin-cua-toi": { label: "Tin của tôi", roles: LISTING_ROLES },
   "/tong-quan": { label: "Tổng quan", roles: ["admin"] },
   "/duyet-tin": { label: "Duyệt tin", roles: ["admin"] },
+  "/xu-ly-bao-cao": { label: "Xử lý báo cáo", roles: ["admin"] },
   "/quan-ly-tin": { label: "Quản lý tin", roles: ["admin"] },
   "/nhat-ky": { label: "Nhật ký admin", roles: ["admin"] },
 } as const satisfies Record<string, { label: string; roles: readonly UserRole[] }>;

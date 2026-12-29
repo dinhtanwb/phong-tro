@@ -5,7 +5,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ReportReason, SentReport } from "./reports";
+import type { ReceivedReport, ReportReason, ReportStatus, SentReport } from "./reports";
 import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
@@ -151,6 +151,8 @@ export interface ReportStore {
   add(reporterId: string, listingId: string, report: { reason: ReportReason; details: string }): Promise<"sent" | "duplicate" | "not_found" | "own_listing">;
   /** Báo cáo của chính người này, mới nhất trước. */
   listByReporter(reporterId: string, limit: number): Promise<SentReport[]>;
+  /** Báo cáo của mọi người, chỉ dành cho admin. Đang chờ thì cũ nhất trước, đã xong thì mới nhất trước. `total` kể cả phần vượt `limit`. */
+  list(query: { status: ReportStatus; limit: number }): Promise<{ items: ReceivedReport[]; total: number }>;
 }
 
 /** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */

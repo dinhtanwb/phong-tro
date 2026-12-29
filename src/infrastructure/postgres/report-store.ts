@@ -1,7 +1,8 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import type { ReportStore } from "../../core/listings/ports";
 import type { Database } from "./client";
-import { listings, reports } from "./schema";
+import { listings, profiles, reports } from "./schema";
 import { isUuid } from "./uuid";
 
 export function createReportStore(db: Database): ReportStore {
@@ -32,6 +33,28 @@ export function createReportStore(db: Database): ReportStore {
         .orderBy(desc(reports.createdAt), desc(reports.id))
         .limit(limit);
       return rows.map((row) => ({ ...row, details: row.details ?? "" }));
+    },
+
+    async list({ status, limit }) {
+      const [reporters, landlords] = [alias(profiles, "reporters"), alias(profiles, "landlords")];
+      const inStatus = eq(reports.status, status);
+      const order = status === "open" ? asc : desc;
+      const [rows, total] = await Promise.all([
+        db
+          .select({
+            id: reports.id, listingId: reports.listingId, listingTitle: reports.listingTitle, listingStatus: listings.status, landlordName: landlords.fullName,
+            reporterName: reporters.fullName, reason: reports.reason, details: reports.details, status: reports.status, createdAt: reports.createdAt,
+          })
+          .from(reports)
+          .leftJoin(listings, eq(listings.id, reports.listingId))
+          .leftJoin(landlords, eq(landlords.id, listings.ownerId))
+          .leftJoin(reporters, eq(reporters.id, reports.reporterId))
+          .where(inStatus)
+          .orderBy(order(reports.createdAt), order(reports.id))
+          .limit(limit),
+        db.$count(reports, inStatus),
+      ]);
+      return { items: rows.map((row) => ({ ...row, details: row.details ?? "" })), total };
     },
   };
 }

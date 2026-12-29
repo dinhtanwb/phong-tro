@@ -1,6 +1,6 @@
 import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { distanceKm, pointOf } from "@/core/geo";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
@@ -846,6 +846,46 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await own.remove(an, id)).toSorted()).toEqual(["anh-0", "anh-1"]);
       expect(await own.find(an, id)).toBeNull();
       expect(await db.$count(listingImages, eq(listingImages.listingId, id))).toBe(0);
+    });
+  });
+
+  describe("xử lý vi phạm", () => {
+    const own = createOwnListingStore(db);
+    const store = createReportStore(db);
+    const scam = { reason: "scam" as const, details: "Đòi cọc trước" };
+    let an: string, binh: string, chi: string;
+    const add = async (title: string, status: ListingStatus = "published", ownerId = an) => {
+      const [row] = await db.insert(listings).values({
+        ownerId, title, status, description: "Mô tả", roomType: "room", monthlyRent: 3_000_000, areaSqm: 20, maxOccupants: 2, street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "",
+      }).returning();
+      return row!.id;
+    };
+    beforeAll(async () => {
+      const people = await db.insert(profiles).values([
+        { fullName: "An", role: "landlord" as const, email: "an@example.com" }, { fullName: "Bình", email: "binh@example.com" }, { fullName: "Chi", email: "chi@example.com" },
+      ]).returning();
+      [an, binh, chi] = people.map(({ id }) => id) as [string, string, string];
+      await addAdmin();
+    });
+    beforeEach(() => db.delete(reports));
+    afterAll(async () => {
+      await db.delete(reports);
+      await db.delete(profiles).where(eq(profiles.isSample, false));
+    });
+
+    test("danh sách báo cáo: đúng trạng thái, cũ nhất trước, còn đọc được khi tin ẩn, tin xóa hoặc người gửi xóa tài khoản", async () => {
+      const [first, second] = [await add("Tin một"), await add("Tin hai")];
+      const [guest] = await db.insert(profiles).values({ fullName: "Khách" }).returning();
+      await store.add(binh, first, scam);
+      await store.add(guest!.id, second, { reason: "other", details: "Sai địa chỉ" });
+      await db.update(listings).set({ status: "hidden" }).where(eq(listings.id, first));
+      const { items, total } = await store.list({ status: "open", limit: 1 });
+      expect(total).toBe(2);
+      expect(items).toMatchObject([{ listingId: first, listingTitle: "Tin một", listingStatus: "hidden", landlordName: "An", reporterName: "Bình", ...scam }]);
+      await own.remove(an, second);
+      await db.delete(profiles).where(eq(profiles.id, guest!.id));
+      expect((await store.list({ status: "open", limit: 9 })).items[1]).toMatchObject({ listingId: null, listingTitle: "Tin hai", listingStatus: null, landlordName: null, reporterName: null, details: "Sai địa chỉ" });
+      expect(await store.list({ status: "resolved", limit: 9 })).toEqual({ items: [], total: 0 });
     });
   });
 

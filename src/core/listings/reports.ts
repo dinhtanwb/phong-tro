@@ -2,6 +2,7 @@ import type { CurrentUser, RateLimiter } from "../accounts/ports";
 import { takeAttempt, type RateRule } from "../accounts/rate-limit";
 import { cleanText } from "./draft";
 import type { ReportStore } from "./ports";
+import type { ListingStatus } from "./types";
 
 export const REPORT_REASONS = ["wrong_price", "already_rented", "fake_photos", "scam", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
@@ -17,6 +18,16 @@ export type SentReport = {
   /** Tiêu đề lúc báo cáo. */
   listingTitle: string;
   reason: ReportReason; details: string; status: ReportStatus; createdAt: Date;
+};
+
+/** Báo cáo nhìn từ phía admin. */
+export type ReceivedReport = Omit<SentReport, "listingId"> & {
+  /** Hai trường này null nếu tin đã bị xóa. Khác với SentReport, tin đang ẩn vẫn có. */
+  listingId: string | null;
+  listingStatus: ListingStatus | null;
+  landlordName: string | null;
+  /** null nếu người gửi đã xóa tài khoản. */
+  reporterName: string | null;
 };
 
 export const MAX_REPORT_DETAILS_LENGTH = 1000;
