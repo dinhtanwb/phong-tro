@@ -11,6 +11,9 @@ import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School, WeekStats } from "./types";
 
+/** Phần cần biết của một tin để lập danh sách trang công khai. */
+export type IndexableListing = Pick<ListingDetail, "id" | "ward" | "latitude" | "longitude" | "updatedAt">;
+
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. Chỉ có việc đọc: mất kết nối thì được gọi lại, xem retry-reads.ts. */
 export interface ListingRepository {
   countPublished(filters: ListingFilters): Promise<number>;
@@ -29,6 +32,8 @@ export interface ListingRepository {
   /** Số tin đang hiển thị ở từng phường. */
   /** street là địa chỉ nguyên văn trong tin. */
   countPublishedByStreet(): Promise<{ ward: string; street: string; total: number }[]>;
+  /** Tin đang hiển thị, trừ phòng minh họa, mới cập nhật trước. */
+  findIndexable(limit: number): Promise<IndexableListing[]>;
   findAmenities(): Promise<{ code: string; name: string }[]>;
 }
 

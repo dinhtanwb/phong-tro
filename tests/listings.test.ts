@@ -12,6 +12,7 @@ import type { School } from "@/core/listings/types";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 import { school } from "./fake-schools";
+import { fakeListings } from "./fake-listing";
 
 const base = {
   id: "1", title: "Phòng", roomType: "room" as const, monthlyRent: 3_000_000, areaSqm: 20, bedrooms: 1,
@@ -22,19 +23,6 @@ const images = createImageUrls("https://cdn.example.com/");
 const directory = (schools: School[]): SchoolDirectory => ({ all: () => schools, find: (code) => schools.find((s) => s.code === code) ?? null });
 const noSchools = directory([]);
 const noStreets: StreetDirectory = { inWard: () => [] };
-
-// Core chạy được với kho dữ liệu giả, tức là không phụ thuộc cơ sở dữ liệu nào.
-const fakeListings = (overrides: Partial<ListingRepository>): ListingRepository => ({
-  countPublished: async () => 0,
-  findPublished: async () => [],
-  findPublishedById: async () => null,
-  countPublishedByStreet: async () => [],
-  findSimilar: async () => [],
-  findBySameLandlord: async () => [],
-  findPublishedByIds: async () => [],
-  findAmenities: async () => [],
-  ...overrides,
-});
 
 test("ghép URL ảnh từ khóa ảnh", async () => {
   const listings = fakeListings({

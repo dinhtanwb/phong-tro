@@ -181,6 +181,15 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
         .groupBy(listings.ward, listings.street);
     },
 
+    findIndexable(limit) {
+      return db
+        .select({ id: listings.id, ward: listings.ward, latitude: listings.latitude, longitude: listings.longitude, updatedAt: listings.updatedAt })
+        .from(listings)
+        .where(and(isVisible, eq(listings.isSample, false)))
+        .orderBy(desc(listings.updatedAt), desc(listings.id))
+        .limit(limit);
+    },
+
     findAmenities() {
       return db.select({ code: amenities.code, name: amenities.name }).from(amenities);
     },

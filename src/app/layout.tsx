@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { siteBase } from "@/server/links";
 import { CurrentAccount, SignInLink } from "./account-nav";
+import { ALLOW_INDEXING } from "./indexing";
 import { OfflineNotice } from "./offline-notice";
 import { SavedIds } from "./saved-ids";
 import { shareCard, SITE_NAME } from "./share-metadata";
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: siteBase(),
   title: SITE_NAME,
   description: "Tìm phòng trọ tại TP.HCM cho sinh viên và người đi làm. Dữ liệu minh họa.",
-  robots: { index: false },
+  robots: { index: ALLOW_INDEXING },
   ...shareCard(),
   appleWebApp: { title: "Phòng trọ" },
 };
