@@ -1,15 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { siteBase } from "@/server/links";
 import { CurrentAccount, SignInLink } from "./account-nav";
 import { OfflineNotice } from "./offline-notice";
 import { SavedIds } from "./saved-ids";
+import { shareCard, SITE_NAME } from "./share-metadata";
 import { SiteHeader } from "./site-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Phòng trọ TP.HCM (bản demo)",
+  metadataBase: siteBase(),
+  title: SITE_NAME,
   description: "Tìm phòng trọ tại TP.HCM cho sinh viên và người đi làm. Dữ liệu minh họa.",
   robots: { index: false },
+  ...shareCard(),
   appleWebApp: { title: "Phòng trọ" },
 };
 

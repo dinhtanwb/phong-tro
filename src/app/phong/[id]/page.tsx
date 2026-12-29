@@ -6,6 +6,7 @@ import { getLandlordListings } from "@/core/listings/get-landlord-listings";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
 import { AdminPanel } from "./admin-panel";
+import { listingMetadata } from "./listing-metadata";
 import { ListingView } from "./listing-view";
 import { RecordView } from "./record-view";
 import { ReportForm } from "./report-form";
@@ -17,7 +18,7 @@ const loadListing = cache((id: string) => getListingDetail(getContainer(), id));
 
 export async function generateMetadata({ params }: PageProps<"/phong/[id]">): Promise<Metadata> {
   const listing = await loadListing((await params).id);
-  return { title: listing ? `${listing.title} | Phòng trọ TP.HCM (bản demo)` : "Không tìm thấy phòng" };
+  return listing ? listingMetadata(listing) : { title: "Không tìm thấy phòng" };
 }
 
 export default async function ListingPage({ params }: PageProps<"/phong/[id]">) {

@@ -197,7 +197,7 @@
 - [x] **S4-05** Cài web lên màn hình chính điện thoại +
 - [x] **S4-06** Trang báo khi mất mạng +
 - [x] **S4-07** Trang 404 chung +
-- [ ] **S4-08** Tiêu đề và ảnh khi chia sẻ lên Zalo, Facebook +
+- [x] **S4-08** Tiêu đề và ảnh khi chia sẻ lên Zalo, Facebook +
 - [ ] **S4-09** Sitemap cho công cụ tìm kiếm +
 - [ ] **S4-10** Dữ liệu có cấu trúc cho từng phòng +
 - [ ] **S4-11** Trang riêng cho từng phường +
