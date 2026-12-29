@@ -37,6 +37,25 @@ Gói miễn phí của Vercel chỉ dành cho mục đích cá nhân, phi thươ
 
 Khi có migration mới, chạy `npm run db:migrate` trên máy trước khi đẩy code.
 
+## Sao lưu
+
+Mỗi đêm, GitHub Actions (`.github/workflows/sao-luu.yml`) chép cơ sở dữ liệu, mã hóa rồi cất vào một vùng chứa S3 riêng, giữ 30 ngày. Cài một lần:
+
+1. Tạo một vùng chứa S3 mới, ví dụ trên Cloudflare R2. **Không bật đọc công khai**, và không dùng chung với vùng chứa ảnh. Tạo khóa truy cập chỉ có quyền đọc, ghi, xóa trong vùng chứa này.
+2. Trên GitHub, vào **Settings > Secrets and variables > Actions**, thêm:
+
+| Tên | Giá trị |
+|---|---|
+| `BACKUP_DATABASE_URL` | Giống `DATABASE_MIGRATION_URL` (Session pooler, cổng 5432) |
+| `BACKUP_PASSWORD` | Kết quả của `openssl rand -base64 32`. Cất thêm một bản ở nơi khác: mất mật khẩu này thì không mở được bản sao lưu nào |
+| `BACKUP_S3_ENDPOINT`, `BACKUP_S3_BUCKET` | Địa chỉ và tên vùng chứa |
+| `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | Khóa truy cập |
+
+3. Vào **Actions > Sao lưu > Run workflow** để chạy thử.
+
+Lần chạy nào lỗi thì GitHub gửi email cho bạn. GitHub tự tắt lịch chạy nếu kho code không có thay đổi nào trong 60 ngày, khi đó vào **Actions** bật lại.
+Bản sao lưu không gồm tệp ảnh, phiên đăng nhập và mã trong thư. Khôi phục xong thì mọi người phải đăng nhập lại.
+
 ## Lệnh khác
 
 | Lệnh | Việc |
