@@ -7,13 +7,13 @@ import {
 } from "@/core/listings/listing-filters";
 import { savedQueryOf } from "@/core/listings/saved-filters";
 import { getContainer } from "@/server/container";
-import { FilterForm } from "./filter-form";
-import { formatMillion, formatSize, roomTypeLabels, viewLabels } from "./labels";
-import { RememberList } from "./last-list";
-import { ListingCard } from "./listing-card";
-import { ResultsMap } from "./map/results-map";
-import { SaveFilterButton } from "./save-filter-button";
-import { RecentlyViewed } from "./recently-viewed";
+import { FilterForm } from "../filter-form";
+import { formatMillion, formatSize, roomTypeLabels, viewLabels } from "../labels";
+import { RememberList } from "../last-list";
+import { ListingCard } from "../listing-card";
+import { ResultsMap } from "../map/results-map";
+import { SaveFilterButton } from "../save-filter-button";
+import { RecentlyViewed } from "../recently-viewed";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
 export const dynamic = "force-dynamic";

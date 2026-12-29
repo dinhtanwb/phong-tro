@@ -6,6 +6,7 @@ import { useErrorText } from "./error-texts";
 import { Section } from "./fields";
 import { moveItem } from "./move-item";
 import { photoErrorTexts, uploadPhoto, type PhotoError, type UploadedPhoto } from "./upload-photo";
+import { LockableButton } from "../../lockable-button";
 
 type Photo = { id: string; url: string } & ({ status: "done"; key: string } | { status: "uploading" } | { status: "failed"; file: File; error: PhotoError });
 
@@ -110,13 +111,13 @@ export function PhotoSection({ initial, onChange, onBusy }: {
             void add(files);
           }}
         />
-        <button
-          ref={addButton} type="button" disabled={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
+        <LockableButton
+          ref={addButton} type="button" isLocked={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
           data-invalid={error !== undefined} aria-describedby={error ? "anh-ghi-chu" : undefined}
-          className={`min-h-12 w-full cursor-pointer rounded-lg border bg-white px-4 font-medium disabled:opacity-60 ${error ? "border-red-700 text-red-700" : "border-brand text-brand"}`}
+          className={`min-h-12 w-full cursor-pointer rounded-lg border bg-white px-4 font-medium aria-disabled:opacity-60 ${error ? "border-red-700 text-red-700" : "border-brand text-brand"}`}
         >
           Thêm ảnh
-        </button>
+        </LockableButton>
         {error && <p id="anh-ghi-chu" className="mt-1 text-sm font-medium text-red-700">{error}</p>}
       </div>
       <p role="status" className="text-sm font-medium empty:hidden">{notice}</p>
@@ -126,8 +127,8 @@ export function PhotoSection({ initial, onChange, onBusy }: {
 
 function ToolButton({ label, disabled, danger, onClick, children }: { label: string; disabled?: boolean; danger?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} onClick={onClick} className={`min-h-12 flex-1 cursor-pointer text-sm font-medium hover:bg-paper disabled:opacity-30 ${danger ? "text-red-700" : "text-brand"}`}>
+    <LockableButton type="button" aria-label={label} title={label} isLocked={disabled ?? false} onClick={onClick} className={`min-h-12 flex-1 cursor-pointer text-sm font-medium hover:bg-paper aria-disabled:opacity-30 ${danger ? "text-red-700" : "text-brand"}`}>
       {children}
-    </button>
+    </LockableButton>
   );
 }

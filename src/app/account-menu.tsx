@@ -39,7 +39,11 @@ export function AccountMenu({ fullName, email, initial, role, links }: Props) {
   }, []);
 
   return (
-    <details ref={ref} className="relative shrink-0 sm:order-last">
+    <details
+      ref={ref} className="relative shrink-0 sm:order-last"
+      // Bấm Tab ra khỏi menu thì đóng lại, để menu không che trang.
+      onBlur={({ relatedTarget }) => { if (relatedTarget && !ref.current?.contains(relatedTarget)) close(); }}
+    >
       <summary
         aria-label={`Tài khoản: ${fullName}, ${role}${news ? `, tin đã lưu có ${news}` : ""}`}
         className="flex min-h-12 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden"

@@ -1,20 +1,32 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
+import { siteBase } from "@/server/links";
 import { CurrentAccount, SignInLink } from "./account-nav";
+import { ALLOW_INDEXING } from "./indexing";
+import { OfflineNotice } from "./offline-notice";
 import { SavedIds } from "./saved-ids";
+import { shareCard, SITE_NAME } from "./share-metadata";
 import { SiteHeader } from "./site-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Phòng trọ TP.HCM (bản demo)",
+  metadataBase: siteBase(),
+  title: SITE_NAME,
   description: "Tìm phòng trọ tại TP.HCM cho sinh viên và người đi làm. Dữ liệu minh họa.",
-  robots: { index: false },
+  robots: { index: ALLOW_INDEXING },
+  ...shareCard(),
+  appleWebApp: { title: "Phòng trọ" },
 };
+
+export const viewport: Viewport = { themeColor: "#0b6b57" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi">
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
+        <a href="#noi-dung" className="sr-only focus:not-sr-only focus:block focus:bg-white focus:px-4 focus:py-3 focus:text-center focus:font-semibold focus:text-brand focus:-outline-offset-4">
+          Tới nội dung chính
+        </a>
         <p className="bg-ink px-4 py-2 text-center text-sm text-white">
           Dữ liệu minh họa: các phòng và chủ trọ ở đây không có thật.
         </p>
@@ -22,8 +34,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           account={<Suspense><CurrentAccount /></Suspense>}
           signIn={<Suspense><SignInLink /></Suspense>}
         />
+        <OfflineNotice />
         <Suspense><SavedIds /></Suspense>
-        {children}
+        <div id="noi-dung" tabIndex={-1} className="outline-none">{children}</div>
       </body>
     </html>
   );

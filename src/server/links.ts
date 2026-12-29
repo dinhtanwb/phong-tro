@@ -7,6 +7,18 @@ function appUrl(path: string): URL {
   return new URL(path, base);
 }
 
+/** Địa chỉ đầy đủ của một trang công khai. */
+export const publicUrl = (path: string) => appUrl(path).href;
+
+/** Địa chỉ gốc để ghép link ảnh khi chia sẻ. Thiếu hoặc sai APP_URL thì chỉ mất ảnh xem trước, không làm hỏng trang. */
+export function siteBase(): URL | undefined {
+  try {
+    return appUrl("/");
+  } catch {
+    return undefined;
+  }
+}
+
 /** Báo lỗi thiếu APP_URL ngay khi gọi, trước khi tạo mã. */
 function linkTo(path: string) {
   const url = appUrl(path);

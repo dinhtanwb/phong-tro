@@ -5,6 +5,7 @@ import { useState, useTransition } from "react";
 import { saveListingAction, unsaveListingAction } from "./save-actions";
 import { hasNote, markSaved, useIsSaved } from "./saved";
 import { UNSAVE_WARNING } from "./unsave-warning";
+import { LockableButton } from "./lockable-button";
 
 /** `compact`: chỉ có hình trái tim, đặt trên ảnh của thẻ phòng. */
 export function SaveButton({ id, title, compact = false }: { id: string; title: string; compact?: boolean }) {
@@ -25,15 +26,15 @@ export function SaveButton({ id, title, compact = false }: { id: string; title: 
   }
 
   const button = (
-    <button
-      type="button" onClick={toggle} disabled={isPending} aria-pressed={isSaved} aria-label={`Lưu tin ${title}`}
+    <LockableButton
+      type="button" onClick={toggle} isLocked={isPending} aria-pressed={isSaved} aria-label={`Lưu tin ${title}`}
       className={compact
-        ? "grid size-12 cursor-pointer place-items-center rounded-full bg-white/90 shadow disabled:opacity-60"
-        : "inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-4 font-semibold text-brand hover:border-brand disabled:opacity-60"}
+        ? "grid size-12 cursor-pointer place-items-center rounded-full bg-white/90 shadow aria-disabled:opacity-60"
+        : "inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-4 font-semibold text-brand hover:border-brand aria-disabled:opacity-60"}
     >
       <Heart isFilled={isSaved} />
       {!compact && (isSaved ? "Đã lưu, bấm để bỏ" : "Lưu tin")}
-    </button>
+    </LockableButton>
   );
   // Thẻ phòng có lớp liên kết phủ kín, nên nút phải nằm trên lớp đó.
   if (compact) {

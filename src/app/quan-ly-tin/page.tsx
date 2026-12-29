@@ -6,6 +6,7 @@ import { getContainer, getReviews } from "@/server/container";
 import { formatDate, formatVnd, listingStatusLabels } from "../labels";
 import { requirePage } from "../require-page";
 import { parseStatus } from "../tin-cua-toi/status-filter";
+import { Photo } from "../photo";
 
 export const metadata: Metadata = { title: "Quản lý tin | Phòng trọ TP.HCM" };
 
@@ -43,8 +44,7 @@ export default async function ManageListingsPage({ searchParams }: PageProps<"/q
         {items.map(({ id, title, status, monthlyRent, street, ward, landlordName, createdAt, coverImageKey }) => (
           <li key={id}>
             <Link href={status === "pending" ? `/duyet-tin/${id}` : `/quan-ly-tin/${id}`} className="flex gap-3 rounded-lg border border-line bg-white p-3 hover:text-brand">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              {coverImageKey && <img src={images.toPublicUrl(coverImageKey)} alt="" className="size-20 shrink-0 rounded-md object-cover" />}
+              {coverImageKey && <Photo src={images.toPublicUrl(coverImageKey)} alt="" sizes="80px" className="size-20 shrink-0 rounded-md object-cover" />}
               <span className="min-w-0 flex-1">
                 <span className="block break-words font-semibold">{title}</span>
                 <span className="block text-sm">{formatVnd(monthlyRent)}/tháng</span>

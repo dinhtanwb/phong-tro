@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveFilterAction } from "./bo-loc-da-luu/actions";
+import { LockableButton } from "./lockable-button";
 
 /** Đặt `key` là chuỗi bộ lọc, để đổi điều kiện thì thông báo cũ mất đi. */
 export function SaveFilterButton({ query, name }: { query: string; name: string }) {
@@ -25,9 +26,9 @@ export function SaveFilterButton({ query, name }: { query: string; name: string 
   }
   return (
     <div>
-      <button type="button" onClick={save} disabled={isPending} className="min-h-11 cursor-pointer rounded-lg border border-brand bg-white px-4 text-sm font-semibold text-brand disabled:opacity-60">
+      <LockableButton type="button" onClick={save} isLocked={isPending} className="min-h-11 cursor-pointer rounded-lg border border-brand bg-white px-4 text-sm font-semibold text-brand aria-disabled:opacity-60">
         {isPending ? "Đang lưu…" : "Lưu bộ lọc này"}
-      </button>
+      </LockableButton>
       <p role="alert" className="mt-1 text-sm font-medium text-red-700 empty:hidden">{state?.error}</p>
     </div>
   );

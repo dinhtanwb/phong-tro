@@ -190,18 +190,18 @@
 
 ### MR 4.1: Tốc độ và khả năng tìm thấy (12 func)
 
-- [ ] **S4-01** Khung chờ khi đang tải +
-- [ ] **S4-02** Ảnh nhiều kích cỡ theo màn hình +
-- [ ] **S4-03** Tự thử lại khi mất kết nối dữ liệu +
-- [ ] **S4-04** Dùng được hoàn toàn bằng bàn phím +
-- [ ] **S4-05** Cài web lên màn hình chính điện thoại +
-- [ ] **S4-06** Trang báo khi mất mạng +
-- [ ] **S4-07** Trang 404 chung +
-- [ ] **S4-08** Tiêu đề và ảnh khi chia sẻ lên Zalo, Facebook +
-- [ ] **S4-09** Sitemap cho công cụ tìm kiếm +
-- [ ] **S4-10** Dữ liệu có cấu trúc cho từng phòng +
-- [ ] **S4-11** Trang riêng cho từng phường +
-- [ ] **S4-12** Trang riêng cho từng trường +
+- [x] **S4-01** Khung chờ khi đang tải +
+- [x] **S4-02** Ảnh nhiều kích cỡ theo màn hình +
+- [x] **S4-03** Tự thử lại khi mất kết nối dữ liệu +
+- [x] **S4-04** Dùng được hoàn toàn bằng bàn phím +
+- [x] **S4-05** Cài web lên màn hình chính điện thoại +
+- [x] **S4-06** Trang báo khi mất mạng +
+- [x] **S4-07** Trang 404 chung +
+- [x] **S4-08** Tiêu đề và ảnh khi chia sẻ lên Zalo, Facebook +
+- [x] **S4-09** Sitemap cho công cụ tìm kiếm +
+- [x] **S4-10** Dữ liệu có cấu trúc cho từng phòng +
+- [x] **S4-11** Trang riêng cho từng phường +
+- [x] **S4-12** Trang riêng cho từng trường +
 
 ### MR 4.2: Vận hành và an toàn (11 func)
 

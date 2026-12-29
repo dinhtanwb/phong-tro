@@ -6,6 +6,7 @@ import type { OwnListing } from "@/core/listings/types";
 import { formatDate, formatNumber, formatVnd, listingStatusLabels } from "../labels";
 import { ActionButton } from "../action-button";
 import { changeStatusAction, duplicateListingAction, removeListingAction } from "./actions";
+import { Photo } from "../photo";
 
 const changeLabels: Record<StatusChange, string> = { hide: "Ẩn tin", show: "Hiện lại", mark_rented: "Đánh dấu đã cho thuê", reopen: "Cho thuê lại" };
 
@@ -15,8 +16,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
     <li className="rounded-lg border border-line bg-white">
       {/* Tin chưa hiển thị thì trang công khai không mở được, nên xem ở trang riêng của chủ trọ. */}
       <Link href={status === "published" ? `/phong/${id}` : `/tin-cua-toi/${id}`} className="flex gap-3 p-3 hover:text-brand">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {imageUrl && <img src={imageUrl} alt="" className="size-20 shrink-0 rounded-md object-cover" />}
+        {imageUrl && <Photo src={imageUrl} alt="" sizes="80px" className="size-20 shrink-0 rounded-md object-cover" />}
         <span className="min-w-0 flex-1">
           <span className="block break-words font-semibold">{title}</span>
           <span className="block text-sm">{formatVnd(monthlyRent)}/tháng</span>

@@ -15,7 +15,8 @@ type MapViewProps = {
   markers: MapMarker[];
   circle?: MapCircle;
   selectedId?: string;
-  onSelect?: (id: string) => void;
+  /** `byKeyboard`: chọn bằng phím Enter hoặc phím cách. */
+  onSelect?: (id: string, byKeyboard: boolean) => void;
   /** Bản đồ nhỏ nằm giữa trang: trên điện thoại, vuốt một ngón vẫn cuộn trang, hai ngón mới phóng to. */
   embedded?: boolean;
   className: string;
@@ -25,7 +26,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
   const container = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState<{ L: typeof Leaflet; map: Leaflet.Map } | null>(null);
   const [failed, setFailed] = useState(false);
-  const select = useEffectEvent((id: string) => onSelect?.(id));
+  const select = useEffectEvent((id: string, byKeyboard: boolean) => onSelect?.(id, byKeyboard));
   const getSelectedId = useEffectEvent(() => selectedId);
 
   useEffect(() => {
@@ -58,7 +59,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
     const ring = circle && L.circle([circle.latitude, circle.longitude], { radius: circle.radiusKm * 1000, className: "map-ring" }).addTo(map);
     const pins = L.layerGroup().addTo(map);
 
-    function addPin(at: MapMarker, options: { label: string; title: string; ids: string[]; onClick?: () => void; lift?: number }) {
+    function addPin(at: MapMarker, options: { label: string; title: string; ids: string[]; onClick?: (byKeyboard: boolean) => void; lift?: number }) {
       const { label, title, ids, onClick, lift = 0 } = options;
       const element = document.createElement("span");
       element.className = `map-pin map-pin-${at.kind}`;
@@ -69,15 +70,20 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
       const interactive = onClick !== undefined;
       const marker = L.marker([at.latitude, at.longitude], { icon, title, interactive, keyboard: interactive, riseOnHover: true }).addTo(pins);
       if (onClick) {
-        marker.on("click", onClick);
+        marker.on("click", () => onClick(false));
         marker.on("keypress", (event) => {
-          if ((event as Leaflet.LeafletKeyboardEvent).originalEvent.key === "Enter") onClick();
+          const { originalEvent } = event as Leaflet.LeafletKeyboardEvent;
+          if (originalEvent.key !== "Enter" && originalEvent.key !== " ") return;
+          originalEvent.preventDefault();
+          onClick(true);
         });
       }
     }
 
     // Vẽ lại sau mỗi lần phóng to, thu nhỏ, vì khoảng cách giữa các ghim trên màn hình đã đổi.
     function draw() {
+      // Ghim đang đứng sắp bị xóa: đưa con trỏ về bản đồ, nếu không người dùng bàn phím phải Tab lại từ đầu trang.
+      if (map.getPane("markerPane")?.contains(document.activeElement)) map.getContainer().focus({ preventScroll: true });
       pins.clearLayers();
       const zoom = map.getZoom();
       const placed = markers.map((marker) => ({ marker, ...pixel(marker, zoom) }));
@@ -89,7 +95,7 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
         if (group.length === 1 || zoom >= TILES.maxZoom) {
           // Phóng to hết cỡ mà vẫn chung chỗ, ví dụ cùng một tòa nhà: xếp chồng lên cao để bấm được từng phòng.
           group.forEach(({ marker }, i) =>
-            addPin(first, { label: marker.label, title: marker.title, ids: [marker.id], onClick: () => select(marker.id), lift: i * 34 }),
+            addPin(first, { label: marker.label, title: marker.title, ids: [marker.id], onClick: (byKeyboard) => select(marker.id, byKeyboard), lift: i * 34 }),
           );
         } else {
           const label = `${group.length} phòng`;

@@ -1002,6 +1002,20 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await reviews.listActions({ limit: 1 }))[0]).toMatchObject({ action: "lock", memberId: bad.id, memberName: "Chủ trọ", listingId: null, listingTitle: null, note: "Lừa cọc" });
     });
 
+    test("trang cho công cụ tìm kiếm: chỉ tin thật đang hiển thị, không gồm tin của người bị khóa", async () => {
+      const locked = await newLandlord("khong-len-sitemap@example.com");
+      await createMemberStore(db).lock(admin, locked.id, "Thử");
+      const [shown, hidden] = [await add("Lên sitemap"), await add("Đang ẩn", "hidden")];
+      const found = await repository.findIndexable(1000);
+      const ids = found.map(({ id }) => id);
+      expect(found.find(({ id }) => id === shown)).toEqual({ id: shown, ward: "Phường Diên Hồng", latitude: null, longitude: null, updatedAt: expect.any(Date) });
+      expect(ids).not.toContain(hidden);
+      expect(ids).not.toContain(locked.listing);
+      const samples = await db.select({ id: listings.id }).from(listings).where(eq(listings.isSample, true));
+      expect(samples.filter(({ id }) => ids.includes(id))).toEqual([]);
+      expect(await repository.findIndexable(1)).toHaveLength(1);
+    });
+
     test("mở khóa: đăng nhập lại được, tin hiện lại, chỉ đúng người đó", async () => {
       const members = createMemberStore(db);
       const [an2, other] = [await newLandlord("mo-khoa@example.com"), await newLandlord("van-khoa@example.com")];

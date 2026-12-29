@@ -1,5 +1,5 @@
 /** Đủ nét khi xem toàn màn hình, mà mỗi ảnh chỉ còn vài trăm KB. */
-const MAX_SIDE = 1600;
+export const MAX_SIDE = 1600;
 const QUALITY = 0.82;
 
 /** Thu nhỏ cho vừa khung, giữ tỉ lệ. Không phóng to ảnh nhỏ. */

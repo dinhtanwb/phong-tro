@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { LockableButton } from "./lockable-button";
 
 /** Nút chạy một việc trên máy chủ. `action` trả về câu báo lỗi, hoặc chuỗi trống nếu xong. */
 export function ActionButton({ action, label, name, pendingText, confirmText, danger = false }: {
@@ -12,9 +13,9 @@ export function ActionButton({ action, label, name, pendingText, confirmText, da
   const [error, run, isPending] = useActionState(() => action(), "");
   return (
     <form action={run} onSubmit={(event) => { if (confirmText && !window.confirm(confirmText)) event.preventDefault(); }}>
-      <button disabled={isPending} aria-label={`${label} ${name}`} className={`min-h-12 cursor-pointer px-3 font-medium hover:underline disabled:opacity-60 ${danger ? "text-red-700" : "text-brand"}`}>
+      <LockableButton isLocked={isPending} aria-label={`${label} ${name}`} className={`min-h-12 cursor-pointer px-3 font-medium hover:underline aria-disabled:opacity-60 ${danger ? "text-red-700" : "text-brand"}`}>
         {isPending ? pendingText : label}
-      </button>
+      </LockableButton>
       <p role="alert" className="px-3 pb-2 text-sm text-red-700 empty:hidden">{error}</p>
     </form>
   );

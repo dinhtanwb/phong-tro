@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { pointOf, type Point } from "@/core/geo";
 import type { ListingDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingFee } from "@/core/listings/fees";
 import { moveInCost } from "@/core/listings/monthly-cost";
 import { getNearbySchools } from "@/core/listings/get-nearby-schools";
+import { schoolPath } from "@/core/listings/school-page";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
@@ -122,7 +124,7 @@ function NearbySchools({ from }: { from: Point }) {
       <ul className="mt-2 divide-y divide-line border-y border-line">
         {items.map(({ code, name, campus, distanceKm }) => (
           <li key={code} className="flex justify-between gap-4 py-3">
-            <span>{name}{campus && <span className="text-muted"> ({campus})</span>}</span>
+            <Link href={schoolPath(code)} className="min-w-0 underline decoration-line underline-offset-4 hover:text-brand">{name}{campus && <span className="text-muted"> ({campus})</span>}</Link>
             <span className="shrink-0 font-semibold">{formatDistance(distanceKm)}</span>
           </li>
         ))}

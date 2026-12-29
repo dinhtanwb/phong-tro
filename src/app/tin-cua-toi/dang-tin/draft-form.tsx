@@ -16,6 +16,7 @@ import { PriceSection } from "./price-section";
 import { RulesSection } from "./rules-section";
 import type { UploadedPhoto } from "./upload-photo";
 import { useArea } from "./use-area";
+import { LockableButton } from "../../lockable-button";
 
 const failureTexts = {
   not_editable: "Không tìm thấy tin này, hoặc tin không còn sửa được.",
@@ -141,15 +142,15 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
         <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
           {editAction ? (
-            <button disabled={isWaiting} className="h-12 w-full rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">
+            <LockableButton isLocked={isWaiting} className="h-12 w-full rounded-lg bg-brand px-3 font-semibold text-white aria-disabled:opacity-60">
               {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : saveLabel}
-            </button>
+            </LockableButton>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <button disabled={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand disabled:opacity-60">
+              <LockableButton isLocked={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand aria-disabled:opacity-60">
                 {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
-              </button>
-              <button disabled={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white disabled:opacity-60">Xem trước và gửi</button>
+              </LockableButton>
+              <LockableButton isLocked={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white aria-disabled:opacity-60">Xem trước và gửi</LockableButton>
             </div>
           )}
         </div>
