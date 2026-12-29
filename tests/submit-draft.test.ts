@@ -1,12 +1,14 @@
 import { expect, test, vi } from "vitest";
+import type { RateLimiter } from "@/core/accounts/ports";
 import { cleanDraft, EMPTY_DRAFT, type DraftValues } from "@/core/listings/draft";
 import { newImageKey } from "@/core/listings/images";
 import type { AddressLocator, ListingDraftStore } from "@/core/listings/ports";
 import { previewDraft } from "@/core/listings/preview-draft";
-import { draftToListing, missingRequirements, submitDraft } from "@/core/listings/submit-draft";
+import { draftToListing, missingRequirements, submitDraft, SUBMIT_RULE } from "@/core/listings/submit-draft";
 
 const actor = { id: "11111111-1111-4111-8111-111111111111", role: "landlord" as const, emailVerified: true, phone: "0901234567" };
 const at = { latitude: 10.77, longitude: 106.66 };
+const limiter = { take: vi.fn<RateLimiter["take"]>(async () => null) };
 const places = { locate: vi.fn<AddressLocator["locate"]>(() => at) };
 const known = { wards: ["Phường A"], amenities: ["wifi"] };
 const complete = cleanDraft({
@@ -18,6 +20,7 @@ const complete = cleanDraft({
 });
 const fake = (draft: DraftValues | null = complete) => ({
   find: vi.fn<ListingDraftStore["find"]>(async () => draft),
+  hasSame: vi.fn<ListingDraftStore["hasSame"]>(async () => false),
   submit: vi.fn<ListingDraftStore["submit"]>(async (_owner, _id, toListing) => (draft && toListing(draft) ? "tin-moi" : null)),
 });
 
@@ -33,14 +36,14 @@ test("đổi bản nháp thành tin hoàn chỉnh", () => {
 
 test("gửi được khi tin đủ thông tin, đã xác nhận email và có số điện thoại", async () => {
   const drafts = fake();
-  expect(await submitDraft({ drafts, places }, actor, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
+  expect(await submitDraft({ drafts, places, limiter }, actor, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
   expect(drafts.submit).toHaveBeenCalledWith(actor.id, "nhap", expect.any(Function));
-  expect(await submitDraft({ drafts: fake(), places }, { ...actor, role: "admin" }, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
+  expect(await submitDraft({ drafts: fake(), places, limiter }, { ...actor, role: "admin" }, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
 });
 
 test("tin gửi đi được đặt vị trí theo địa chỉ, không biết đường thì để trống", async () => {
   const drafts = fake();
-  await submitDraft({ drafts, places }, actor, "nhap", known);
+  await submitDraft({ drafts, places, limiter }, actor, "nhap", known);
   const toListing = drafts.submit.mock.lastCall![2];
   expect(toListing(complete)).toMatchObject(at);
   expect(places.locate).toHaveBeenLastCalledWith(expect.objectContaining({ ward: "Phường A", street: "Lý Thường Kiệt", houseNumber: "12/5" }));
@@ -56,7 +59,7 @@ test.each([
   [{ ...actor, phone: null }, "not_ready"],
 ])("không gửi khi chưa đủ điều kiện %#", async (who, status) => {
   const drafts = fake();
-  expect(await submitDraft({ drafts, places }, who, "nhap", known)).toEqual({ status });
+  expect(await submitDraft({ drafts, places, limiter }, who, "nhap", known)).toEqual({ status });
   expect(drafts.submit).not.toHaveBeenCalled();
 });
 
@@ -66,8 +69,8 @@ test("nháp cũ còn vị trí ghim vẫn gửi được, vị trí để trốn
 });
 
 test("nháp thiếu thông tin hoặc không phải của mình thì không gửi", async () => {
-  expect(await submitDraft({ drafts: fake({ ...complete, images: [] }), places }, actor, "nhap", known)).toEqual({ status: "incomplete" });
-  expect(await submitDraft({ drafts: fake(null), places }, actor, "nhap", known)).toEqual({ status: "not_found" });
+  expect(await submitDraft({ drafts: fake({ ...complete, images: [] }), places, limiter }, actor, "nhap", known)).toEqual({ status: "incomplete" });
+  expect(await submitDraft({ drafts: fake(null), places, limiter }, actor, "nhap", known)).toEqual({ status: "not_found" });
 });
 
 test("nêu rõ còn thiếu điều kiện nào", () => {
@@ -82,4 +85,23 @@ test("xem trước hiện đúng tiện ích, ảnh và liên hệ", () => {
     amenities: ["Wifi"], imageUrls: complete.images.map((key) => `/x/${key}`), contact: { status: "available", landlordName: "Chị Lan", phone: "0901234567" }, ...at,
   });
   expect(previewDraft(deps, owner, "nhap", EMPTY_DRAFT)).toBeNull();
+});
+
+test("tin giống hệt tin đang có thì không gửi, và không mất lượt", async () => {
+  limiter.take.mockClear();
+  const drafts = fake();
+  drafts.hasSame.mockResolvedValue(true);
+  expect(await submitDraft({ drafts, places, limiter }, actor, "nhap", known)).toEqual({ status: "duplicate" });
+  expect(drafts.hasSame).toHaveBeenCalledWith(actor.id, expect.objectContaining({ title: complete.title, street: "Lý Thường Kiệt" }));
+  expect(drafts.submit).not.toHaveBeenCalled();
+  expect(limiter.take).not.toHaveBeenCalled();
+});
+
+test("gửi quá số tin mỗi ngày thì phải chờ, trừ admin", async () => {
+  const blocked = { take: vi.fn<RateLimiter["take"]>(async () => new Date()) };
+  const drafts = fake();
+  expect(await submitDraft({ drafts, places, limiter: blocked }, actor, "nhap", known)).toEqual({ status: "too_many", minutes: expect.any(Number) });
+  expect(blocked.take).toHaveBeenCalledWith(expect.stringContaining(actor.id), SUBMIT_RULE);
+  expect(drafts.submit).not.toHaveBeenCalled();
+  expect(await submitDraft({ drafts, places, limiter: blocked }, { ...actor, role: "admin" }, "nhap", known)).toMatchObject({ status: "sent" });
 });

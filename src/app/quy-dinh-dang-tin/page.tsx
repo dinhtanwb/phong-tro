@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MIN_IMAGES } from "@/core/listings/images";
+import { SUBMIT_RULE } from "@/core/listings/submit-draft";
 
 export const metadata: Metadata = {
   title: "Quy định đăng tin | Phòng trọ TP.HCM",
@@ -24,7 +25,7 @@ const SECTIONS = [
       "Giá thấp hơn thực tế để người thuê gọi, rồi báo giá khác.",
       "Phòng đã cho thuê. Có người thuê rồi thì bạn bấm “Đánh dấu đã cho thuê”.",
       "Yêu cầu chuyển tiền trước khi cho xem phòng.",
-      "Nhiều tin cho cùng một phòng.",
+      `Nhiều tin cho cùng một phòng. Tin giống hệt tin đang có thì không gửi được, và mỗi ngày gửi tối đa ${SUBMIT_RULE.max} tin.`,
       "Lời lẽ xúc phạm, phân biệt đối xử, hoặc nội dung không liên quan tới việc cho thuê phòng.",
       "Thông tin riêng của người khác, ví dụ ảnh giấy tờ tùy thân.",
     ],

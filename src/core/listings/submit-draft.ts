@@ -1,5 +1,7 @@
 import { checkAccess } from "../accounts/access";
-import type { CurrentUser } from "../accounts/ports";
+import type { CurrentUser, RateLimiter } from "../accounts/ports";
+import type { RateRule } from "../accounts/rate-limit";
+import { takeInPeriod } from "../accounts/request-limit";
 import { LISTING_ROLES } from "../accounts/roles";
 import { normalizePhone } from "./contact";
 import type { DraftValues } from "./draft";
@@ -50,10 +52,13 @@ export const missingRequirements = ({ emailVerified, phone }: Pick<CurrentUser, 
   ...(normalizePhone(phone) ? [] : ["phone" as const]),
 ];
 
-export type SubmitDraftResult = { status: "sent"; id: string } | { status: "sign_in" | "wrong_role" | "not_ready" | "incomplete" | "not_found" };
+export type SubmitDraftResult = { status: "sent"; id: string } | { status: "sign_in" | "wrong_role" | "not_ready" | "incomplete" | "not_found" | "duplicate" } | { status: "too_many"; minutes: number };
+
+/** Chặn việc đăng tin hàng loạt. Admin không bị giới hạn. */
+export const SUBMIT_RULE: RateRule = { max: 10, minutes: 24 * 60 };
 
 export async function submitDraft(
-  { drafts, places }: { drafts: Pick<ListingDraftStore, "find" | "submit">; places: AddressLocator },
+  { drafts, places, limiter }: { drafts: Pick<ListingDraftStore, "find" | "hasSame" | "submit">; places: AddressLocator; limiter: Pick<RateLimiter, "take"> },
   actor: Pick<CurrentUser, "id" | "role" | "emailVerified" | "phone"> | null,
   id: string,
   known: KnownOptions,
@@ -63,7 +68,12 @@ export async function submitDraft(
   if (missingRequirements(actor).length > 0) return { status: "not_ready" };
   const draft = await drafts.find(actor.id, id);
   if (!draft) return { status: "not_found" };
-  if (!draftToListing(draft, known)) return { status: "incomplete" };
+  const checked = draftToListing(draft, known);
+  if (!checked) return { status: "incomplete" };
+  if (await drafts.hasSame(actor.id, checked)) return { status: "duplicate" };
+  // Đếm sau cùng, để lần gửi chưa hợp lệ không mất lượt.
+  const minutes = actor.role === "admin" ? 0 : await takeInPeriod(limiter, `gui-tin:${actor.id}`, SUBMIT_RULE);
+  if (minutes > 0) return { status: "too_many", minutes };
   const listingId = await drafts.submit(actor.id, id, (latest) => {
     const listing = draftToListing(latest, known);
     return listing && { ...listing, ...locationOf(places, listing) };

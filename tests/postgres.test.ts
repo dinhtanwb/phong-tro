@@ -446,7 +446,11 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await drafts.submit(an, id, () => null)).toBeNull();
       expect(await drafts.find(an, id)).not.toBeNull();
 
+      expect(await drafts.hasSame(an, listing)).toBe(false);
       const results = await Promise.all([drafts.submit(an, id, () => listing), drafts.submit(an, id, () => listing)]);
+      expect(await drafts.hasSame(an, { ...listing, title: "PHÒNG chờ duyệt" })).toBe(true);
+      expect(await drafts.hasSame(an, { ...listing, houseNumber: "12/6" })).toBe(false);
+      expect(await drafts.hasSame(binh, listing)).toBe(false);
       const [listingId] = results.filter((result) => result !== null);
       expect(results.filter((result) => result === null)).toHaveLength(1);
       expect(await drafts.find(an, id)).toBeNull();
