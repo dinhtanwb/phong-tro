@@ -200,7 +200,7 @@
 - [x] **S4-08** Tiêu đề và ảnh khi chia sẻ lên Zalo, Facebook +
 - [x] **S4-09** Sitemap cho công cụ tìm kiếm +
 - [x] **S4-10** Dữ liệu có cấu trúc cho từng phòng +
-- [ ] **S4-11** Trang riêng cho từng phường +
+- [x] **S4-11** Trang riêng cho từng phường +
 - [ ] **S4-12** Trang riêng cho từng trường +
 
 ### MR 4.2: Vận hành và an toàn (11 func)

@@ -40,6 +40,8 @@ export interface ListingRepository {
 /** Danh mục phường, xã, đặc khu hiện hành của TP.HCM. */
 export interface WardDirectory {
   wardNames(): string[];
+  /** Mã hành chính. null nếu không có trong danh mục. */
+  codeOf(name: string): number | null;
 }
 
 /** Các trường ở TP.HCM, từ mầm non tới đại học. */

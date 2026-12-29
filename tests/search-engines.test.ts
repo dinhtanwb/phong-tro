@@ -14,10 +14,10 @@ test("còn dữ liệu mẫu nên vẫn chặn công cụ tìm kiếm", async ()
   expect(robots()).toEqual({ rules: { userAgent: "*", allow: "/", disallow: "/api/" }, sitemap: undefined });
 });
 
-test("sitemap có trang chính và từng phòng, kèm ngày cập nhật", async () => {
+test("sitemap có trang chính, khu vực đang có phòng và từng phòng, kèm ngày cập nhật", async () => {
   const updatedAt = new Date("2026-03-02T00:00:00Z");
-  const listings = fakeListings({ findIndexable: async () => [{ id: "a", ward: "Phường A", latitude: null, longitude: null, updatedAt }] });
-  const pages = await getPublicPages({ listings });
-  expect(pages.map(({ path }) => path)).toEqual(["/", "/quy-dinh-dang-tin", "/phong/a"]);
+  const listings = fakeListings({ findIndexable: async () => [{ id: "a", ward: "Phường A", latitude: 10.77, longitude: 106.66, updatedAt }] });
+  const pages = await getPublicPages({ listings, wards: { wardNames: () => ["Phường A", "Phường B"], codeOf: () => null } });
+  expect(pages.map(({ path }) => path)).toEqual(["/", "/quy-dinh-dang-tin", "/khu-vuc/phuong-a", "/phong/a"]);
   expect(pages.at(-1)).toEqual({ path: "/phong/a", updatedAt });
 });

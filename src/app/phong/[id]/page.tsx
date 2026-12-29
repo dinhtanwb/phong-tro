@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { getListingDetail, type ListingDetailData } from "@/core/listings/get-listing-detail";
 import { getLandlordListings } from "@/core/listings/get-landlord-listings";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
+import { wardPath } from "@/core/listings/ward-slug";
 import { getContainer } from "@/server/container";
 import { siteBase } from "@/server/links";
 import { AdminPanel } from "./admin-panel";
@@ -40,6 +42,10 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       <ListingView listing={listing} />
       {/* Phòng minh họa không có thật nên không có gì để báo cáo. */}
       {listing.contact.status !== "sample" && <ReportForm id={listing.id} />}
+
+      <p className="mt-8">
+        <Link href={wardPath(getContainer().wards, listing.ward)} className="inline-flex min-h-12 items-center font-semibold text-brand underline">Xem mọi phòng ở {listing.ward}</Link>
+      </p>
 
       {/* Tải sau để không làm chậm thông tin chính. */}
       <Suspense>

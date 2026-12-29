@@ -4,7 +4,7 @@ import { school } from "./fake-schools";
 
 const deps = {
   schools: { all: () => [school("a", { latitude: 10, longitude: 106 }), school("b", { latitude: 11, longitude: 107 })], find: () => null },
-  wards: { wardNames: () => ["Phường A", "Phường B"] },
+  wards: { wardNames: () => ["Phường A", "Phường B"], codeOf: () => null },
   streets: { inWard: (ward: string) => (ward === "Phường A" ? ["Đường số 10", "Đường số 2", "An Dương"] : []) },
 };
 
