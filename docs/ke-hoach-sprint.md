@@ -192,7 +192,7 @@
 
 - [x] **S4-01** Khung chờ khi đang tải +
 - [x] **S4-02** Ảnh nhiều kích cỡ theo màn hình +
-- [ ] **S4-03** Tự thử lại khi mất kết nối dữ liệu +
+- [x] **S4-03** Tự thử lại khi mất kết nối dữ liệu +
 - [ ] **S4-04** Dùng được hoàn toàn bằng bàn phím +
 - [ ] **S4-05** Cài web lên màn hình chính điện thoại +
 - [ ] **S4-06** Trang báo khi mất mạng +

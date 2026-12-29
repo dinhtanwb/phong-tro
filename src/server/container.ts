@@ -17,6 +17,7 @@ import { createReportStore } from "@/infrastructure/postgres/report-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
 import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-store";
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
+import { retryReads } from "@/infrastructure/postgres/retry-reads";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import type { ImageStorage, RemoveImages } from "@/core/listings/ports";
 import { createLocalStorage } from "@/infrastructure/storage/local-storage";
@@ -46,7 +47,7 @@ function getAuthSecret(): string {
 function createContainer() {
   const schools = createSchoolDirectory();
   return {
-    listings: createPostgresListingRepository(getDatabase(), schools),
+    listings: retryReads(createPostgresListingRepository(getDatabase(), schools)),
     schools,
     places: createAddressLocator(),
     streets: createStreetDirectory(),

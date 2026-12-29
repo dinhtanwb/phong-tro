@@ -11,7 +11,7 @@ import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School, WeekStats } from "./types";
 
-/** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
+/** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. Chỉ có việc đọc: mất kết nối thì được gọi lại, xem retry-reads.ts. */
 export interface ListingRepository {
   countPublished(filters: ListingFilters): Promise<number>;
   /** Theo filters.sort. Cùng giá thì tin mới trước. */
