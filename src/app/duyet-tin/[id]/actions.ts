@@ -2,12 +2,19 @@
 
 import { redirect } from "next/navigation";
 import { approveListing } from "@/core/listings/approve-listing";
-import { rejectListing } from "@/core/listings/reject-listing";
-import { getReviews } from "@/server/container";
+import { MAX_REJECTION_REASON_LENGTH, rejectListing } from "@/core/listings/reject-listing";
+import { cleanText } from "@/core/listings/draft";
+import { sendReviewEmail } from "@/core/listings/listing-emails";
+import { getMailer, getReviews } from "@/server/container";
+import { listingLinks } from "@/server/links";
+import { sendLater } from "@/server/send-later";
 import { getCurrentUser } from "@/server/session";
 import { readText } from "../../read-text";
 
 const NOT_WAITING = "Tin này đã được xử lý, hoặc chủ trọ vừa sửa. Bạn tải lại trang để xem bản mới nhất.";
+
+/** `reason` là lý do từ chối, null nếu tin được duyệt. */
+const emailResult = (id: string, reason: string | null) => sendLater(async () => sendReviewEmail({ reviews: getReviews(), mailer: getMailer() }, id, reason, listingLinks(id)));
 
 /** `seen` là lúc sửa cuối của bản đang xem, tính bằng mili giây. Trả về câu báo lỗi. Duyệt được thì về danh sách chờ duyệt. */
 export async function approveListingAction(id: string, seen: number): Promise<string> {
@@ -19,7 +26,9 @@ export async function approveListingAction(id: string, seen: number): Promise<st
     return "Chưa duyệt được. Bạn thử lại sau ít phút.";
   }
   switch (result) {
-    case "approved": redirect(`/duyet-tin?da_duyet=${encodeURIComponent(id)}`);
+    case "approved":
+      emailResult(String(id), null);
+      redirect(`/duyet-tin?da_duyet=${encodeURIComponent(id)}`);
     case "sign_in": redirect("/dang-nhap?tiep=/duyet-tin");
     case "wrong_role": redirect("/khong-co-quyen");
     case "not_found": return NOT_WAITING;
@@ -41,7 +50,9 @@ export async function rejectListingAction(id: string, seen: number, previous: Re
     return { ...state, error: "Chưa từ chối được. Bạn thử lại sau ít phút." };
   }
   switch (result) {
-    case "rejected": redirect("/duyet-tin?tu_choi=1");
+    case "rejected":
+      emailResult(String(id), cleanText(reason, MAX_REJECTION_REASON_LENGTH));
+      redirect("/duyet-tin?tu_choi=1");
     case "sign_in": redirect("/dang-nhap?tiep=/duyet-tin");
     case "wrong_role": redirect("/khong-co-quyen");
     case "reason_required": return { ...state, reasonError: "Bạn cần ghi lý do từ chối." };

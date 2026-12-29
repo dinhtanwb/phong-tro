@@ -1,4 +1,4 @@
-import { and, asc, between, count, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import type { UserRole } from "../../core/accounts/roles";
 import type { AdminAction } from "../../core/listings/admin-log";
@@ -87,6 +87,16 @@ export function createReviewStore(db: Database): ReviewStore {
         findDetail(db, id, isReal),
       ]);
       return row && detail ? { ...row, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
+    },
+
+    async findOwnerContact(id) {
+      if (!isUuid(id)) return null;
+      const [row] = await db
+        .select({ email: profiles.email, fullName: profiles.fullName, title: listings.title })
+        .from(listings)
+        .innerJoin(profiles, eq(profiles.id, listings.ownerId))
+        .where(and(eq(listings.id, id), isReal, eq(profiles.emailVerified, true), isNull(profiles.lockedAt)));
+      return row?.email ? { ...row, email: row.email } : null;
     },
 
     listPending: () =>

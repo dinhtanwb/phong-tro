@@ -1015,6 +1015,18 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await members.search({ text: "", id: an2.id, limit: 1 })).items).toMatchObject([{ lockedAt: null, lockReason: null }]);
       expect((await createReviewStore(db).listActions({ limit: 1 }))[0]).toMatchObject({ action: "unlock", memberId: an2.id });
     });
+
+    test("thư báo chủ trọ: đúng chủ tin, không gửi khi chưa xác nhận email, đang bị khóa hoặc là tin mẫu", async () => {
+      const reviews = createReviewStore(db);
+      const owner = await newLandlord("nhan-thu@example.com");
+      expect(await reviews.findOwnerContact(owner.listing)).toBeNull();
+      await db.update(profiles).set({ emailVerified: true }).where(eq(profiles.id, owner.id));
+      expect(await reviews.findOwnerContact(owner.listing)).toEqual({ email: "nhan-thu@example.com", fullName: "Chủ trọ", title: "Của người bị khóa" });
+      await createMemberStore(db).lock(admin, owner.id, "Thử");
+      expect(await reviews.findOwnerContact(owner.listing)).toBeNull();
+      const [sample] = await db.select().from(listings).where(eq(listings.isSample, true)).limit(1);
+      for (const id of [sample!.id, "sai-dinh-dang"]) expect(await reviews.findOwnerContact(id)).toBeNull();
+    });
   });
 
   describe("giới hạn số lần thử", () => {
