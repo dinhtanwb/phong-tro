@@ -5,6 +5,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
+import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
 
@@ -141,6 +142,16 @@ export interface FavoriteStore {
   add(profileId: string, listingId: string, max: number): Promise<"saved" | "not_found" | "too_many">;
   /** Không báo lỗi nếu tin không có trong danh sách. */
   remove(profileId: string, listingId: string): Promise<void>;
+}
+
+/** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */
+export interface SavedFilterStore {
+  /** Mới lưu trước. */
+  list(profileId: string): Promise<SavedFilter[]>;
+  /** Lưu lại bộ lọc đã có thì không đổi gì. "too_many" khi đã có `max` bộ lọc. */
+  add(profileId: string, filter: { name: string; query: string }, max: number): Promise<"saved" | "too_many">;
+  /** Không báo lỗi nếu không phải bộ lọc của người này. */
+  remove(profileId: string, id: string): Promise<void>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

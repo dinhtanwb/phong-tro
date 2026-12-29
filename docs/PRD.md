@@ -68,6 +68,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Ghi chú riêng cho từng tin đã lưu, tối đa 500 ký tự, chỉ người lưu thấy. Bỏ lưu thì ghi chú mất, nên hỏi lại trước.
   - Chọn 2-3 tin đã lưu để so sánh giá, chi phí, diện tích, phí, tiện ích cạnh nhau. Trang so sánh có link riêng để gửi cho người khác.
 - **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo.
+- **3.6** Lưu bộ lọc hay dùng (cần đăng nhập), tối đa 20. Trang "Bộ lọc đã lưu" hiện số phòng đang khớp với từng bộ lọc.
 
 ### Epic 4: Chủ trọ
 - **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ.
@@ -99,7 +100,8 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
 - **listing_previous_versions:** tin, nội dung trước lần sửa gần nhất, lý do bị từ chối của bản đó
 - **amenities**, **listing_amenities:** tiện ích
-- **favorites:** người dùng, tin
+- **favorites:** người dùng, tin, giá và tình trạng người lưu đã biết, ghi chú riêng
+- **saved_filters:** người dùng, mô tả, bộ lọc
 - **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
 - **reports:** tin, người báo, lý do, mô tả, trạng thái
 

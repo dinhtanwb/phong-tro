@@ -232,6 +232,20 @@ export const favorites = app.table(
   (t) => [primaryKey({ columns: [t.profileId, t.listingId] })],
 );
 
+/** Bộ lọc hay dùng của từng người. */
+export const savedFilters = app.table(
+  "saved_filters",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Phần sau dấu "?" của trang tìm phòng, đã chuẩn hóa bằng toQuery. */
+    query: text("query").notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [uniqueIndex("saved_filters_profile_query_idx").on(t.profileId, t.query)],
+);
+
 export const reports = app.table(
   "reports",
   {

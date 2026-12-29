@@ -15,6 +15,7 @@ import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
+import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-store";
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
@@ -764,6 +765,25 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       await favorites.remove(me, id);
       await favorites.add(me, id, 9);
       expect(await notes(me)).toEqual([""]);
+    });
+
+    test("bộ lọc đã lưu: không trùng, có giới hạn, chỉ xóa được của mình", async () => {
+      const store = createSavedFilterStore(db);
+      const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();
+      const [me, other] = people.map(({ id }) => id) as [string, string];
+      const names = async (profileId: string) => (await store.list(profileId)).map(({ name }) => name);
+      expect(await Promise.all([1, 2].map(() => store.add(me, { name: "2 PN", query: "pn=2" }, 2)))).toEqual(["saved", "saved"]);
+      expect(await store.add(me, { name: "3 PN", query: "pn=3" }, 2)).toBe("saved");
+      expect(await store.add(me, { name: "1 PN", query: "pn=1" }, 2)).toBe("too_many");
+      expect(await store.add(me, { name: "2 PN", query: "pn=2" }, 2)).toBe("saved");
+      expect(await store.add(other, { name: "Của người khác", query: "pn=2" }, 2)).toBe("saved");
+      expect(await names(me)).toEqual(["3 PN", "2 PN"]);
+      const [latest] = await store.list(me);
+      await store.remove(other, latest!.id);
+      await store.remove(me, "sai-dinh-dang");
+      expect(await names(me)).toHaveLength(2);
+      await store.remove(me, latest!.id);
+      expect([await names(me), await names(other)]).toEqual([["2 PN"], ["Của người khác"]]);
     });
 
     test("báo tin đã lưu đổi giá hoặc hết phòng, xem rồi thì thôi", async () => {

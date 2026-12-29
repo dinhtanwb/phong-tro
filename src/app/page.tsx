@@ -5,12 +5,14 @@ import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
   activeGroups, parseFilters, toQuery, VIEWS, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
+import { savedQueryOf } from "@/core/listings/saved-filters";
 import { getContainer } from "@/server/container";
 import { FilterForm } from "./filter-form";
 import { formatMillion, formatSize, roomTypeLabels, viewLabels } from "./labels";
 import { RememberList } from "./last-list";
 import { ListingCard } from "./listing-card";
 import { ResultsMap } from "./map/results-map";
+import { SaveFilterButton } from "./save-filter-button";
 import { RecentlyViewed } from "./recently-viewed";
 
 // Không dựng trang lúc build: dữ liệu phải luôn mới, và CI build không có DATABASE_URL.
@@ -60,6 +62,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </Link>
           </li>
         </ul>
+      )}
+      {isFiltered && (
+        <div className="mt-3">
+          <SaveFilterButton key={savedQueryOf(filters)} query={savedQueryOf(filters)} name={groups.map((group) => describe(group, filters, options)).join(", ")} />
+        </div>
       )}
 
       {total === 0 ? (
