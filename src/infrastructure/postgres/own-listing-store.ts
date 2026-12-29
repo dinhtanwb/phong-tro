@@ -27,13 +27,13 @@ export function createOwnListingStore(db: Database): OwnListingStore {
     async find(ownerId, id) {
       if (!isUuid(id)) return null;
       const [row] = await db
-        .select({ status: listings.status, rejectionReason: listings.rejectionReason })
+        .select({ status: listings.status, rejectionReason: listings.rejectionReason, blockedReason: listings.blockedReason })
         .from(listings)
         .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId)));
       const detail = row && (await findDetail(db, id, eq(listings.ownerId, ownerId)));
       if (!detail) return null;
       // Lý do của lần từ chối trước không còn đúng khi tin đã sang trạng thái khác.
-      return { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail };
+      return { ...row, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail };
     },
 
     async update(ownerId, id, { fees, imageKeys, amenityCodes, ...columns }, status) {

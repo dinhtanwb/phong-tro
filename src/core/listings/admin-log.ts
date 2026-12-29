@@ -1,4 +1,4 @@
-export const ADMIN_ACTIONS = ["approve", "reject", "verify", "unverify", "resolve_reports", "dismiss_reports"] as const;
+export const ADMIN_ACTIONS = ["approve", "reject", "verify", "unverify", "resolve_reports", "dismiss_reports", "block"] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 
 /** Một dòng nhật ký. Chỉ được ghi thêm, không có chức năng sửa hay xóa. */
@@ -10,7 +10,7 @@ export type AdminLogEntry = {
   /** null nếu tin đã bị xóa. Tiêu đề vẫn là tiêu đề lúc thao tác. */
   listingId: string | null;
   listingTitle: string;
-  /** Lý do từ chối hoặc ghi chú khi đóng báo cáo, trống với các thao tác khác. */
+  /** Lý do từ chối, lý do ẩn hoặc ghi chú khi đóng báo cáo, trống với các thao tác khác. */
   note: string;
   createdAt: Date;
 };

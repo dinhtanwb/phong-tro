@@ -17,6 +17,7 @@ export const listingStatusLabels: Record<ListingStatus, string> = {
   rejected: "Bị từ chối",
   rented: "Đã cho thuê",
   hidden: "Đã ẩn",
+  blocked: "Bị ẩn do vi phạm",
 };
 
 export const reportReasonLabels: Record<ReportReason, string> = {

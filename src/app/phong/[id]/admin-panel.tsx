@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ListingDetailData } from "@/core/listings/get-listing-detail";
 import { getCurrentUser } from "@/server/session";
 import { ActionButton } from "../../action-button";
@@ -24,6 +25,7 @@ export async function AdminPanel({ listing: { id, title, isVerified, updatedAt, 
           />
         )}
       </div>
+      <Link href={`/quan-ly-tin/${id}`} className="inline-flex min-h-12 items-center font-medium text-brand underline">Mở trong Quản lý tin để ẩn tin hoặc xem nhật ký</Link>
     </section>
   );
 }

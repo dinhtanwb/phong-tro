@@ -97,12 +97,13 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
   - Báo cáo đang chờ được gom theo tin, tin bị nhiều người báo cáo nhất ở trên, bằng nhau thì tin bị báo cáo trước ở trên. Xem lại được các báo cáo đã xử lý.
   - Đóng báo cáo phải chọn kết quả: có vi phạm đã xử lý, hoặc không thấy vi phạm. Ghi chú thêm được, người gửi đọc được ghi chú.
-- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
+  - Ẩn tin vi phạm phải ghi lý do, chủ trọ đọc được. Chủ trọ không tự hiện lại hay sửa được tin này, chỉ sao chép thành tin mới để gửi duyệt.
+- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, ẩn tin nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
 
 ## 5. Dữ liệu chính
 
 - **profiles:** id, họ tên, số điện thoại, vai trò
-- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
+- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, lý do admin ẩn và trạng thái trước đó, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
 - **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
 - **listing_previous_versions:** tin, nội dung trước lần sửa gần nhất, lý do bị từ chối của bản đó
@@ -112,7 +113,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
 - **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái, ghi chú và admin đã đóng, ngày đóng
 
-**Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
+**Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn (chủ trọ tự ẩn), Bị ẩn do vi phạm (admin ẩn).
 
 **Lưu ý địa chỉ:** từ 7/2025 TP.HCM không còn cấp quận và nhiều phường đã sáp nhập. Lưu cả phường hiện hành lẫn tên khu vực cũ (ví dụ "Quận 10") để hiện trong địa chỉ. Bộ lọc chỉ dùng tên hiện hành.
 

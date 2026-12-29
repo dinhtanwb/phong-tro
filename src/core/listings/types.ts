@@ -3,7 +3,8 @@ import type { ListingFee } from "./fees";
 export const ROOM_TYPES = ["room", "mini_apartment", "dorm_bed", "whole_house"] as const;
 export type RoomType = (typeof ROOM_TYPES)[number];
 
-export const LISTING_STATUSES = ["pending", "published", "rejected", "rented", "hidden"] as const;
+/** "hidden" là chủ trọ tự ẩn và tự hiện lại được. "blocked" là admin ẩn vì vi phạm, chỉ admin khôi phục được. */
+export const LISTING_STATUSES = ["pending", "published", "rejected", "rented", "hidden", "blocked"] as const;
 export type ListingStatus = (typeof LISTING_STATUSES)[number];
 
 export const SCHOOL_TYPES = ["dai_hoc", "cao_dang", "thpt", "thcs", "tieu_hoc", "mam_non"] as const;

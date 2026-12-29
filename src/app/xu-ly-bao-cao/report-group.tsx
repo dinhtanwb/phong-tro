@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { isBlockable } from "@/core/listings/block-listing";
 import type { ReportGroup } from "@/core/listings/group-reports";
 import type { ReceivedReport } from "@/core/listings/reports";
+import { BlockForm } from "../quan-ly-tin/block-form";
 import { CloseForm } from "./close-form";
 import { formatDate, listingStatusLabels, reportReasonLabels } from "../labels";
 
@@ -29,7 +31,7 @@ export function ReportBody({ report: { reporterName, reason, details, createdAt,
 
 /** Mọi báo cáo đang chờ về một tin. */
 export function ReportGroupCard({ group }: { group: ReportGroup }) {
-  const { reports, reasons } = group;
+  const { reports, reasons, listingId, listingStatus } = group;
   return (
     <li className="rounded-lg border border-line bg-white p-4">
       <ReportedListing {...group} />
@@ -39,6 +41,8 @@ export function ReportGroupCard({ group }: { group: ReportGroup }) {
       <ul className="mt-2 divide-y divide-line border-t border-line">
         {reports.map((report) => <li key={report.id} className="py-3"><ReportBody report={report} /></li>)}
       </ul>
+      {listingId && listingStatus === "pending" && <p className="text-sm text-muted">Tin đang chờ duyệt lại, người thuê không thấy. Còn vi phạm thì bạn từ chối tin.</p>}
+      {listingId && listingStatus && isBlockable(listingStatus) && <BlockForm id={listingId} />}
       <CloseForm ids={reports.map(({ id }) => id)} />
     </li>
   );

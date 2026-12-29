@@ -18,6 +18,7 @@ const statusNotes: Record<ListingStatus, string> = {
   rejected: "Tin không được duyệt, người thuê không thấy.",
   rented: "Phòng đã cho thuê, tin không còn hiện khi tìm phòng.",
   hidden: "Tin đang ẩn, người thuê không thấy.",
+  blocked: "Người quản trị đã ẩn tin vì vi phạm, bạn không tự hiện lại hay sửa được. Muốn đăng lại, bạn sao chép tin ở trang Tin của tôi, sửa cho đúng rồi gửi duyệt.",
 };
 
 export default async function OwnListingPage({ params }: PageProps<"/tin-cua-toi/[id]">) {
@@ -32,6 +33,7 @@ export default async function OwnListingPage({ params }: PageProps<"/tin-cua-toi
         <p className="font-semibold">{listingStatusLabels[found.status]}</p>
         <p className="text-muted">{statusNotes[found.status]}</p>
         <RejectionReason reason={found.rejectionReason} />
+        <RejectionReason reason={found.blockedReason} title="Lý do ẩn tin" />
         {isEditable(found.status) && (
           <Link href={`/tin-cua-toi/${id}/sua`} className="mt-3 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Sửa tin</Link>
         )}

@@ -1,7 +1,8 @@
-import { and, asc, between, count, desc, eq, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, inArray, ne, sql, type SQL } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import type { UserRole } from "../../core/accounts/roles";
 import type { AdminAction } from "../../core/listings/admin-log";
+import { BLOCKABLE_STATUSES } from "../../core/listings/block-listing";
 import type { ReviewStore } from "../../core/listings/ports";
 import type { ListingStatus } from "../../core/listings/types";
 import type { Database } from "./client";
@@ -15,7 +16,7 @@ const isWaiting = and(eq(listings.status, "pending"), isReal)!;
 
 // PostgreSQL lưu tới phần triệu giây, Date của JavaScript chỉ tới phần nghìn.
 const isVersion = (seen: Date) => sql`date_trunc('milliseconds', ${listings.updatedAt}) = ${seen.toISOString()}::timestamptz`;
-/** Gắn hay gỡ nhãn không phải là chủ trọ cập nhật tin. */
+/** Gắn, gỡ nhãn hay ẩn tin vi phạm không phải là chủ trọ cập nhật tin. */
 const keepUpdatedAt = { updatedAt: sql`${listings.updatedAt}` };
 
 export function createReviewStore(db: Database): ReviewStore {
@@ -64,7 +65,7 @@ export function createReviewStore(db: Database): ReviewStore {
       const inRole = (role: UserRole) => roles.find((row) => row.role === role)?.total ?? 0;
       const { waitingSince, ...published } = listing!;
       return {
-        byStatus: { pending: inStatus("pending"), published: inStatus("published"), rejected: inStatus("rejected"), rented: inStatus("rented"), hidden: inStatus("hidden") },
+        byStatus: { pending: inStatus("pending"), published: inStatus("published"), rejected: inStatus("rejected"), rented: inStatus("rented"), hidden: inStatus("hidden"), blocked: inStatus("blocked") },
         waitingSince, published, people: { renters: inRole("renter"), landlords: inRole("landlord") },
       };
     },
@@ -81,10 +82,10 @@ export function createReviewStore(db: Database): ReviewStore {
     async find(id) {
       if (!isUuid(id)) return null;
       const [[row], detail] = await Promise.all([
-        db.select({ status: listings.status, rejectionReason: listings.rejectionReason }).from(listings).where(and(eq(listings.id, id), isReal)),
+        db.select({ status: listings.status, rejectionReason: listings.rejectionReason, blockedReason: listings.blockedReason }).from(listings).where(and(eq(listings.id, id), isReal)),
         findDetail(db, id, isReal),
       ]);
-      return row && detail ? { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
+      return row && detail ? { ...row, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
     },
 
     listPending: () =>
@@ -126,6 +127,13 @@ export function createReviewStore(db: Database): ReviewStore {
       changeSeen(seen, { adminId, id, action: "verify", set: { isVerified: true, ...keepUpdatedAt }, when: and(eq(listings.status, "published"), eq(listings.isVerified, false)) }),
 
     unverify: (adminId, id) => change({ adminId, id, action: "unverify", set: { isVerified: false, ...keepUpdatedAt }, when: eq(listings.isVerified, true) }),
+
+    block: (adminId, id, reason) =>
+      change({
+        adminId, id, action: "block", note: reason, when: inArray(listings.status, [...BLOCKABLE_STATUSES]),
+        // Trong câu lệnh update, vế phải đọc giá trị cũ, nên đây là trạng thái trước khi ẩn.
+        set: { status: "blocked", blockedReason: reason, blockedFrom: sql`${listings.status}`, ...keepUpdatedAt },
+      }),
 
     async listActions({ listingId, limit, offset = 0 }) {
       if (listingId !== undefined && !isUuid(listingId)) return [];

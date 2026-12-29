@@ -2,6 +2,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { distanceKm, pointOf } from "@/core/geo";
+import { STATUS_CHANGES } from "@/core/listings/change-status";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { newImageKey } from "@/core/listings/images";
@@ -904,6 +905,29 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const status = results[0] === 2 ? "resolved" : "dismissed";
       expect((await store.list({ status, limit: 9 })).items).toMatchObject([{ note: action.note, handlerName: "Quản trị", handledAt: expect.any(Date) }, { handlerName: "Quản trị" }]);
       expect(await store.listByReporter(binh, 9)).toMatchObject([{ status, note: action.note }]);
+    });
+
+    test("ẩn tin vi phạm: người thuê không thấy, chủ trọ đọc được lý do nhưng không tự đưa lên lại được", async () => {
+      const reviews = createReviewStore(db);
+      const [id, pending, rejected] = [await add("Vi phạm"), await add("Chờ duyệt", "pending"), await add("Bị từ chối", "rejected")];
+      const [sample] = await db.select().from(listings).where(and(eq(listings.status, "published"), eq(listings.isSample, true)));
+      for (const other of [pending, rejected, sample!.id, "sai-dinh-dang"]) expect(await reviews.block(admin, other, "Ảnh giả")).toBe(false);
+      const { updatedAt } = (await own.find(an, id))!.detail;
+      expect(await reviews.block(admin, id, "Ảnh giả")).toBe(true);
+      expect(await reviews.block(admin, id, "Lần hai")).toBe(false);
+      expect(await repository.findPublishedById(id)).toBeNull();
+      expect(await own.find(an, id)).toMatchObject({ status: "blocked", blockedReason: "Ảnh giả", detail: { updatedAt } });
+      expect(await reviews.find(id)).toMatchObject({ status: "blocked", blockedReason: "Ảnh giả" });
+      expect(await store.add(binh, id, scam)).toBe("not_found");
+      // Mọi đường của chủ trọ đều bị chặn ngay trong câu lệnh, không chỉ ở giao diện.
+      const { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea } = (await own.find(an, id))!.detail;
+      const content = { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea, latitude: null, longitude: null, fees: [], imageKeys: [], amenityCodes: [] };
+      for (const status of ["pending", "published", "hidden"] as const) expect(await own.update(an, id, content, status)).toBe(false);
+      for (const { from, to } of Object.values(STATUS_CHANGES)) expect(await own.changeStatus(an, id, from, to)).toBe(false);
+      expect(await own.setLocation(an, id, { latitude: 10.7, longitude: 106.6 })).toBe(false);
+      expect((await own.find(an, id))!.status).toBe("blocked");
+      expect(await reviews.listActions({ listingId: id, limit: 9 })).toMatchObject([{ action: "block", note: "Ảnh giả" }]);
+      expect((await reviews.overview()).byStatus.blocked).toBe(1);
     });
   });
 

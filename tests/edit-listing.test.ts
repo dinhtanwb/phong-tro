@@ -23,7 +23,7 @@ const values = listingToDraft(detail, amenities);
 const setup = ({ status = "published" as ListingStatus, street = detail.street, owned = true, updated = true, pinned = true } = {}) => ({
   places: { locate: vi.fn<AddressLocator["locate"]>(() => ({ latitude: 10.8, longitude: 106.7 })) },
   own: {
-    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail: { ...detail, street, ...(pinned ? {} : { latitude: null, longitude: null }) } } : null)),
+    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, blockedReason: null, detail: { ...detail, street, ...(pinned ? {} : { latitude: null, longitude: null }) } } : null)),
     update: vi.fn<OwnListingStore["update"]>(async () => updated),
   },
   removeImages: vi.fn<RemoveImages>(async () => {}),

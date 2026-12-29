@@ -120,6 +120,13 @@
       "when": 1798527325385,
       "tag": "0016_close_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798527394345,
+      "tag": "0017_block_listing",
+      "breakpoints": true
     }
   ]
 }
