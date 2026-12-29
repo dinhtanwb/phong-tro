@@ -1,5 +1,6 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { EDITABLE_STATUSES } from "../../core/listings/edit-listing";
+import { LOCATABLE_STATUSES } from "../../core/listings/set-location";
 import type { OwnListingStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { insertListingParts } from "./listing-parts";
@@ -14,7 +15,8 @@ export function createOwnListingStore(db: Database): OwnListingStore {
       db
         .select({
           id: listings.id, title: listings.title, status: listings.status, monthlyRent: listings.monthlyRent,
-          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, viewCount: listings.viewCount, coverImageKey: listingImages.storageKey,
+          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, viewCount: listings.viewCount,
+          hasLocation: sql<boolean>`${listings.latitude} is not null`, coverImageKey: listingImages.storageKey,
         })
         .from(listings)
         .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
@@ -55,6 +57,16 @@ export function createOwnListingStore(db: Database): OwnListingStore {
         .update(listings)
         .set({ status: to })
         .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...from])))
+        .returning({ id: listings.id });
+      return rows.length > 0;
+    },
+
+    async setLocation(ownerId, id, { latitude, longitude }) {
+      if (!isUuid(id)) return false;
+      const rows = await db
+        .update(listings)
+        .set({ latitude, longitude })
+        .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...LOCATABLE_STATUSES])))
         .returning({ id: listings.id });
       return rows.length > 0;
     },

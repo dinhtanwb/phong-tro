@@ -79,7 +79,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
           </>
         ) : (
           <p className="text-muted">
-            {isPreview ? "Vị trí trên bản đồ sẽ được cập nhật sau khi tin được duyệt." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
+            {isPreview ? "Chưa có vị trí trên bản đồ. Tin được duyệt xong thì chủ trọ ghim được ở trang Tin của tôi." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
           </p>
         )}
       </Section>

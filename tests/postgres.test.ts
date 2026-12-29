@@ -567,6 +567,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await repository.findBySameLandlord({ id: "sai-dinh-dang", limit: 6 })).toEqual([]);
     });
 
+    test("ghim vị trí: chỉ chủ tin, chỉ tin đã duyệt, ghim xong thì tìm được theo trường", async () => {
+      const [id, pending] = [await add(an, "Chưa ghim"), await add(an, "Chờ duyệt", "pending")];
+      const point = { latitude: 10.7722, longitude: 106.6577 };
+      const nearSchool = async () => (await repository.findPublished({ filters: { ...NO_FILTERS, school: "hcmut", radiusKm: 1 }, limit: 2000, offset: 0 })).some((row) => row.id === id);
+      const hasLocation = async () => (await own.list(an)).find((row) => row.id === id)!.hasLocation;
+      expect([await nearSchool(), await hasLocation()]).toEqual([false, false]);
+      expect(await own.setLocation(binh, id, point)).toBe(false);
+      expect(await own.setLocation(an, pending, point)).toBe(false);
+      expect(await own.setLocation(an, "sai-dinh-dang", point)).toBe(false);
+      expect(await hasLocation()).toBe(false);
+      expect(await own.setLocation(an, id, point)).toBe(true);
+      expect([await nearSchool(), await hasLocation()]).toEqual([true, true]);
+      expect(await own.find(an, id)).toMatchObject({ status: "published", detail: point });
+    });
+
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
       const id = await add(an, "Sắp xóa");
       await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));

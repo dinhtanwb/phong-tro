@@ -54,10 +54,10 @@ export type ListingSummary = {
 };
 
 /** Một dòng trong danh sách tin của chủ trọ. */
-export type OwnListing = Pick<ListingSummary, "id" | "title" | "monthlyRent" | "street" | "ward" | "coverImageKey" | "createdAt"> & { status: ListingStatus; viewCount: number };
+export type OwnListing = Pick<ListingSummary, "id" | "title" | "monthlyRent" | "street" | "ward" | "coverImageKey" | "createdAt"> & { status: ListingStatus; viewCount: number; hasLocation: boolean };
 
 /** Một dòng trong danh sách tin chờ admin duyệt. */
-export type PendingListing = Omit<OwnListing, "status" | "viewCount"> & { landlordName: string };
+export type PendingListing = Omit<OwnListing, "status" | "viewCount" | "hasLocation"> & { landlordName: string };
 
 export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;

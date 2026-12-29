@@ -66,7 +66,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 ### Epic 4: Chủ trọ
 - **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ.
-  - Chưa hỏi vị trí trên bản đồ. Vị trí được cập nhật sau khi tin được duyệt, trước đó trang chi tiết ghi rõ là chưa có.
+  - Chưa hỏi vị trí trên bản đồ. Chủ trọ tự ghim sau khi tin được duyệt, trước đó trang chi tiết ghi rõ là chưa có. Ghim phải gần phường đã khai, và không làm tin phải duyệt lại.
   - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
   - Tin mới ở trạng thái "Chờ duyệt".
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".

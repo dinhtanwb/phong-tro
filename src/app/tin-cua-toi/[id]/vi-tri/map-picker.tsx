@@ -4,7 +4,7 @@ import "leaflet/dist/leaflet.css";
 import type * as Leaflet from "leaflet";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Point } from "@/core/geo";
-import { TILES } from "../../map/tiles";
+import { TILES } from "../../../map/tiles";
 
 /** Chợ Bến Thành, dùng khi chưa chọn phường. */
 const DEFAULT_CENTER: Point = { latitude: 10.7725, longitude: 106.698 };
@@ -30,7 +30,7 @@ export function MapPicker({ point, center, onPick }: { point: Point | null; cent
         map.on("click", (event) => pick(event.latlng));
         setLoaded({ L, map });
       })
-      .catch(() => setMessage("Không tải được bản đồ. Bạn lưu nháp rồi tải lại trang."));
+      .catch(() => setMessage("Không tải được bản đồ. Bạn tải lại trang rồi thử lại."));
     return () => {
       cancelled = true;
       setLoaded(null);

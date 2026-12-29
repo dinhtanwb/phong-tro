@@ -1,3 +1,4 @@
+import type { Point } from "../geo";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
@@ -76,6 +77,8 @@ export interface OwnListingStore {
   update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published" | "hidden"): Promise<boolean>;
   /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
   changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
+  /** Trả về false nếu không phải tin của `ownerId` hoặc tin chưa được duyệt. */
+  setLocation(ownerId: string, id: string, point: Point): Promise<boolean>;
   /** Trả về khóa các ảnh của tin vừa xóa. Rỗng nếu không phải tin của `ownerId`. */
   remove(ownerId: string, id: string): Promise<string[]>;
 }

@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Tin của tôi | Phòng trọ TP.HCM
 export default async function MyListingsPage({ searchParams }: PageProps<"/tin-cua-toi">) {
   const user = await requirePage("/tin-cua-toi");
   const { images } = getContainer();
-  const [listings, drafts, { da_gui, da_sua, trang_thai }] = await Promise.all([getOwnListings().list(user.id), getDrafts().list(user.id), searchParams]);
+  const [listings, drafts, { da_gui, da_sua, da_ghim, trang_thai }] = await Promise.all([getOwnListings().list(user.id), getDrafts().list(user.id), searchParams]);
   const selected = parseStatus(trang_thai);
   const shown = selected ? listings.filter(({ status }) => status === selected) : listings;
   return (
@@ -25,6 +25,9 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
       )}
       {da_sua === "1" && (
         <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã lưu. Tin đang chờ duyệt lại, được duyệt thì người thuê mới thấy.</p>
+      )}
+      {da_ghim === "1" && (
+        <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã lưu vị trí trên bản đồ.</p>
       )}
       {da_sua === "2" && (
         <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã lưu. Thay đổi này không cần duyệt lại.</p>
