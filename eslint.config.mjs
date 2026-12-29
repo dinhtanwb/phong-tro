@@ -15,7 +15,7 @@ const infrastructure = {
 const config = [
   ...nextVitals,
   ...nextTs,
-  { ignores: [".next/**", "next-env.d.ts", ".netlify/**"] },
+  { ignores: [".next/**", "next-env.d.ts", ".netlify/**", ".vercel/**"] },
   {
     files: ["src/**/*.{ts,tsx}"],
     ignores: ["src/infrastructure/**"],

@@ -20,11 +20,20 @@ Cần Node.js 22 trở lên.
 ## Đưa lên mạng
 
 1. Đẩy code lên GitHub.
-2. Trên Netlify, chọn nhập dự án từ GitHub. Cấu hình build đã có trong `netlify.toml`.
-3. Thêm biến môi trường `DATABASE_URL` và `AUTH_SECRET` (tạo khóa mới, khác khóa trên máy). Không cần đưa `DATABASE_MIGRATION_URL` lên Netlify.
-   Để gửi được thư xác nhận email và đặt lại mật khẩu, thêm `APP_URL` (địa chỉ trang web), `SMTP_URL` và `MAIL_FROM`.
-   Để chủ trọ tải ảnh lên được, thêm `IMAGE_BASE_URL` và các biến `S3_*`.
-4. Deploy. Từ đó, mỗi lần đẩy code lên nhánh chính, web tự cập nhật.
+2. Trên Vercel, chọn **Add New > Project** rồi nhập dự án từ GitHub. Để nguyên các mục Build.
+3. Thêm biến môi trường trước lần deploy đầu, theo `.env.example`:
+   - Bắt buộc: `DATABASE_URL` (Transaction pooler, cổng 6543) và `AUTH_SECRET` (khác khóa trên máy). Chuyển từ nơi cũ sang thì dùng lại khóa của trang cũ.
+   - Gửi thư xác nhận email và đặt lại mật khẩu: `APP_URL` (địa chỉ trang web), `SMTP_URL` và `MAIL_FROM`.
+   - Chủ trọ tải ảnh lên: `IMAGE_BASE_URL` và các biến `S3_*`.
+   - Không đưa `DATABASE_MIGRATION_URL` lên, biến này chỉ dùng trên máy.
+4. Deploy. Lần đầu chưa biết địa chỉ trang thì sau khi deploy điền `APP_URL`, rồi bấm **Redeploy** để biến có hiệu lực.
+
+Từ đó, mỗi lần đẩy code lên nhánh chính, web tự cập nhật. Các nhánh khác có bản xem trước riêng.
+
+`vercel.json` đặt máy chủ ở Sydney (`syd1`), cùng nơi với cơ sở dữ liệu. Cơ sở dữ liệu ở vùng khác thì sửa lại cho khớp, ví dụ `sin1` cho Singapore, nếu không trang sẽ chậm.
+Gói miễn phí của Vercel chỉ dành cho mục đích cá nhân, phi thương mại.
+
+`netlify.toml` giữ lại để trang cũ trên Netlify còn chạy trong lúc chuyển. Trang mới ổn thì xóa.
 
 Khi có migration mới, chạy `npm run db:migrate` trên máy trước khi đẩy code.
 
