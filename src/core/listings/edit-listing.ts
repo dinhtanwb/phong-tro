@@ -1,10 +1,12 @@
 import { checkAccess } from "../accounts/access";
 import type { CurrentUser } from "../accounts/ports";
 import { LISTING_ROLES } from "../accounts/roles";
+import { pointOf } from "../geo";
 import { cleanDraft, type DraftValues } from "./draft";
 import { FREE } from "./fees";
 import { isOwnImage } from "./images";
-import type { NewListing, OwnListingStore, RemoveImages } from "./ports";
+import { locationOf } from "./locate";
+import type { AddressLocator, NewListing, OwnListingStore, RemoveImages } from "./ports";
 import { streetName } from "./streets";
 import { draftToListing, missingRequirements, type KnownOptions } from "./submit-draft";
 import type { ListingDetail, ListingStatus } from "./types";
@@ -55,7 +57,7 @@ export type EditListingResult = "saved" | "sent" | "sign_in" | "wrong_role" | "n
 
 /** Tin đang hiển thị hoặc đang ẩn chỉ giữ nguyên trạng thái khi không đổi gì cần duyệt, còn lại đều chờ duyệt. Tin của người khác coi như không tồn tại. */
 export async function editListing(
-  { own, removeImages }: { own: Pick<OwnListingStore, "find" | "update">; removeImages: RemoveImages },
+  { own, places, removeImages }: { own: Pick<OwnListingStore, "find" | "update">; places: AddressLocator; removeImages: RemoveImages },
   actor: Pick<CurrentUser, "id" | "role" | "emailVerified" | "phone"> | null,
   id: string,
   input: DraftValues,
@@ -71,10 +73,10 @@ export async function editListing(
   if (!listing) return "incomplete";
   // Tin cũ có thể lưu kèm chữ "Đường" ở đầu. Form bỏ chữ này, nhưng địa chỉ vẫn là một.
   const detail = { ...before.detail, street: streetName(before.detail.street) };
-  // Form không hỏi vị trí. Địa chỉ giữ nguyên thì vị trí cũ vẫn đúng, đổi địa chỉ thì phải bỏ.
+  // Form không hỏi vị trí. Địa chỉ giữ nguyên thì giữ ghim cũ (chủ trọ có thể đã chỉnh), đổi địa chỉ thì đặt lại theo địa chỉ mới.
   const isSamePlace = (["ward", "street", "houseNumber"] as const).every((field) => detail[field] === listing[field]);
-  // Nhãn đã xác minh cũng vậy: chưa ai kiểm tra phòng ở địa chỉ mới.
-  const place = isSamePlace ? { latitude: detail.latitude, longitude: detail.longitude } : { latitude: null, longitude: null, isVerified: false as const };
+  // Đổi địa chỉ cũng gỡ nhãn đã xác minh: chưa ai kiểm tra phòng ở địa chỉ mới.
+  const place = isSamePlace ? (pointOf(detail) ?? locationOf(places, listing)) : { ...locationOf(places, listing), isVerified: false as const };
   const status = (before.status === "published" || before.status === "hidden") && !needsReview(detail, listing) ? before.status : "pending";
   if (!(await own.update(actor.id, id, { ...listing, ...place }, status))) return "not_found";
   // Chỉ xóa tệp sau khi đã lưu.

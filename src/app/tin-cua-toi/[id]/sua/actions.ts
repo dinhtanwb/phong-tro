@@ -11,10 +11,10 @@ import type { DraftState, SaveRequest } from "../../dang-tin/actions";
 export async function editListingAction(id: string, _: DraftState, { values }: SaveRequest): Promise<DraftState> {
   let result;
   try {
-    const { listings, wards } = getContainer();
+    const { listings, places, wards } = getContainer();
     const amenities = (await listings.findAmenities()).map(({ code }) => code);
     result = await editListing(
-      { own: getOwnListings(), removeImages }, await getCurrentUser(), String(id), cleanDraft({ ...values }), { wards: wards.wardNames(), amenities },
+      { own: getOwnListings(), places, removeImages }, await getCurrentUser(), String(id), cleanDraft({ ...values }), { wards: wards.wardNames(), amenities },
     );
   } catch (error) {
     console.error("Sửa tin lỗi:", error instanceof Error ? error.message : "không rõ");

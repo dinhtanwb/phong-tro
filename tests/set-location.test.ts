@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import type { OwnListingStore } from "@/core/listings/ports";
+import type { AddressLocator, OwnListingStore } from "@/core/listings/ports";
 import { checkPlace, setLocation } from "@/core/listings/set-location";
 import type { ListingDetail, ListingStatus } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
@@ -11,6 +11,7 @@ const ward = "Phường Diên Hồng";
 const near = { latitude: 10.77221234, longitude: 106.65771234 };
 const setup = ({ status = "published" as ListingStatus, owned = true, saved = true } = {}) => ({
   schools,
+  places: { locate: vi.fn<AddressLocator["locate"]>(() => null) },
   own: {
     find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail: { ward } as ListingDetail } : null)),
     setLocation: vi.fn<OwnListingStore["setLocation"]>(async () => saved),
@@ -45,6 +46,14 @@ test("từ chối vị trí ngoài thành phố, xa phường đã khai hoặc k
   // Làng đại học Thủ Đức, cách Phường Diên Hồng hơn 15 km.
   expect(await setLocation(deps, landlord, "tin", { latitude: 10.8751, longitude: 106.8007 })).toBe("far_from_ward");
   expect(deps.own.setLocation).not.toHaveBeenCalled();
+});
+
+test("đường xa mọi trường trong phường vẫn ghim được quanh chỗ mà địa chỉ chỉ tới", async () => {
+  const deps = setup();
+  const remote = { latitude: 10.8751, longitude: 106.8007 };
+  deps.places.locate.mockReturnValue(remote);
+  expect(await setLocation(deps, landlord, "tin", { ...remote, latitude: 10.88 })).toBe("saved");
+  expect(await setLocation(deps, landlord, "tin", { latitude: 11.3, longitude: 106.8 })).toBe("far_from_ward");
 });
 
 test("mọi trường đều nằm trong phường của mình, phường không có trường chỉ xét khung thành phố", () => {

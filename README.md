@@ -45,7 +45,7 @@ Khi có migration mới, chạy `npm run db:migrate` trên máy trước khi đ�
 | `npm run lint` | Kiểm tra code và ranh giới vendor |
 | `npm run admin:grant -- email` | Cấp quyền admin cho một tài khoản đã xác nhận email. Admin vẫn đăng tin được như chủ trọ |
 | `npm run db:generate` | Tạo migration sau khi sửa `schema.ts` |
-| `npm run streets:sync` | Lấy lại tên đường của từng khu vực từ OpenStreetMap |
+| `npm run streets:sync` | Lấy lại tên đường, vị trí đường và số nhà của từng khu vực từ OpenStreetMap |
 | `npm run schools:sync` | Lấy lại danh sách trường ở TP.HCM từ OpenStreetMap |
 | `npm run areas:sync` | Lấy lại danh sách phường, xã hiện hành từ provinces.open-api.vn |
 | `npm run db:clear-sample` | Xóa dữ liệu mẫu, giữ dữ liệu thật |

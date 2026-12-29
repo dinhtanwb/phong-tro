@@ -1,11 +1,13 @@
 import { expect, test, vi } from "vitest";
 import { cleanDraft, EMPTY_DRAFT, type DraftValues } from "@/core/listings/draft";
 import { newImageKey } from "@/core/listings/images";
-import type { ListingDraftStore } from "@/core/listings/ports";
+import type { AddressLocator, ListingDraftStore } from "@/core/listings/ports";
 import { previewDraft } from "@/core/listings/preview-draft";
 import { draftToListing, missingRequirements, submitDraft } from "@/core/listings/submit-draft";
 
 const actor = { id: "11111111-1111-4111-8111-111111111111", role: "landlord" as const, emailVerified: true, phone: "0901234567" };
+const at = { latitude: 10.77, longitude: 106.66 };
+const places = { locate: vi.fn<AddressLocator["locate"]>(() => at) };
 const known = { wards: ["Phường A"], amenities: ["wifi"] };
 const complete = cleanDraft({
   title: "Phòng có gác gần trường", roomType: "room", areaSqm: "20", bedrooms: "3", maxOccupants: "2",
@@ -31,9 +33,20 @@ test("đổi bản nháp thành tin hoàn chỉnh", () => {
 
 test("gửi được khi tin đủ thông tin, đã xác nhận email và có số điện thoại", async () => {
   const drafts = fake();
-  expect(await submitDraft(drafts, actor, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
+  expect(await submitDraft({ drafts, places }, actor, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
   expect(drafts.submit).toHaveBeenCalledWith(actor.id, "nhap", expect.any(Function));
-  expect(await submitDraft(fake(), { ...actor, role: "admin" }, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
+  expect(await submitDraft({ drafts: fake(), places }, { ...actor, role: "admin" }, "nhap", known)).toEqual({ status: "sent", id: "tin-moi" });
+});
+
+test("tin gửi đi được đặt vị trí theo địa chỉ, không biết đường thì để trống", async () => {
+  const drafts = fake();
+  await submitDraft({ drafts, places }, actor, "nhap", known);
+  const toListing = drafts.submit.mock.lastCall![2];
+  expect(toListing(complete)).toMatchObject(at);
+  expect(places.locate).toHaveBeenLastCalledWith(expect.objectContaining({ ward: "Phường A", street: "Lý Thường Kiệt", houseNumber: "12/5" }));
+  places.locate.mockReturnValueOnce(null);
+  expect(toListing(complete)).toMatchObject({ latitude: null, longitude: null });
+  expect(toListing(EMPTY_DRAFT)).toBeNull();
 });
 
 test.each([
@@ -43,7 +56,7 @@ test.each([
   [{ ...actor, phone: null }, "not_ready"],
 ])("không gửi khi chưa đủ điều kiện %#", async (who, status) => {
   const drafts = fake();
-  expect(await submitDraft(drafts, who, "nhap", known)).toEqual({ status });
+  expect(await submitDraft({ drafts, places }, who, "nhap", known)).toEqual({ status });
   expect(drafts.submit).not.toHaveBeenCalled();
 });
 
@@ -53,8 +66,8 @@ test("nháp cũ còn vị trí ghim vẫn gửi được, vị trí để trốn
 });
 
 test("nháp thiếu thông tin hoặc không phải của mình thì không gửi", async () => {
-  expect(await submitDraft(fake({ ...complete, images: [] }), actor, "nhap", known)).toEqual({ status: "incomplete" });
-  expect(await submitDraft(fake(null), actor, "nhap", known)).toEqual({ status: "not_found" });
+  expect(await submitDraft({ drafts: fake({ ...complete, images: [] }), places }, actor, "nhap", known)).toEqual({ status: "incomplete" });
+  expect(await submitDraft({ drafts: fake(null), places }, actor, "nhap", known)).toEqual({ status: "not_found" });
 });
 
 test("nêu rõ còn thiếu điều kiện nào", () => {
@@ -63,10 +76,10 @@ test("nêu rõ còn thiếu điều kiện nào", () => {
 });
 
 test("xem trước hiện đúng tiện ích, ảnh và liên hệ", () => {
-  const deps = { images: { toPublicUrl: (key: string) => `/x/${key}` }, wards: known.wards, amenities: [{ code: "wifi", name: "Wifi" }, { code: "khac", name: "Khác" }] };
+  const deps = { places, images: { toPublicUrl: (key: string) => `/x/${key}` }, wards: known.wards, amenities: [{ code: "wifi", name: "Wifi" }, { code: "khac", name: "Khác" }] };
   const owner = { fullName: "Chị Lan", phone: "0901234567" };
   expect(previewDraft(deps, owner, "nhap", complete)).toMatchObject({
-    amenities: ["Wifi"], imageUrls: complete.images.map((key) => `/x/${key}`), contact: { status: "available", landlordName: "Chị Lan", phone: "0901234567" },
+    amenities: ["Wifi"], imageUrls: complete.images.map((key) => `/x/${key}`), contact: { status: "available", landlordName: "Chị Lan", phone: "0901234567" }, ...at,
   });
   expect(previewDraft(deps, owner, "nhap", EMPTY_DRAFT)).toBeNull();
 });

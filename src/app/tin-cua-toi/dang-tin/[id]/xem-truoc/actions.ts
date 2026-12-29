@@ -10,9 +10,9 @@ import { getCurrentUser } from "@/server/session";
 export async function submitDraftAction(id: string): Promise<string> {
   let result;
   try {
-    const { listings, wards } = getContainer();
+    const { listings, places, wards } = getContainer();
     const amenities = (await listings.findAmenities()).map(({ code }) => code);
-    result = await submitDraft(getDrafts(), await getCurrentUser(), String(id), { wards: wards.wardNames(), amenities });
+    result = await submitDraft({ drafts: getDrafts(), places }, await getCurrentUser(), String(id), { wards: wards.wardNames(), amenities });
   } catch (error) {
     console.error("Gửi duyệt lỗi:", error instanceof Error ? error.message : "không rõ");
     return "Chưa gửi được. Bạn thử lại sau ít phút.";

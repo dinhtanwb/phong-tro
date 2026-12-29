@@ -2,12 +2,13 @@ import type { CurrentUser } from "../accounts/ports";
 import { toContact } from "./contact";
 import type { DraftValues } from "./draft";
 import type { ListingDetailData } from "./get-listing-detail";
-import type { ImageUrls } from "./ports";
+import { locationOf } from "./locate";
+import type { AddressLocator, ImageUrls } from "./ports";
 import { draftToListing } from "./submit-draft";
 
 /** Dữ liệu để hiện bản nháp y như trang chi tiết thật. null nếu bản nháp chưa đủ thông tin. */
 export function previewDraft(
-  { images, wards, amenities }: { images: ImageUrls; wards: readonly string[]; amenities: readonly { code: string; name: string }[] },
+  { images, places, wards, amenities }: { images: ImageUrls; places: AddressLocator; wards: readonly string[]; amenities: readonly { code: string; name: string }[] },
   owner: Pick<CurrentUser, "fullName" | "phone">,
   id: string,
   values: DraftValues,
@@ -18,6 +19,7 @@ export function previewDraft(
   const { imageKeys, amenityCodes, ...rest } = listing;
   return {
     ...rest,
+    ...locationOf(places, listing),
     id,
     isVerified: false,
     createdAt: now,

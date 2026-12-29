@@ -50,3 +50,14 @@ export async function loadStreets(): Promise<StreetLine[]> {
     return name ? [{ name, line: geometry }] : [];
   });
 }
+
+export type House = { number: string; street: string; lat: number; lon: number };
+
+/** Mọi số nhà có tên đường ở TP.HCM. */
+export async function loadHouses(): Promise<House[]> {
+  const found = await query('area["name"="Thành phố Hồ Chí Minh"][admin_level=4]->.city;nwr["addr:housenumber"]["addr:street"](area.city);out tags center;');
+  return found.flatMap(({ tags = {}, lat, lon, center }) => {
+    const at = center ?? (lat !== undefined && lon !== undefined ? { lat, lon } : null);
+    return at ? [{ number: tags["addr:housenumber"]!, street: tags["addr:street"]!, ...at }] : [];
+  });
+}

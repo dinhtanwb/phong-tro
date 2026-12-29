@@ -41,6 +41,12 @@ export interface StreetDirectory {
   inWard(ward: string): string[];
 }
 
+/** Tìm vị trí gần đúng của một địa chỉ. */
+export interface AddressLocator {
+  /** Đúng số nhà thì sát chỗ, không thì là chỗ gần đó trên cùng đường, trong cùng phường. null nếu không biết đường này. */
+  locate(address: { ward: string; street: string; houseNumber: string }): Point | null;
+}
+
 /** Nơi chứa ảnh chủ trọ tải lên. */
 export interface ImageStorage {
   put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;

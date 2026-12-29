@@ -16,14 +16,16 @@ export default async function LocationPage({ params }: PageProps<"/tin-cua-toi/[
   const found = await getOwnListings().find(user.id, id);
   if (!found || !isLocatable(found.status)) notFound();
   const { title, houseNumber, street, ward } = found.detail;
+  const saved = pointOf(found.detail);
+  const suggested = saved ? null : getContainer().places.locate(found.detail);
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
       <Link href="/tin-cua-toi" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Về Tin của tôi</Link>
       <h1 className="text-2xl font-bold">Ghim vị trí</h1>
       <p className="mt-2 break-words font-medium">{title}</p>
       <p className="break-words text-muted">{[houseNumber, street].filter(Boolean).join(" ")}, {ward}</p>
-      <p className="mt-3">Bấm vào chỗ có phòng trên bản đồ. Ghim xong, người thuê thấy phòng trên bản đồ và tìm được theo trường gần đó. Tin không phải duyệt lại.</p>
-      <LocationForm id={id} initial={pointOf(found.detail)} center={areaInfo(getContainer(), ward)?.center ?? null} />
+      <p className="mt-3">{saved || suggested ? "Ghim được đặt sẵn theo địa chỉ nên có thể lệch. Bạn kiểm tra, chỉnh lại cho đúng rồi bấm Lưu vị trí." : "Không tìm thấy đường này trên bản đồ. Bạn bấm vào chỗ có phòng để đặt ghim."} Tin không phải duyệt lại.</p>
+      <LocationForm id={id} initial={saved ?? suggested} center={areaInfo(getContainer(), ward)?.center ?? null} />
     </main>
   );
 }

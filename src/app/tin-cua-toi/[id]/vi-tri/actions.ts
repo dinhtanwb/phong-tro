@@ -12,7 +12,8 @@ export async function setLocationAction(id: string, point: Point): Promise<strin
   try {
     // Dữ liệu từ trình duyệt có thể bị sửa, nên ép về số rồi mới kiểm tra.
     const place = { latitude: Number(point?.latitude), longitude: Number(point?.longitude) };
-    result = await setLocation({ own: getOwnListings(), schools: getContainer().schools }, await getCurrentUser(), String(id), place);
+    const { places, schools } = getContainer();
+    result = await setLocation({ own: getOwnListings(), places, schools }, await getCurrentUser(), String(id), place);
   } catch (error) {
     console.error("Ghim vị trí lỗi:", error instanceof Error ? error.message : "không rõ");
     return "Chưa lưu được. Bạn thử lại sau ít phút.";

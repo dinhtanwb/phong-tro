@@ -167,7 +167,7 @@
 - [ ] **S3-22** Tìm tin theo tiêu đề hoặc chủ trọ +
 - [ ] **S3-23** Cảnh báo giá bất thường +
 - [ ] **S3-24** Nhật ký thao tác của admin +
-- [x] **S3-37** Chủ trọ ghim vị trí trên bản đồ sau khi tin được duyệt
+- [x] **S3-37** Bản đồ tự ghim theo địa chỉ khi đăng tin, chủ trọ chỉnh lại sau khi tin được duyệt
 
 ### MR 3.3: Xử lý vi phạm (12 func)
 

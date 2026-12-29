@@ -66,7 +66,8 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 ### Epic 4: Chủ trọ
 - **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ.
-  - Chưa hỏi vị trí trên bản đồ. Chủ trọ tự ghim sau khi tin được duyệt, trước đó trang chi tiết ghi rõ là chưa có. Ghim phải gần phường đã khai, và không làm tin phải duyệt lại.
+  - Không hỏi vị trí khi đăng tin. Bản đồ tự đặt ghim theo số nhà, tên đường và phường đã chọn; không có số nhà trong dữ liệu thì đặt ở chỗ gần đó trên cùng đường. Trang chi tiết ghi rõ là ghim có thể lệch.
+  - Tin được duyệt xong, chủ trọ chỉnh ghim được, hoặc tự ghim nếu bản đồ không có tên đường đó. Đổi địa chỉ thì ghim được đặt lại. Ghim phải gần phường đã khai, và không làm tin phải duyệt lại.
   - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
   - Tin mới ở trạng thái "Chờ duyệt".
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
@@ -118,7 +119,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 - 600 phòng mẫu, 40 chủ trọ, đặt quanh các trường có thật **[Giả định]**.
 - Phạm vi: toàn bộ TP.HCM hiện nay, gồm cả Bình Dương và Bà Rịa - Vũng Tàu cũ. Bộ lọc có đủ 168 phường, xã, đặc khu, lấy từ provinces.open-api.vn bằng `npm run areas:sync`.
-- Danh sách trường từ mầm non tới đại học lấy từ OpenStreetMap (giấy phép ODbL, phải ghi nguồn) bằng `npm run schools:sync`, lưu trong dự án, không nằm trong cơ sở dữ liệu. Tên đường của từng khu vực cũng vậy, lấy bằng `npm run streets:sync`.
+- Danh sách trường từ mầm non tới đại học lấy từ OpenStreetMap (giấy phép ODbL, phải ghi nguồn) bằng `npm run schools:sync`, lưu trong dự án, không nằm trong cơ sở dữ liệu. Tên đường, vị trí đường và số nhà của từng khu vực cũng vậy, lấy bằng `npm run streets:sync`.
 - Phòng mẫu tập trung quanh 8 trường, không rải đều, để tìm ở khu vực nào cũng có đủ kết quả.
 - Tên và số điện thoại là giả; nút liên hệ không được gọi tới người thật.
 - Không sao chép tin hoặc ảnh từ web khác. Dùng ảnh tự chụp hoặc ảnh có giấy phép.

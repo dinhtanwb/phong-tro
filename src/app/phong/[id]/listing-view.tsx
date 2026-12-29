@@ -70,6 +70,9 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
         {point ? (
           <>
             <LocationMap title={listing.title} {...point} />
+            <p className="mt-2 max-w-prose text-sm text-muted">
+              {isPreview ? "Bản đồ tự đặt ghim theo địa chỉ bạn ghi, có thể lệch. Tin được duyệt xong, bạn chỉnh được ở trang Tin của tôi." : "Ghim trên bản đồ có thể lệch. Bạn hỏi chủ trọ chỗ chính xác trước khi đến xem."}
+            </p>
             <a
               href={directionsUrl(point)} target="_blank" rel="noreferrer"
               className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
@@ -80,7 +83,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
           </>
         ) : (
           <p className="text-muted">
-            {isPreview ? "Chưa có vị trí trên bản đồ. Tin được duyệt xong thì chủ trọ ghim được ở trang Tin của tôi." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
+            {isPreview ? "Không tìm thấy đường này trên bản đồ. Tin được duyệt xong, bạn tự ghim được ở trang Tin của tôi." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
           </p>
         )}
       </Section>
