@@ -1,4 +1,5 @@
 import type { Point } from "../geo";
+import type { RentGroup } from "./check-rent";
 import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
@@ -111,6 +112,8 @@ export interface ReviewStore {
   findPending(id: string): Promise<ListingDetail | null>;
   /** Bản trước khi chủ trọ sửa. null nếu tin gửi lần đầu hoặc không còn chờ duyệt. */
   findPrevious(id: string): Promise<PreviousVersion | null>;
+  /** Giá thuê ở giữa của các tin đang hiển thị cùng loại phòng, trong khoảng diện tích, gồm cả phòng minh họa. */
+  comparableRents(query: { exceptId: string; roomType: RoomType; ward: string; minArea: number; maxArea: number }): Promise<{ ward: RentGroup; city: RentGroup }>;
   /** Cho tin hiển thị. `seen` là updatedAt của bản admin đã xem. Trả về false nếu tin không còn chờ duyệt hoặc đã được sửa sau đó. */
   approve(id: string, seen: Date): Promise<boolean>;
   /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */

@@ -650,6 +650,22 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await reviews.find("sai-dinh-dang")).toBeNull();
     });
 
+    test("giá các tin tương tự: đúng loại phòng, diện tích, chỉ tin đang hiển thị, không gồm chính tin đó", async () => {
+      const reviews = createReviewStore(db);
+      const id = await add(an, "So giá");
+      const { ward, city } = await reviews.comparableRents({ exceptId: id, roomType: "room", ward: "Phường Diên Hồng", minArea: 14, maxArea: 26 });
+      const rows = (await db.select().from(listings)).filter((row) => row.status === "published" && row.roomType === "room" && row.id !== id && row.areaSqm >= 14 && row.areaSqm <= 26);
+      const expected = (items: typeof rows) => {
+        const rents = items.map(({ monthlyRent }) => monthlyRent).toSorted((a, b) => a - b);
+        const middle = (rents.length - 1) / 2;
+        return { total: rents.length, samples: items.filter(({ isSample }) => isSample).length, median: (rents[Math.floor(middle)]! + rents[Math.ceil(middle)]!) / 2 };
+      };
+      expect(city).toEqual(expected(rows));
+      expect(ward).toEqual(expected(rows.filter((row) => row.ward === "Phường Diên Hồng")));
+      expect(city.total).toBeGreaterThan(ward.total);
+      expect((await reviews.comparableRents({ exceptId: id, roomType: "room", ward: "Phường không có", minArea: 14, maxArea: 26 })).ward).toEqual({ total: 0, samples: 0, median: 0 });
+    });
+
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
       const id = await add(an, "Sắp xóa");
       await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));

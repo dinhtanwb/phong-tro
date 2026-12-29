@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, sql } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, ne, sql, type SQL } from "drizzle-orm";
 import type { ReviewStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
@@ -65,6 +65,19 @@ export function createReviewStore(db: Database): ReviewStore {
         .innerJoin(listings, eq(listings.id, listingPreviousVersions.listingId))
         .where(and(eq(listings.id, id), isWaiting));
       return row ?? null;
+    },
+
+    async comparableRents({ exceptId, roomType, ward, minArea, maxArea }) {
+      const group = (condition: SQL) => ({
+        total: sql<number>`count(*) filter (where ${condition})`.mapWith(Number),
+        samples: sql<number>`count(*) filter (where ${condition} and ${listings.isSample})`.mapWith(Number),
+        median: sql<number>`coalesce(percentile_cont(0.5) within group (order by ${listings.monthlyRent}) filter (where ${condition}), 0)`.mapWith(Number),
+      });
+      const [row] = await db
+        .select({ ward: group(eq(listings.ward, ward)), city: group(sql`true`) })
+        .from(listings)
+        .where(and(eq(listings.status, "published"), eq(listings.roomType, roomType), ne(listings.id, exceptId), between(listings.areaSqm, minArea, maxArea)));
+      return row!;
     },
 
     approve: (id, seen) => decide(id, seen, { status: "published" }),

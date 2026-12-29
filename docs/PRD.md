@@ -78,6 +78,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.
   - Tin sửa rồi gửi lại thì hiện rõ những chỗ đã đổi so với bản trước, kèm lý do từ chối lần trước nếu có.
   - Tìm tin ở mọi trạng thái theo tiêu đề, tên hoặc số điện thoại chủ trọ, gõ không dấu cũng được.
+  - Cảnh báo khi giá thuê thấp hơn một nửa hoặc cao hơn gấp đôi giá ở giữa của các phòng cùng loại, diện tích gần bằng. Chỉ để chú ý, không chặn duyệt.
 - **5.2** Gắn hoặc gỡ nhãn "Đã xác minh".
   - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
   - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
