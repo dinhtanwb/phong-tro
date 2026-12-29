@@ -7,6 +7,7 @@ import type { ListingStatus } from "@/core/listings/types";
 import { getContainer, getOwnListings } from "@/server/container";
 import { listingStatusLabels } from "../../labels";
 import { ListingView } from "../../phong/[id]/listing-view";
+import { PostingRulesLink } from "../../posting-rules-link";
 import { requirePage } from "../../require-page";
 import { RejectionReason } from "../rejection-reason";
 
@@ -34,6 +35,7 @@ export default async function OwnListingPage({ params }: PageProps<"/tin-cua-toi
         <p className="text-muted">{statusNotes[found.status]}</p>
         <RejectionReason reason={found.rejectionReason} />
         <RejectionReason reason={found.blockedReason} title="Lý do ẩn tin" />
+        {(found.rejectionReason || found.blockedReason) && <PostingRulesLink />}
         {isEditable(found.status) && (
           <Link href={`/tin-cua-toi/${id}/sua`} className="mt-3 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Sửa tin</Link>
         )}

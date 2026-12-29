@@ -81,6 +81,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tin được duyệt xong, chủ trọ chỉnh ghim được, hoặc tự ghim nếu bản đồ không có tên đường đó. Đổi địa chỉ thì ghim được đặt lại. Ghim phải gần phường đã khai, và không làm tin phải duyệt lại.
   - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
   - Tin mới ở trạng thái "Chờ duyệt".
+  - Trang "Quy định đăng tin" ai cũng xem được, có link ở form đăng tin, trang xem trước, tin bị từ chối hoặc bị ẩn, và form báo cáo.
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
   - Chủ trọ chỉ sửa được tin của mình.
   - Sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy thì tin phải duyệt lại. Sửa chỗ khác thì tin vẫn hiển thị.
