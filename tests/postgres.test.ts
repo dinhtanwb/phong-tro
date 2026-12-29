@@ -733,6 +733,13 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await favorites.add(binh, await add(an, "Lưu ba"), 2)).toBe("too_many");
       expect(await favorites.add(binh, first, 2)).toBe("saved");
       expect(await favorites.listIds(binh)).toHaveLength(2);
+      // An bỏ lưu thì danh sách của Bình không đổi.
+      await favorites.remove(an, first);
+      await favorites.remove(binh, "sai-dinh-dang");
+      expect(await favorites.listIds(binh)).toEqual([second, first]);
+      await favorites.remove(binh, first);
+      await favorites.remove(binh, first);
+      expect(await favorites.listIds(binh)).toEqual([second]);
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

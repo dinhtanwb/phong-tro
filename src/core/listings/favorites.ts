@@ -10,3 +10,10 @@ type Actor = Pick<CurrentUser, "id"> | null;
 export async function saveListing(favorites: Pick<FavoriteStore, "add">, actor: Actor, id: string): Promise<"saved" | "not_found" | "too_many" | "sign_in"> {
   return actor ? favorites.add(actor.id, id, MAX_FAVORITES) : "sign_in";
 }
+
+/** Bỏ lưu tin không còn trong danh sách cũng coi là xong, vì kết quả người dùng muốn đã đạt được. */
+export async function unsaveListing(favorites: Pick<FavoriteStore, "remove">, actor: Actor, id: string): Promise<"removed" | "sign_in"> {
+  if (!actor) return "sign_in";
+  await favorites.remove(actor.id, id);
+  return "removed";
+}

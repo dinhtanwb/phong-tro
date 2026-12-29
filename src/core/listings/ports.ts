@@ -134,6 +134,8 @@ export interface FavoriteStore {
   listIds(profileId: string): Promise<string[]>;
   /** Chỉ lưu được tin đang hiển thị. Lưu lại tin đã lưu thì không đổi gì. "too_many" khi đã có `max` tin. */
   add(profileId: string, listingId: string, max: number): Promise<"saved" | "not_found" | "too_many">;
+  /** Không báo lỗi nếu tin không có trong danh sách. */
+  remove(profileId: string, listingId: string): Promise<void>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

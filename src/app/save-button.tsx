@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { saveListingAction } from "./save-actions";
+import { saveListingAction, unsaveListingAction } from "./save-actions";
 import { markSaved, useIsSaved } from "./saved";
 
 /** `compact`: chỉ có hình trái tim, đặt trên ảnh của thẻ phòng. */
@@ -12,12 +12,11 @@ export function SaveButton({ id, title, compact = false }: { id: string; title: 
   const [error, setError] = useState("");
   const [isPending, startTransition] = useTransition();
 
-  function save() {
-    if (isSaved) return;
+  function toggle() {
     setError("");
     startTransition(async () => {
-      const result = await saveListingAction(id).catch(() => ({ error: "Chưa lưu được. Bạn kiểm tra mạng rồi thử lại." }));
-      if (result === "done") markSaved(id, true);
+      const result = await (isSaved ? unsaveListingAction : saveListingAction)(id).catch(() => ({ error: "Chưa thực hiện được. Bạn kiểm tra mạng rồi thử lại." }));
+      if (result === "done") markSaved(id, !isSaved);
       else if (result === "sign_in") router.push(`/dang-nhap?tiep=${encodeURIComponent(window.location.pathname + window.location.search)}`);
       else setError(result.error);
     });
@@ -25,13 +24,13 @@ export function SaveButton({ id, title, compact = false }: { id: string; title: 
 
   const button = (
     <button
-      type="button" onClick={save} disabled={isPending} aria-pressed={isSaved} aria-label={`Lưu tin ${title}`}
+      type="button" onClick={toggle} disabled={isPending} aria-pressed={isSaved} aria-label={`Lưu tin ${title}`}
       className={compact
         ? "grid size-12 cursor-pointer place-items-center rounded-full bg-white/90 shadow disabled:opacity-60"
         : "inline-flex h-11 cursor-pointer items-center gap-2 rounded-lg border border-line bg-white px-4 font-semibold text-brand hover:border-brand disabled:opacity-60"}
     >
       <Heart isFilled={isSaved} />
-      {!compact && (isSaved ? "Đã lưu" : "Lưu tin")}
+      {!compact && (isSaved ? "Đã lưu, bấm để bỏ" : "Lưu tin")}
     </button>
   );
   // Thẻ phòng có lớp liên kết phủ kín, nên nút phải nằm trên lớp đó.

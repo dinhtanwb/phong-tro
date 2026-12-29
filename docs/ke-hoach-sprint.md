@@ -141,7 +141,7 @@
 ### MR 3.1: Người thuê (12 func)
 
 - [x] **S3-01** Lưu tin yêu thích
-- [ ] **S3-02** Bỏ lưu tin
+- [x] **S3-02** Bỏ lưu tin
 - [ ] **S3-03** Trang tin đã lưu
 - [ ] **S3-04** Báo tin đã lưu đổi giá hoặc hết phòng +
 - [ ] **S3-05** So sánh 2-3 phòng cạnh nhau +

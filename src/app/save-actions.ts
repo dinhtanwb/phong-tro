@@ -1,6 +1,6 @@
 "use server";
 
-import { MAX_FAVORITES, saveListing } from "@/core/listings/favorites";
+import { MAX_FAVORITES, saveListing, unsaveListing } from "@/core/listings/favorites";
 import { getFavorites } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 
@@ -19,5 +19,14 @@ export async function saveListingAction(id: string): Promise<SaveResult> {
   } catch (error) {
     console.error("Lưu tin lỗi:", error instanceof Error ? error.message : "không rõ");
     return { error: "Chưa lưu được. Bạn thử lại sau ít phút." };
+  }
+}
+
+export async function unsaveListingAction(id: string): Promise<SaveResult> {
+  try {
+    return (await unsaveListing(getFavorites(), await getCurrentUser(), String(id))) === "removed" ? "done" : "sign_in";
+  } catch (error) {
+    console.error("Bỏ lưu tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    return { error: "Chưa bỏ lưu được. Bạn thử lại sau ít phút." };
   }
 }

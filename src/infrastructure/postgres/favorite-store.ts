@@ -22,5 +22,10 @@ export function createFavoriteStore(db: Database): FavoriteStore {
       await db.insert(favorites).values({ profileId, listingId }).onConflictDoNothing();
       return "saved";
     },
+
+    async remove(profileId, listingId) {
+      if (!isUuid(listingId)) return;
+      await db.delete(favorites).where(and(eq(favorites.profileId, profileId), eq(favorites.listingId, listingId)));
+    },
   };
 }
