@@ -11,7 +11,7 @@ export const MAX_REPORT_DETAILS_LENGTH = 1000;
 /** Chặn một người gửi hàng loạt báo cáo để phá. */
 const REPORT_RULE: RateRule = { max: 10, minutes: 60 };
 
-export type ReportResult = "sent" | "reason_required" | "details_required" | "own_listing" | "not_found" | "too_many" | "sign_in";
+export type ReportResult = "sent" | "reason_required" | "details_required" | "own_listing" | "duplicate" | "not_found" | "too_many" | "sign_in";
 
 /** Phải đăng nhập, để hạn chế báo cáo giả và báo lại được kết quả. Chỉ báo cáo được tin thật đang hiển thị của người khác. */
 export async function reportListing(

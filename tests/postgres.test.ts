@@ -816,6 +816,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await store.add(an, id, report)).toBe("own_listing");
       for (const other of [hidden, sample!.id, "sai-dinh-dang"]) expect(await store.add(binh, other, report)).toBe("not_found");
       expect(await db.$count(reports)).toBe(0);
+      expect((await Promise.all([store.add(binh, id, report), store.add(binh, id, { ...report, reason: "fake_photos" })])).toSorted()).toEqual(["duplicate", "sent"]);
+      await db.delete(reports);
+      // Người khác vẫn báo cáo được. Báo cáo cũ xử lý xong thì báo cáo lại được.
+      const [third] = await db.insert(profiles).values({ fullName: "Người khác" }).returning();
+      expect(await store.add(third!.id, id, report)).toBe("sent");
+      await db.update(reports).set({ status: "dismissed" });
+      expect(await store.add(third!.id, id, report)).toBe("sent");
+      await db.delete(reports);
       expect(await store.add(binh, id, report)).toBe("sent");
       await own.remove(an, id);
       expect(await db.select().from(reports)).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo", reporterId: binh, reason: "scam", details: "Đòi cọc trước", status: "open" }]);

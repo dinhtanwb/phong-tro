@@ -149,7 +149,7 @@
 - [x] **S3-07** Lưu bộ lọc hay dùng +
 - [x] **S3-08** Báo cáo tin theo lý do
 - [x] **S3-09** Viết thêm mô tả khi báo cáo
-- [ ] **S3-10** Chặn báo cáo trùng +
+- [x] **S3-10** Chặn báo cáo trùng +
 - [ ] **S3-11** Xem kết quả báo cáo đã gửi +
 - [ ] **S3-12** Lưu ý tránh lừa tiền cọc ở trang chi tiết +
 

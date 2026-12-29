@@ -261,7 +261,11 @@ export const reports = app.table(
     status: reportStatus("status").notNull().default("open"),
     createdAt: timestamps.createdAt,
   },
-  (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
+  (t) => [
+    index("reports_status_idx").on(t.status, t.createdAt),
+    // Mỗi người chỉ có một báo cáo đang chờ cho mỗi tin. Xử lý xong thì báo cáo lại được.
+    uniqueIndex("reports_one_open_idx").on(t.reporterId, t.listingId).where(sql`${t.status} = 'open'`),
+  ],
 );
 
 /** Nhật ký thao tác của admin, chỉ ghi thêm. Xóa tin hoặc xóa tài khoản admin thì dòng nhật ký vẫn còn. */

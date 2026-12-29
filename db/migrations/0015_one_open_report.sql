@@ -1,0 +1,1 @@
+CREATE UNIQUE INDEX "reports_one_open_idx" ON "app"."reports" USING btree ("reporter_id","listing_id") WHERE "app"."reports"."status" = 'open';

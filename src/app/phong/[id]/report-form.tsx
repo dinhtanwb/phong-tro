@@ -11,6 +11,7 @@ const errorTexts: Record<Exclude<ReportResult, "sent" | "sign_in"> | "failed", s
   reason_required: "Bạn chọn một lý do.",
   details_required: "Bạn viết rõ vấn đề của tin này.",
   own_listing: "Đây là tin của bạn nên không báo cáo được.",
+  duplicate: "Bạn đã báo cáo tin này, người quản trị đang xem xét.",
   not_found: "Tin này không còn hiển thị.",
   too_many: "Bạn vừa gửi nhiều báo cáo. Bạn thử lại sau một giờ.",
   failed: "Chưa gửi được. Bạn thử lại sau ít phút.",
