@@ -73,6 +73,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Trang "Báo cáo đã gửi" cho người gửi xem báo cáo đang chờ, đã xử lý hay không thấy vi phạm.
   - Xóa tin không làm mất báo cáo.
 - **3.6** Lưu bộ lọc hay dùng (cần đăng nhập), tối đa 20. Trang "Bộ lọc đã lưu" hiện số phòng đang khớp với từng bộ lọc.
+- **3.7** Lưu ý tránh lừa tiền cọc, đặt ngay dưới nút liên hệ ở trang chi tiết.
 
 ### Epic 4: Chủ trọ
 - **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ.

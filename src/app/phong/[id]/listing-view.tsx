@@ -6,6 +6,7 @@ import { getNearbySchools } from "@/core/listings/get-nearby-schools";
 import { getContainer } from "@/server/container";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
+import { DepositTips } from "./deposit-tips";
 import { Gallery } from "./gallery";
 import { ShareButton } from "./share-button";
 import { VerifiedNote } from "./verified-note";
@@ -46,6 +47,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
           <ShareButton title={listing.title} />
         </div>
       )}
+      {!isPreview && <DepositTips />}
 
       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {facts.map(([label, value]) => (

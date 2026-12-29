@@ -151,7 +151,7 @@
 - [x] **S3-09** Viết thêm mô tả khi báo cáo
 - [x] **S3-10** Chặn báo cáo trùng +
 - [x] **S3-11** Xem kết quả báo cáo đã gửi +
-- [ ] **S3-12** Lưu ý tránh lừa tiền cọc ở trang chi tiết +
+- [x] **S3-12** Lưu ý tránh lừa tiền cọc ở trang chi tiết +
 
 ### MR 3.2: Admin duyệt tin (13 func)
 
