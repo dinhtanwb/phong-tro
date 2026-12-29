@@ -33,7 +33,7 @@ test("menu chỉ hiện trang mà vai trò đó vào được", () => {
   expect(hrefs("landlord")).toContain("/tin-cua-toi");
   expect(hrefs("renter")).not.toContain("/tin-cua-toi");
   expect(hrefs("admin")).toContain("/tin-cua-toi");
-  for (const page of ["/tong-quan", "/duyet-tin", "/xu-ly-bao-cao", "/quan-ly-tin", "/nguoi-dung", "/nhat-ky"]) {
+  for (const page of ["/tong-quan", "/duyet-tin", "/xu-ly-bao-cao", "/quan-ly-tin", "/nguoi-dung", "/thong-ke", "/nhat-ky"]) {
     expect(hrefs("admin")).toContain(page);
     expect([...hrefs("landlord"), ...hrefs("renter")]).not.toContain(page);
   }

@@ -105,6 +105,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **5.5** Danh sách người dùng: tìm theo tên, email hoặc số điện thoại, lọc theo vai trò.
   - Khóa tài khoản vi phạm phải ghi lý do. Người bị khóa bị đăng xuất khỏi mọi thiết bị, đăng nhập lại thì thấy lý do, và tin của họ không hiện với người thuê. Không khóa được admin.
   - Mở khóa thì đăng nhập lại được, tin về như trước khi khóa.
+- **5.6** Thống kê 12 tuần gần nhất: tin gửi, lần duyệt, từ chối, ẩn tin, báo cáo. Tuần tính từ thứ hai theo giờ Việt Nam.
 
 ## 5. Dữ liệu chính
 

@@ -9,7 +9,7 @@ import type { ListingFilters } from "./listing-filters";
 import type { ReceivedReport, ReportReason, ReportStatus, SentReport } from "./reports";
 import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
-import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
+import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School, WeekStats } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -105,6 +105,8 @@ export interface ViewCounter {
 /** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. Thao tác nào đổi được tin thì cũng ghi vào nhật ký, tên người làm là `adminId`. */
 export interface ReviewStore {
   overview(): Promise<AdminOverview>;
+  /** Tuần chứa `now` và các tuần trước đó, mới nhất trước, đủ `weeks` dòng kể cả tuần không có gì. */
+  weeklyStats(query: { weeks: number; now: Date }): Promise<WeekStats[]>;
   /**
    * Tin ở mọi trạng thái, mới nhất trước. Mọi từ trong `text` phải có trong tiêu đề, tên hoặc số điện thoại chủ trọ;
    * không phân biệt dấu và chữ hoa. Chuỗi trống thì trả về mọi tin. Có `status` thì chỉ lấy tin ở trạng thái đó. `total` là số tin khớp, kể cả phần vượt `limit`.

@@ -29,7 +29,7 @@ import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, adminActions, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -1014,6 +1014,26 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await repository.findPublishedByIds([an2.listing, other.listing])).map(({ id }) => id)).toEqual([an2.listing]);
       expect((await members.search({ text: "", id: an2.id, limit: 1 })).items).toMatchObject([{ lockedAt: null, lockReason: null }]);
       expect((await createReviewStore(db).listActions({ limit: 1 }))[0]).toMatchObject({ action: "unlock", memberId: an2.id });
+    });
+
+    test("thống kê theo tuần: tuần từ thứ hai theo giờ Việt Nam, đủ cả tuần trống, không gồm dữ liệu mẫu", async () => {
+      const reviews = createReviewStore(db);
+      // 9/3/2026 là thứ hai. 17:00 giờ UTC chủ nhật là 0 giờ thứ hai ở Việt Nam.
+      const [sunday, monday, now] = [new Date("2026-03-08T16:59:59Z"), new Date("2026-03-08T17:00:00Z"), new Date("2026-03-11T05:00:00Z")];
+      const [first, second] = [await add("Chủ nhật"), await add("Thứ hai")];
+      await db.update(listings).set({ createdAt: sunday }).where(eq(listings.id, first));
+      await db.update(listings).set({ createdAt: monday }).where(eq(listings.id, second));
+      await db.update(listings).set({ createdAt: monday }).where(and(eq(listings.isSample, true), eq(listings.status, "rented")));
+      await store.add(binh, first, scam);
+      await store.add(chi, first, scam);
+      await db.update(reports).set({ createdAt: monday });
+      const log = (action: "approve" | "reject" | "block" | "verify", createdAt: Date) => ({ adminId: admin, action, listingTitle: "Tin", createdAt });
+      await db.insert(adminActions).values([log("approve", sunday), log("approve", monday), log("approve", monday), log("reject", sunday), log("block", monday), log("verify", monday)]);
+      expect(await reviews.weeklyStats({ weeks: 3, now })).toEqual([
+        { monday: "2026-03-09", submitted: 1, approved: 2, rejected: 0, blocked: 1, reported: 2 },
+        { monday: "2026-03-02", submitted: 1, approved: 1, rejected: 1, blocked: 0, reported: 0 },
+        { monday: "2026-02-23", submitted: 0, approved: 0, rejected: 0, blocked: 0, reported: 0 },
+      ]);
     });
 
     test("thư báo chủ trọ: đúng chủ tin, không gửi khi chưa xác nhận email, đang bị khóa hoặc là tin mẫu", async () => {

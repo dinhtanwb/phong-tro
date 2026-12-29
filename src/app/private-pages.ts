@@ -12,6 +12,7 @@ export const PRIVATE_PAGES = {
   "/xu-ly-bao-cao": { label: "Xử lý báo cáo", roles: ["admin"] },
   "/quan-ly-tin": { label: "Quản lý tin", roles: ["admin"] },
   "/nguoi-dung": { label: "Người dùng", roles: ["admin"] },
+  "/thong-ke": { label: "Thống kê theo tuần", roles: ["admin"] },
   "/nhat-ky": { label: "Nhật ký admin", roles: ["admin"] },
 } as const satisfies Record<string, { label: string; roles: readonly UserRole[] }>;
 

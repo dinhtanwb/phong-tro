@@ -1,13 +1,13 @@
-import { and, asc, between, count, desc, eq, inArray, isNull, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, inArray, isNull, ne, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import type { UserRole } from "../../core/accounts/roles";
 import type { AdminAction } from "../../core/listings/admin-log";
 import { BLOCKABLE_STATUSES } from "../../core/listings/block-listing";
 import type { ReviewStore } from "../../core/listings/ports";
-import type { ListingStatus } from "../../core/listings/types";
+import type { ListingStatus, WeekStats } from "../../core/listings/types";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
-import { adminActions, listingImages, listingPreviousVersions, listings, profiles } from "./schema";
+import { adminActions, listingImages, listingPreviousVersions, listings, profiles, reports } from "./schema";
 import { matchesWords } from "./search-text";
 import { isUuid } from "./uuid";
 
@@ -68,6 +68,23 @@ export function createReviewStore(db: Database): ReviewStore {
         byStatus: { pending: inStatus("pending"), published: inStatus("published"), rejected: inStatus("rejected"), rented: inStatus("rented"), hidden: inStatus("hidden"), blocked: inStatus("blocked") },
         waitingSince, published, people: { renters: inRole("renter"), landlords: inRole("landlord") },
       };
+    },
+
+    async weeklyStats({ weeks, now }) {
+      const zone = sql.raw("'Asia/Ho_Chi_Minh'");
+      const inWeek = (column: SQLWrapper) => sql`${column} >= monday at time zone ${zone} and ${column} < (monday + interval '1 week') at time zone ${zone}`;
+      const actions = (action: AdminAction) => sql`(select count(*)::int from ${adminActions} where ${adminActions.action} = ${action} and ${inWeek(adminActions.createdAt)})`;
+      const rows = await db.execute<WeekStats>(sql`
+        select to_char(monday, 'YYYY-MM-DD') as monday,
+          (select count(*)::int from ${listings} where ${isReal} and ${inWeek(listings.createdAt)}) as submitted,
+          ${actions("approve")} as approved, ${actions("reject")} as rejected, ${actions("block")} as blocked,
+          (select count(*)::int from ${reports} where ${inWeek(reports.createdAt)}) as reported
+        from (
+          select date_trunc('week', ${now.toISOString()}::timestamptz at time zone ${zone}) - week * interval '1 week' as monday
+          from generate_series(0, ${weeks}::int - 1) as week
+        ) as calendar
+        order by calendar.monday desc`);
+      return [...rows];
     },
 
     async search({ text, status, limit }) {

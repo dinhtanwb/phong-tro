@@ -72,6 +72,20 @@ export type AdminOverview = {
   people: { renters: number; landlords: number };
 };
 
+/** Số việc trong một tuần, tính từ thứ hai theo giờ Việt Nam. */
+export type WeekStats = {
+  /** Ngày thứ hai, dạng 2026-03-09. */
+  monday: string;
+  /** Tin gửi lần đầu trong tuần, không tính tin đã xóa. */
+  submitted: number;
+  /** Số lần duyệt, từ chối, ẩn tin. */
+  approved: number;
+  rejected: number;
+  blocked: number;
+  /** Báo cáo người dùng gửi. */
+  reported: number;
+};
+
 export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;
   /** Số nhà, hẻm. Trống nếu chủ trọ không ghi. */

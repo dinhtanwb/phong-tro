@@ -42,6 +42,8 @@ export default async function OverviewPage() {
         </p>
       )}
 
+      <Link href="/thong-ke" className={linkStyle}>Xem thống kê theo tuần</Link>
+
       <h2 className="mt-8 text-lg font-bold">Người dùng</h2>
       <dl className="mt-2 divide-y divide-line border-y border-line">
         {([["Người thuê", people.renters], ["Chủ trọ", people.landlords]] as const).map(([label, total]) => (

@@ -182,7 +182,7 @@
 - [x] **S3-33** Email báo kết quả duyệt +
 - [x] **S3-34** Email báo tin bị ẩn +
 - [x] **S3-35** Trang quy định đăng tin +
-- [ ] **S3-36** Thống kê tin và báo cáo theo tuần +
+- [x] **S3-36** Thống kê tin và báo cáo theo tuần +
 
 ## Sprint 4: Dùng thử và chuẩn bị chạy thật
 
