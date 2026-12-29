@@ -17,3 +17,9 @@ export async function unsaveListing(favorites: Pick<FavoriteStore, "remove">, ac
   await favorites.remove(actor.id, id);
   return "removed";
 }
+
+export async function markSavedSeen(favorites: Pick<FavoriteStore, "markSeen">, actor: Actor): Promise<"done" | "sign_in"> {
+  if (!actor) return "sign_in";
+  await favorites.markSeen(actor.id);
+  return "done";
+}

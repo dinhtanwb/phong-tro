@@ -7,6 +7,7 @@ import { FEE_TYPES } from "@/core/listings/fees";
 import { newImageKey } from "@/core/listings/images";
 import type { NewListing } from "@/core/listings/ports";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
+import { changeOf } from "@/core/listings/saved-changes";
 import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES, type ListingStatus } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
@@ -722,27 +723,49 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
 
     test("lưu tin: chỉ tin đang hiển thị, đúng người lưu, có giới hạn", async () => {
       const favorites = createFavoriteStore(db);
+      const idsOf = async (profileId: string) => (await favorites.list(profileId)).map(({ id }) => id);
       const [first, second, hidden] = [await add(an, "Lưu một"), await add(an, "Lưu hai"), await add(an, "Đang ẩn", "hidden")];
       expect(await favorites.add(binh, first, 2)).toBe("saved");
       expect(await favorites.add(binh, hidden, 2)).toBe("not_found");
       expect(await favorites.add(binh, "sai-dinh-dang", 2)).toBe("not_found");
       // Bấm hai lần cùng lúc vẫn chỉ có một dòng.
       expect(await Promise.all([favorites.add(binh, second, 5), favorites.add(binh, second, 5)])).toEqual(["saved", "saved"]);
-      expect(await favorites.listIds(binh)).toEqual([second, first]);
-      expect(await favorites.listIds(an)).toEqual([]);
+      expect(await idsOf(binh)).toEqual([second, first]);
+      expect(await idsOf(an)).toEqual([]);
       expect(await favorites.add(binh, await add(an, "Lưu ba"), 2)).toBe("too_many");
       expect(await favorites.add(binh, first, 2)).toBe("saved");
-      expect(await favorites.listIds(binh)).toHaveLength(2);
+      expect(await idsOf(binh)).toHaveLength(2);
       await db.update(listings).set({ status: "rented" }).where(eq(listings.id, first));
       expect(await favorites.list(binh)).toMatchObject([{ id: second, status: "published" }, { id: first, status: "rented", title: "Lưu một" }]);
       expect(await favorites.list(an)).toEqual([]);
       // An bỏ lưu thì danh sách của Bình không đổi.
       await favorites.remove(an, first);
       await favorites.remove(binh, "sai-dinh-dang");
-      expect(await favorites.listIds(binh)).toEqual([second, first]);
+      expect(await idsOf(binh)).toEqual([second, first]);
       await favorites.remove(binh, first);
       await favorites.remove(binh, first);
-      expect(await favorites.listIds(binh)).toEqual([second]);
+      expect(await idsOf(binh)).toEqual([second]);
+    });
+
+    test("báo tin đã lưu đổi giá hoặc hết phòng, xem rồi thì thôi", async () => {
+      const favorites = createFavoriteStore(db);
+      const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();
+      const [me, other] = people.map(({ id }) => id) as [string, string];
+      const [cheaper, gone, waiting] = [await add(an, "Giảm giá"), await add(an, "Hết phòng"), await add(an, "Chờ duyệt")] as const;
+      for (const id of [cheaper, gone, waiting]) await favorites.add(me, id, 9);
+      await favorites.add(other, cheaper, 9);
+      const news = async (profileId: string) => Object.fromEntries((await favorites.list(profileId)).flatMap((item) => (changeOf(item) ? [[item.title, changeOf(item)]] : [])));
+      expect(await news(me)).toEqual({});
+      await db.update(listings).set({ monthlyRent: 2_500_000 }).where(eq(listings.id, cheaper));
+      await db.update(listings).set({ status: "rented" }).where(eq(listings.id, gone));
+      await db.update(listings).set({ status: "pending", monthlyRent: 9_000_000 }).where(eq(listings.id, waiting));
+      expect(await news(me)).toEqual({ "Giảm giá": { kind: "rent", before: 3_000_000 }, "Hết phòng": { kind: "rented" } });
+      await favorites.markSeen(me);
+      expect(await news(me)).toEqual({});
+      expect(await news(other)).toEqual({ "Giảm giá": { kind: "rent", before: 3_000_000 } });
+      // Tin chờ duyệt lúc bấm "Đã xem" thì duyệt xong vẫn được báo giá mới.
+      await db.update(listings).set({ status: "published" }).where(eq(listings.ownerId, an));
+      expect(await news(me)).toEqual({ "Hết phòng": { kind: "available" }, "Chờ duyệt": { kind: "rent", before: 3_000_000 } });
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

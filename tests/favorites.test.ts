@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { MAX_FAVORITES, saveListing, unsaveListing } from "@/core/listings/favorites";
+import { markSavedSeen, MAX_FAVORITES, saveListing, unsaveListing } from "@/core/listings/favorites";
 import type { FavoriteStore } from "@/core/listings/ports";
 
 test("phải đăng nhập mới lưu được, và chỉ lưu cho chính mình", async () => {
@@ -18,4 +18,12 @@ test("chỉ bỏ lưu trong danh sách của chính mình", async () => {
   expect(remove).not.toHaveBeenCalled();
   expect(await unsaveListing({ remove }, { id: "an" }, "tin")).toBe("removed");
   expect(remove).toHaveBeenCalledWith("an", "tin");
+});
+
+test("chỉ ghi nhận đã xem cho chính mình", async () => {
+  const markSeen = vi.fn<FavoriteStore["markSeen"]>(async () => {});
+  expect(await markSavedSeen({ markSeen }, null)).toBe("sign_in");
+  expect(markSeen).not.toHaveBeenCalled();
+  expect(await markSavedSeen({ markSeen }, { id: "an" })).toBe("done");
+  expect(markSeen).toHaveBeenCalledWith("an");
 });

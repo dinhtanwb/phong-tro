@@ -143,7 +143,7 @@
 - [x] **S3-01** Lưu tin yêu thích
 - [x] **S3-02** Bỏ lưu tin
 - [x] **S3-03** Trang tin đã lưu
-- [ ] **S3-04** Báo tin đã lưu đổi giá hoặc hết phòng +
+- [x] **S3-04** Báo tin đã lưu đổi giá hoặc hết phòng +
 - [ ] **S3-05** So sánh 2-3 phòng cạnh nhau +
 - [ ] **S3-06** Ghi chú riêng cho tin đã lưu +
 - [ ] **S3-07** Lưu bộ lọc hay dùng +

@@ -5,6 +5,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
+import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
@@ -131,9 +132,9 @@ export interface ReviewStore {
 /** Tin đã lưu. `profileId` luôn là người đang đăng nhập; không ai xem hay sửa được danh sách của người khác. */
 export interface FavoriteStore {
   /** Tin ở mọi trạng thái, mới lưu trước. */
-  list(profileId: string): Promise<{ id: string; status: ListingStatus; title: string; savedAt: Date }[]>;
-  /** Mới lưu trước. */
-  listIds(profileId: string): Promise<string[]>;
+  list(profileId: string): Promise<SavedListing[]>;
+  /** Ghi nhận người lưu đã biết giá và tình trạng hiện tại của mọi tin đã lưu. */
+  markSeen(profileId: string): Promise<void>;
   /** Chỉ lưu được tin đang hiển thị. Lưu lại tin đã lưu thì không đổi gì. "too_many" khi đã có `max` tin. */
   add(profileId: string, listingId: string, max: number): Promise<"saved" | "not_found" | "too_many">;
   /** Không báo lỗi nếu tin không có trong danh sách. */

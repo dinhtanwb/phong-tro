@@ -221,6 +221,10 @@ export const favorites = app.table(
   {
     profileId: uuid("profile_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
     listingId: listingId(),
+    /** Giá lúc lưu, hoặc lúc người lưu xác nhận đã xem thay đổi gần nhất. */
+    knownRent: integer("known_rent"),
+    /** Người lưu đã biết là phòng này cho thuê rồi. */
+    knownRented: boolean("known_rented").notNull().default(false),
     createdAt: timestamps.createdAt,
   },
   (t) => [primaryKey({ columns: [t.profileId, t.listingId] })],
