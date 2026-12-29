@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { CurrentAccount, SignInLink } from "./account-nav";
+import { OfflineNotice } from "./offline-notice";
 import { SavedIds } from "./saved-ids";
 import { SiteHeader } from "./site-header";
 import "./globals.css";
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           account={<Suspense><CurrentAccount /></Suspense>}
           signIn={<Suspense><SignInLink /></Suspense>}
         />
+        <OfflineNotice />
         <Suspense><SavedIds /></Suspense>
         <div id="noi-dung" tabIndex={-1} className="outline-none">{children}</div>
       </body>

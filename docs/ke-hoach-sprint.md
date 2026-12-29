@@ -195,7 +195,7 @@
 - [x] **S4-03** Tự thử lại khi mất kết nối dữ liệu +
 - [x] **S4-04** Dùng được hoàn toàn bằng bàn phím +
 - [x] **S4-05** Cài web lên màn hình chính điện thoại +
-- [ ] **S4-06** Trang báo khi mất mạng +
+- [x] **S4-06** Trang báo khi mất mạng +
 - [ ] **S4-07** Trang 404 chung +
 - [ ] **S4-08** Tiêu đề và ảnh khi chia sẻ lên Zalo, Facebook +
 - [ ] **S4-09** Sitemap cho công cụ tìm kiếm +
