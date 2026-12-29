@@ -52,6 +52,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Không có kết quả thì gợi ý nới bộ lọc.
 - **2.3** Tìm theo trường đại học, sắp xếp theo khoảng cách.
   - Ghi rõ đây là khoảng cách đường chim bay.
+  - Mỗi trường và mỗi phường, xã, đặc khu có một trang riêng, địa chỉ cố định, hiện khoảng giá và các phòng ở đó.
 - **2.4** Xem kết quả trên bản đồ, bấm ghim để xem tóm tắt.
 
 ### Epic 3: Chi tiết phòng
@@ -142,6 +143,9 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - Trình duyệt không bao giờ kết nối thẳng tới cơ sở dữ liệu.
 - Code nghiệp vụ không import thư viện của nhà cung cấp; ESLint tự kiểm tra.
 - Khóa bí mật không nằm trong code hoặc trên trình duyệt.
+- Dùng được hết bằng bàn phím. Mất kết nối dữ liệu thì tự thử lại, mất mạng thì có trang báo.
+- Cài được lên màn hình chính điện thoại. Máy người dùng chỉ lưu sẵn trang báo mất mạng, không lưu tin hay thông tin tài khoản.
+- Công cụ tìm kiếm còn bị chặn tới khi xóa dữ liệu mẫu. Sitemap và dữ liệu có cấu trúc không bao giờ gồm phòng minh họa.
 - Giao diện tiếng Việt, giá theo định dạng 3.500.000 đ.
 
 ## 8. Dữ liệu demo

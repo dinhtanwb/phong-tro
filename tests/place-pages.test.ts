@@ -3,10 +3,13 @@ import { summaryOf } from "@/app/place-summary";
 import { getBusyAreas } from "@/core/listings/get-busy-areas";
 import { getPlaceListings } from "@/core/listings/get-place-listings";
 import { NO_FILTERS } from "@/core/listings/listing-filters";
+import { schoolLabel, schoolPath, schoolsInWard } from "@/core/listings/school-page";
 import { findWard, wardPath } from "@/core/listings/ward-slug";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
+import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createImageUrls } from "@/infrastructure/storage/image-urls";
 import { fakeListings } from "./fake-listing";
+import { school } from "./fake-schools";
 
 test("mọi phường, xã, đặc khu có một địa chỉ riêng, không trùng nhau, chỉ gồm chữ thường không dấu", () => {
   const wards = createWardDirectory();
@@ -53,4 +56,15 @@ test("gộp số phòng theo đường và theo khu vực, nhiều phòng lên t
     streets: [{ name: "Lý Thường Kiệt", total: 4 }, { name: "Tô Hiến Thành", total: 2 }],
     otherWards: [{ name: "Phường C", total: 4 }, { name: "Phường B", total: 1 }],
   });
+});
+
+test("trang của trường: tên ngắn kèm cơ sở, mã nào cũng thành địa chỉ hợp lệ", () => {
+  expect(schoolLabel({ name: "Trường Đại học Bách khoa", campus: "Lý Thường Kiệt" })).toBe("ĐH Bách khoa (Lý Thường Kiệt)");
+  expect(schoolLabel({ name: "Trường Đại học Bách khoa", campus: null })).toBe("ĐH Bách khoa");
+  for (const { code } of createSchoolDirectory().all()) expect(schoolPath(code)).toMatch(/^\/truong\/[a-z0-9_]{1,40}$/);
+});
+
+test("trường trong phường: đúng phường, đại học lên trước", () => {
+  const all = [school("c1", { type: "tieu_hoc" }), school("dh", { type: "dai_hoc" }), school("khac", { ward: "Phường B" }), school("c3", { type: "thpt" })];
+  expect(schoolsInWard({ all: () => all, find: () => null }, "Phường A").map(({ code }) => code)).toEqual(["dh", "c3", "c1"]);
 });
