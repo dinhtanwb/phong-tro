@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { CurrentAccount, SignInLink } from "./account-nav";
 import { SavedIds } from "./saved-ids";
@@ -9,7 +9,10 @@ export const metadata: Metadata = {
   title: "Phòng trọ TP.HCM (bản demo)",
   description: "Tìm phòng trọ tại TP.HCM cho sinh viên và người đi làm. Dữ liệu minh họa.",
   robots: { index: false },
+  appleWebApp: { title: "Phòng trọ" },
 };
+
+export const viewport: Viewport = { themeColor: "#0b6b57" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
