@@ -72,6 +72,7 @@ Mỗi đêm bản vừa cất được tải lại và khôi phục thử vào m
 | Lệnh | Việc |
 |---|---|
 | `npm test` | Chạy test. Đặt `TEST_DATABASE_URL` (cơ sở dữ liệu riêng cho test) để chạy cả phần PostgreSQL |
+| `npm run test:e2e` | Mở web bằng Chrome để thử trọn luồng và đo tốc độ. Cần `npm run build` trước, và `E2E_DATABASE_URL` trỏ tới một PostgreSQL trống trên máy |
 | `npm run lint` | Kiểm tra code và ranh giới vendor |
 | `npm run admin:grant -- email` | Cấp quyền admin cho một tài khoản đã xác nhận email. Admin vẫn đăng tin được như chủ trọ |
 | `npm run db:generate` | Tạo migration sau khi sửa `schema.ts` |

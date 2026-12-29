@@ -3,6 +3,7 @@ node_modules/
 .netlify/
 .vercel/
 .data/
+test-results/
 .env
 .env.*
 !.env.example
