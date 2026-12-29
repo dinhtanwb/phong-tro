@@ -733,6 +733,9 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await favorites.add(binh, await add(an, "Lưu ba"), 2)).toBe("too_many");
       expect(await favorites.add(binh, first, 2)).toBe("saved");
       expect(await favorites.listIds(binh)).toHaveLength(2);
+      await db.update(listings).set({ status: "rented" }).where(eq(listings.id, first));
+      expect(await favorites.list(binh)).toMatchObject([{ id: second, status: "published" }, { id: first, status: "rented", title: "Lưu một" }]);
+      expect(await favorites.list(an)).toEqual([]);
       // An bỏ lưu thì danh sách của Bình không đổi.
       await favorites.remove(an, first);
       await favorites.remove(binh, "sai-dinh-dang");

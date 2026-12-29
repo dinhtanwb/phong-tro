@@ -130,6 +130,8 @@ export interface ReviewStore {
 
 /** Tin đã lưu. `profileId` luôn là người đang đăng nhập; không ai xem hay sửa được danh sách của người khác. */
 export interface FavoriteStore {
+  /** Tin ở mọi trạng thái, mới lưu trước. */
+  list(profileId: string): Promise<{ id: string; status: ListingStatus; title: string; savedAt: Date }[]>;
   /** Mới lưu trước. */
   listIds(profileId: string): Promise<string[]>;
   /** Chỉ lưu được tin đang hiển thị. Lưu lại tin đã lưu thì không đổi gì. "too_many" khi đã có `max` tin. */
