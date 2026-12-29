@@ -32,6 +32,11 @@ CI chạy test trên PostgreSQL gốc, không phải Supabase.
 Data API của Supabase mặc định công khai schema `public`. Để bảng trong `app` thì chúng không lộ qua API đó.
 Không thêm `app` vào danh sách schema công khai trên trang quản trị.
 
+## Dịch vụ bên ngoài trên trình duyệt
+
+Trình duyệt chỉ được tải ảnh từ web này, OpenStreetMap và nơi lưu ảnh, và chỉ chạy script của web này (`src/app/browser-security.ts`, `src/proxy.ts`).
+Thêm bản đồ khác, công cụ đo lượt truy cập hay nút mạng xã hội thì phải khai báo ở đó, nếu không sẽ bị chặn.
+
 ## Đổi nhà cung cấp
 
 **Sang PostgreSQL khác** (Neon, RDS, tự cài):

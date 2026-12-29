@@ -212,7 +212,7 @@
 - [x] **S4-17** Giới hạn số yêu cầu từ một người +
 - [x] **S4-18** Chống spam đăng tin
 - [x] **S4-19** Xác thực số điện thoại
-- [ ] **S4-20** Cấu hình bảo mật cho trình duyệt +
+- [x] **S4-20** Cấu hình bảo mật cho trình duyệt +
 - [ ] **S4-21** Tự đo tốc độ trang trong CI +
 - [ ] **S4-22** Test tự động trọn luồng đăng, duyệt, tìm +
 - [ ] **S4-23** Cảnh báo khi web ngừng hoạt động +
