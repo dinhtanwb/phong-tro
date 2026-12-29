@@ -26,3 +26,12 @@ export async function lockAccount(
   if (!reason) return "reason_required";
   return (await members.lock(actor.id, id, reason)) ? "locked" : "not_found";
 }
+
+/** Mở khóa: đăng nhập lại được, và tin của họ hiện lại đúng trạng thái như trước khi khóa. */
+export async function unlockAccount(
+  members: Pick<MemberStore, "unlock">, actor: Actor, id: string,
+): Promise<"unlocked" | "not_found" | "sign_in" | "wrong_role"> {
+  const access = checkAccess(actor, ["admin"]);
+  if (!actor || access !== "ok") return access === "wrong_role" ? "wrong_role" : "sign_in";
+  return (await members.unlock(actor.id, id)) ? "unlocked" : "not_found";
+}

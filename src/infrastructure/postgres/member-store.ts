@@ -46,5 +46,19 @@ export function createMemberStore(db: Database): MemberStore {
         return true;
       });
     },
+
+    async unlock(adminId, id) {
+      if (!isUuid(id)) return false;
+      return db.transaction(async (tx) => {
+        const [row] = await tx
+          .update(profiles)
+          .set({ lockedAt: null, lockReason: null })
+          .where(and(eq(profiles.id, id), isReal, isNotNull(profiles.lockedAt)))
+          .returning({ memberName: profiles.fullName });
+        if (!row) return false;
+        await tx.insert(adminActions).values({ adminId, action: "unlock", memberId: id, memberName: row.memberName });
+        return true;
+      });
+    },
   };
 }

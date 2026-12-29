@@ -74,4 +74,6 @@ export interface MemberStore {
   search(query: MemberQuery): Promise<{ items: Member[]; total: number }>;
   /** Khóa, hủy mọi phiên đăng nhập và ghi nhật ký. Trả về false nếu đã khóa, không có người này, hoặc là admin. */
   lock(adminId: string, id: string, reason: string): Promise<boolean>;
+  /** Trả về false nếu không có người này hoặc không bị khóa. */
+  unlock(adminId: string, id: string): Promise<boolean>;
 }

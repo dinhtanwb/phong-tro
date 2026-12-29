@@ -1001,6 +1001,20 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await members.search({ text: "", onlyLocked: true, limit: 9 })).items).toMatchObject([{ id: bad.id, lockReason: "Lừa cọc", lockedAt: expect.any(Date) }]);
       expect((await reviews.listActions({ limit: 1 }))[0]).toMatchObject({ action: "lock", memberId: bad.id, memberName: "Chủ trọ", listingId: null, listingTitle: null, note: "Lừa cọc" });
     });
+
+    test("mở khóa: đăng nhập lại được, tin hiện lại, chỉ đúng người đó", async () => {
+      const members = createMemberStore(db);
+      const [an2, other] = [await newLandlord("mo-khoa@example.com"), await newLandlord("van-khoa@example.com")];
+      expect(await members.unlock(admin, an2.id)).toBe(false);
+      for (const { id } of [an2, other]) await members.lock(admin, id, "Nhầm");
+      expect(await members.unlock(admin, "sai-dinh-dang")).toBe(false);
+      expect(await members.unlock(admin, an2.id)).toBe(true);
+      expect(await an2.open()).not.toBeNull();
+      await expect(other.open()).rejects.toThrow(AccountLockedError);
+      expect((await repository.findPublishedByIds([an2.listing, other.listing])).map(({ id }) => id)).toEqual([an2.listing]);
+      expect((await members.search({ text: "", id: an2.id, limit: 1 })).items).toMatchObject([{ lockedAt: null, lockReason: null }]);
+      expect((await createReviewStore(db).listActions({ limit: 1 }))[0]).toMatchObject({ action: "unlock", memberId: an2.id });
+    });
   });
 
   describe("giới hạn số lần thử", () => {

@@ -1,8 +1,9 @@
 import { MAX_LOCK_REASON_LENGTH } from "@/core/accounts/lock-account";
 import type { Member } from "@/core/accounts/members";
+import { ActionButton } from "../action-button";
 import { formatDate, formatNumber, userRoleLabels } from "../labels";
 import { ReasonForm } from "../reason-form";
-import { lockAccountAction } from "./actions";
+import { lockAccountAction, unlockAccountAction } from "./actions";
 
 export function MemberRow({ member: { id, fullName, email, emailVerified, phone, role, createdAt, listingCount, lockedAt, lockReason } }: { member: Member }) {
   return (
@@ -18,6 +19,12 @@ export function MemberRow({ member: { id, fullName, email, emailVerified, phone,
         <div className="mt-2 border-t border-line pt-2">
           <p className="font-medium text-red-700">Bị khóa từ ngày {formatDate(lockedAt)}</p>
           {lockReason && <p className="whitespace-pre-line break-words"><span className="font-medium">Lý do:</span> {lockReason}</p>}
+          <div className="-mx-3">
+            <ActionButton
+              action={unlockAccountAction.bind(null, id)} label="Mở khóa" name={fullName} pendingText="Đang mở khóa…"
+              confirmText={`Mở khóa tài khoản "${fullName}"? Người này đăng nhập lại được, và tin đang hiển thị của họ hiện lại ngay.`}
+            />
+          </div>
         </div>
       )}
       {!lockedAt && role !== "admin" && (

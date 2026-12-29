@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { lockAccount, MAX_LOCK_REASON_LENGTH } from "@/core/accounts/lock-account";
+import { lockAccount, MAX_LOCK_REASON_LENGTH, unlockAccount } from "@/core/accounts/lock-account";
 import type { MemberStore } from "@/core/accounts/ports";
 
 const admin = { id: "ad", role: "admin" as const };
@@ -21,4 +21,14 @@ test.each(others)("người khác không khóa được %#", async (actor, resul
   const members = { lock: vi.fn<MemberStore["lock"]>(async () => true) };
   expect(await lockAccount(members, actor, "an", "Lừa cọc")).toBe(result);
   expect(members.lock).not.toHaveBeenCalled();
+});
+
+test("chỉ admin mở khóa được", async () => {
+  const members = { unlock: vi.fn<MemberStore["unlock"]>(async () => true) };
+  for (const [actor, result] of others) expect(await unlockAccount(members, actor, "an")).toBe(result);
+  expect(members.unlock).not.toHaveBeenCalled();
+  expect(await unlockAccount(members, admin, "an")).toBe("unlocked");
+  expect(members.unlock).toHaveBeenCalledWith("ad", "an");
+  members.unlock.mockResolvedValueOnce(false);
+  expect(await unlockAccount(members, admin, "an")).toBe("not_found");
 });
