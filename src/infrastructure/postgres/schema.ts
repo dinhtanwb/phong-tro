@@ -3,6 +3,7 @@ import {
   boolean, check, doublePrecision, index, integer, jsonb, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { USER_ROLES } from "../../core/accounts/roles";
+import type { ListingContent } from "../../core/listings/compare-versions";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
 
@@ -156,6 +157,14 @@ export const listingDrafts = app.table(
 );
 
 const listingId = () => uuid("listing_id").notNull().references(() => listings.id, { onDelete: "cascade" });
+
+/** Nội dung của tin trước khi chủ trọ sửa và gửi duyệt lại, để admin so với bản mới. Mỗi tin chỉ giữ một bản. */
+export const listingPreviousVersions = app.table("listing_previous_versions", {
+  listingId: listingId().primaryKey(),
+  content: jsonb("content").$type<ListingContent>().notNull(),
+  rejectionReason: text("rejection_reason"),
+  createdAt: timestamps.createdAt,
+});
 
 export const listingFees = app.table(
   "listing_fees",

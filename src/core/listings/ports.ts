@@ -1,4 +1,5 @@
 import type { Point } from "../geo";
+import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
@@ -101,6 +102,8 @@ export interface ReviewStore {
   listPending(): Promise<PendingListing[]>;
   /** null nếu tin không còn chờ duyệt. */
   findPending(id: string): Promise<ListingDetail | null>;
+  /** Bản trước khi chủ trọ sửa. null nếu tin gửi lần đầu hoặc không còn chờ duyệt. */
+  findPrevious(id: string): Promise<PreviousVersion | null>;
   /** Cho tin hiển thị. `seen` là updatedAt của bản admin đã xem. Trả về false nếu tin không còn chờ duyệt hoặc đã được sửa sau đó. */
   approve(id: string, seen: Date): Promise<boolean>;
   /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */

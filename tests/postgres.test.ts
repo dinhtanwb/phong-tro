@@ -484,6 +484,15 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.find(an, listingId!)).toMatchObject({ status: "rejected", detail: { title: "Phòng chờ duyệt", imageKeys: images } });
       // Không dùng đường "giữ nguyên hiển thị" để tự đưa tin bị từ chối lên được.
       expect(await own.update(an, listingId!, edited, "published")).toBe(false);
+      expect(await reviews.findPrevious(listingId!)).toBeNull();
+      expect(await own.update(an, listingId!, edited, "pending")).toBe(true);
+      const previous = { rejectionReason: "Ảnh mờ", content: { title: "Phòng chờ duyệt", imageKeys: images, amenities: ["Wifi"], fees: listing.fees } };
+      expect(await reviews.findPrevious(listingId!)).toMatchObject(previous);
+      // Sửa tiếp khi đang chờ thì vẫn so với bản admin đã xem. Người khác sửa không được nên không đụng tới bản cũ.
+      expect(await own.update(an, listingId!, { ...edited, title: "Sửa lần hai" }, "pending")).toBe(true);
+      expect(await own.update(binh, listingId!, listing, "pending")).toBe(false);
+      expect(await reviews.findPrevious(listingId!)).toMatchObject(previous);
+      expect(await reviews.findPrevious("sai-dinh-dang")).toBeNull();
       expect(await own.update(an, listingId!, edited, "pending")).toBe(true);
       expect(await own.find(an, listingId!)).toMatchObject({ status: "pending", detail: { title: "Phòng đã sửa", fees: edited.fees, imageKeys: edited.imageKeys, amenities: [] } });
       // Admin đang mở bản cũ thì không duyệt hay từ chối được bản mới chưa xem.
@@ -497,6 +506,10 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await own.update(an, listingId!, listing, "published")).toBe(false);
       expect(await own.update(an, listingId!, listing, "hidden")).toBe(true);
       expect(await own.find(an, listingId!)).toMatchObject({ status: "hidden" });
+      // Tin không còn chờ duyệt thì không có gì để so. Gửi duyệt lại từ tin đã duyệt thì so với bản đã duyệt.
+      expect(await reviews.findPrevious(listingId!)).toBeNull();
+      expect(await own.update(an, listingId!, edited, "pending")).toBe(true);
+      expect(await reviews.findPrevious(listingId!)).toMatchObject({ rejectionReason: null, content: { title: "Phòng chờ duyệt" } });
       await db.update(listings).set({ status: "pending", rejectionReason: "Cũ" }).where(eq(listings.id, listingId!));
       expect(await own.update(an, listingId!, listing, "pending")).toBe(true);
       const latest = await seen();

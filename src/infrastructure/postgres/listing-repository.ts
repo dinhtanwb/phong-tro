@@ -44,7 +44,7 @@ const baseColumns = {
 };
 
 /** Đủ nội dung một tin. `condition` quyết định ai được xem tin nào. */
-export async function findDetail(db: Database, id: string, condition: SQL): Promise<ListingDetail | null> {
+export async function findDetail(db: Pick<Database, "select">, id: string, condition: SQL): Promise<ListingDetail | null> {
   if (!isUuid(id)) return null;
   const [[listing], images, amenityRows, fees] = await Promise.all([
     db

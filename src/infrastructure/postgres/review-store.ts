@@ -2,7 +2,7 @@ import { and, asc, eq, sql } from "drizzle-orm";
 import type { ReviewStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
-import { listingImages, listings, profiles } from "./schema";
+import { listingImages, listingPreviousVersions, listings, profiles } from "./schema";
 import { isUuid } from "./uuid";
 
 const isWaiting = and(eq(listings.status, "pending"), eq(listings.isSample, false))!;
@@ -33,6 +33,16 @@ export function createReviewStore(db: Database): ReviewStore {
         .orderBy(asc(listings.createdAt), asc(listings.id)),
 
     findPending: (id) => findDetail(db, id, isWaiting),
+
+    async findPrevious(id) {
+      if (!isUuid(id)) return null;
+      const [row] = await db
+        .select({ content: listingPreviousVersions.content, rejectionReason: listingPreviousVersions.rejectionReason })
+        .from(listingPreviousVersions)
+        .innerJoin(listings, eq(listings.id, listingPreviousVersions.listingId))
+        .where(and(eq(listings.id, id), isWaiting));
+      return row ?? null;
+    },
 
     approve: (id, seen) => decide(id, seen, { status: "published" }),
 

@@ -76,6 +76,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 
 ### Epic 5: Admin
 - **5.1** Duyệt hoặc từ chối tin, từ chối phải ghi lý do.
+  - Tin sửa rồi gửi lại thì hiện rõ những chỗ đã đổi so với bản trước, kèm lý do từ chối lần trước nếu có.
 - **5.2** Gắn hoặc gỡ nhãn "Đã xác minh".
   - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
   - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
@@ -87,6 +88,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
 - **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
+- **listing_previous_versions:** tin, nội dung trước lần sửa gần nhất, lý do bị từ chối của bản đó
 - **amenities**, **listing_amenities:** tiện ích
 - **favorites:** người dùng, tin
 - **reports:** tin, người báo, lý do, mô tả, trạng thái
