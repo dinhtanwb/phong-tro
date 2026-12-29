@@ -95,7 +95,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
   - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
-  - Báo cáo đang chờ xếp cũ nhất trước. Xem lại được các báo cáo đã xử lý.
+  - Báo cáo đang chờ được gom theo tin, tin bị nhiều người báo cáo nhất ở trên, bằng nhau thì tin bị báo cáo trước ở trên. Xem lại được các báo cáo đã xử lý.
 - **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
 
 ## 5. Dữ liệu chính

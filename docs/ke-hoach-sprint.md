@@ -172,7 +172,7 @@
 ### MR 3.3: Xử lý vi phạm (12 func)
 
 - [x] **S3-25** Danh sách báo cáo
-- [ ] **S3-26** Gom báo cáo theo từng tin +
+- [x] **S3-26** Gom báo cáo theo từng tin +
 - [ ] **S3-27** Đóng báo cáo kèm kết quả
 - [ ] **S3-28** Ẩn tin vi phạm
 - [ ] **S3-29** Khôi phục tin bị ẩn nhầm +
