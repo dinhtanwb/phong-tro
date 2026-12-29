@@ -54,10 +54,22 @@ export type ListingSummary = {
 };
 
 /** Một dòng trong danh sách tin của chủ trọ. */
-export type OwnListing = Pick<ListingSummary, "id" | "title" | "monthlyRent" | "street" | "ward" | "coverImageKey" | "createdAt"> & { status: ListingStatus; viewCount: number };
+export type OwnListing = Pick<ListingSummary, "id" | "title" | "monthlyRent" | "street" | "ward" | "coverImageKey" | "createdAt"> & { status: ListingStatus; viewCount: number; hasLocation: boolean };
 
 /** Một dòng trong danh sách tin chờ admin duyệt. */
-export type PendingListing = Omit<OwnListing, "status" | "viewCount"> & { landlordName: string };
+export type PendingListing = Omit<OwnListing, "status" | "viewCount" | "hasLocation"> & { landlordName: string };
+
+/** Một dòng trong danh sách mọi tin mà admin tìm được. */
+export type ManagedListing = PendingListing & { status: ListingStatus };
+
+/** Số liệu cho trang tổng quan của admin, không gồm dữ liệu mẫu. */
+export type AdminOverview = {
+  byStatus: Record<ListingStatus, number>;
+  /** Lần gửi duyệt của tin chờ lâu nhất. null nếu không có tin nào chờ. */
+  waitingSince: Date | null;
+  published: { verified: number; withoutLocation: number };
+  people: { renters: number; landlords: number };
+};
 
 export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;

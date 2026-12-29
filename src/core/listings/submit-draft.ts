@@ -5,8 +5,9 @@ import { normalizePhone } from "./contact";
 import type { DraftValues } from "./draft";
 import { draftErrors } from "./draft-errors";
 import { draftFees } from "./draft-fees";
+import { locationOf } from "./locate";
 import { parseMoney } from "./parse-number";
-import type { ListingDraftStore, NewListing } from "./ports";
+import type { AddressLocator, ListingDraftStore, NewListing } from "./ports";
 import { streetName } from "./streets";
 import { ROOM_TYPES } from "./types";
 
@@ -32,7 +33,7 @@ export function draftToListing(values: DraftValues, known: KnownOptions): NewLis
     street: streetName(values.street),
     ward: values.ward,
     legacyArea: values.legacyArea,
-    // Chưa hỏi vị trí lúc đăng tin, chỉ cập nhật sau khi tin được duyệt.
+    // Form không hỏi vị trí, nơi gọi đặt theo địa chỉ.
     latitude: null,
     longitude: null,
     fees: draftFees(values),
@@ -52,7 +53,7 @@ export const missingRequirements = ({ emailVerified, phone }: Pick<CurrentUser, 
 export type SubmitDraftResult = { status: "sent"; id: string } | { status: "sign_in" | "wrong_role" | "not_ready" | "incomplete" | "not_found" };
 
 export async function submitDraft(
-  drafts: Pick<ListingDraftStore, "find" | "submit">,
+  { drafts, places }: { drafts: Pick<ListingDraftStore, "find" | "submit">; places: AddressLocator },
   actor: Pick<CurrentUser, "id" | "role" | "emailVerified" | "phone"> | null,
   id: string,
   known: KnownOptions,
@@ -63,6 +64,9 @@ export async function submitDraft(
   const draft = await drafts.find(actor.id, id);
   if (!draft) return { status: "not_found" };
   if (!draftToListing(draft, known)) return { status: "incomplete" };
-  const listingId = await drafts.submit(actor.id, id, (latest) => draftToListing(latest, known));
+  const listingId = await drafts.submit(actor.id, id, (latest) => {
+    const listing = draftToListing(latest, known);
+    return listing && { ...listing, ...locationOf(places, listing) };
+  });
   return listingId ? { status: "sent", id: listingId } : { status: "not_found" };
 }

@@ -1,7 +1,11 @@
+import type { Point } from "../geo";
+import type { AdminLogEntry } from "./admin-log";
+import type { RentGroup } from "./check-rent";
+import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ListingDetail, ListingStatus, ListingSummary, OwnListing, PendingListing, RoomType, School } from "./types";
+import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -40,6 +44,12 @@ export interface StreetDirectory {
   inWard(ward: string): string[];
 }
 
+/** Tìm vị trí gần đúng của một địa chỉ. */
+export interface AddressLocator {
+  /** Đúng số nhà thì sát chỗ, không thì là chỗ gần đó trên cùng đường, trong cùng phường. null nếu không biết đường này. */
+  locate(address: { ward: string; street: string; houseNumber: string }): Point | null;
+}
+
 /** Nơi chứa ảnh chủ trọ tải lên. */
 export interface ImageStorage {
   put(key: string, bytes: Uint8Array<ArrayBuffer>, type: ImageType): Promise<void>;
@@ -71,11 +81,14 @@ export interface OwnListingStore {
   find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
   /**
    * Thay toàn bộ nội dung và đặt trạng thái. "published" và "hidden" chỉ để giữ nguyên trạng thái đang có, không chuyển tin khác sang được.
+   * `isVerified: false` để gỡ nhãn đã xác minh, bỏ trống thì giữ nguyên.
    * Trả về false nếu không phải tin của `ownerId` hoặc tin không ở trạng thái sửa được.
    */
-  update(ownerId: string, id: string, listing: NewListing, status: "pending" | "published" | "hidden"): Promise<boolean>;
+  update(ownerId: string, id: string, listing: NewListing & { isVerified?: false }, status: "pending" | "published" | "hidden"): Promise<boolean>;
   /** Trả về false nếu không phải tin của `ownerId` hoặc tin không ở một trong các trạng thái `from`. */
   changeStatus(ownerId: string, id: string, from: readonly ListingStatus[], to: ListingStatus): Promise<boolean>;
+  /** Trả về false nếu không phải tin của `ownerId` hoặc tin chưa được duyệt. */
+  setLocation(ownerId: string, id: string, point: Point): Promise<boolean>;
   /** Trả về khóa các ảnh của tin vừa xóa. Rỗng nếu không phải tin của `ownerId`. */
   remove(ownerId: string, id: string): Promise<string[]>;
 }
@@ -85,16 +98,34 @@ export interface ViewCounter {
   add(id: string, viewerId: string | null): Promise<void>;
 }
 
-/** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
+/** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. Thao tác nào đổi được tin thì cũng ghi vào nhật ký, tên người làm là `adminId`. */
 export interface ReviewStore {
-  /** Tin chờ lâu nhất trước. */
+  overview(): Promise<AdminOverview>;
+  /**
+   * Tin ở mọi trạng thái, mới nhất trước. Mọi từ trong `text` phải có trong tiêu đề, tên hoặc số điện thoại chủ trọ;
+   * không phân biệt dấu và chữ hoa. Chuỗi trống thì trả về mọi tin. Có `status` thì chỉ lấy tin ở trạng thái đó. `total` là số tin khớp, kể cả phần vượt `limit`.
+   */
+  search(query: { text: string; status?: ListingStatus; limit: number }): Promise<{ items: ManagedListing[]; total: number }>;
+  /** Một tin ở bất kỳ trạng thái nào. `rejectionReason` chỉ có khi tin đang bị từ chối. */
+  find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
+  /** Tin chờ duyệt, chờ lâu nhất trước. */
   listPending(): Promise<PendingListing[]>;
   /** null nếu tin không còn chờ duyệt. */
   findPending(id: string): Promise<ListingDetail | null>;
+  /** Bản trước khi chủ trọ sửa. null nếu tin gửi lần đầu hoặc không còn chờ duyệt. */
+  findPrevious(id: string): Promise<PreviousVersion | null>;
+  /** Giá thuê ở giữa của các tin đang hiển thị cùng loại phòng, trong khoảng diện tích, gồm cả phòng minh họa. */
+  comparableRents(query: { exceptId: string; roomType: RoomType; ward: string; minArea: number; maxArea: number }): Promise<{ ward: RentGroup; city: RentGroup }>;
   /** Cho tin hiển thị. `seen` là updatedAt của bản admin đã xem. Trả về false nếu tin không còn chờ duyệt hoặc đã được sửa sau đó. */
-  approve(id: string, seen: Date): Promise<boolean>;
+  approve(adminId: string, id: string, seen: Date): Promise<boolean>;
   /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */
-  reject(id: string, seen: Date, reason: string): Promise<boolean>;
+  reject(adminId: string, id: string, seen: Date, reason: string): Promise<boolean>;
+  /** Gắn nhãn đã xác minh cho tin đang hiển thị và chưa có nhãn. `seen` giống `approve`. Không đổi ngày cập nhật của tin. */
+  verify(adminId: string, id: string, seen: Date): Promise<boolean>;
+  /** Trả về false nếu không có tin này hoặc tin không có nhãn. */
+  unverify(adminId: string, id: string): Promise<boolean>;
+  /** Nhật ký, mới nhất trước. Có `listingId` thì chỉ lấy của tin đó. */
+  listActions(query: { listingId?: string; limit: number; offset?: number }): Promise<AdminLogEntry[]>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

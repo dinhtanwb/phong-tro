@@ -19,10 +19,10 @@ export default async function PreviewPage({ params }: PageProps<"/tin-cua-toi/da
   const { id } = await params;
   const editPath = `/tin-cua-toi/dang-tin/${encodeURIComponent(id)}`;
   const user = await requirePage("/tin-cua-toi", `${editPath}/xem-truoc`);
-  const { images, listings, wards } = getContainer();
+  const { images, listings, places, wards } = getContainer();
   const [values, amenities] = await Promise.all([getDrafts().find(user.id, id), listings.findAmenities()]);
   if (!values) notFound();
-  const listing = previewDraft({ images, amenities, wards: wards.wardNames() }, user, id, values);
+  const listing = previewDraft({ images, places, amenities, wards: wards.wardNames() }, user, id, values);
   if (!listing) redirect(`${editPath}?kiem_tra=1`);
   const missing = missingRequirements(user);
 

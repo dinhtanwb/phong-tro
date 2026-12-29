@@ -64,6 +64,20 @@
       "when": 1798474941247,
       "tag": "0008_listing_view_count",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798518164515,
+      "tag": "0009_listing_previous_versions",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798518321594,
+      "tag": "0010_admin_actions",
+      "breakpoints": true
     }
   ]
 }

@@ -155,19 +155,19 @@
 
 ### MR 3.2: Admin duyệt tin (13 func)
 
-- [ ] **S3-13** Trang tổng quan cho admin +
+- [x] **S3-13** Trang tổng quan cho admin +
 - [x] **S3-14** Danh sách tin chờ duyệt
 - [x] **S3-15** Xem đầy đủ tin trước khi duyệt
 - [x] **S3-16** Duyệt tin
 - [x] **S3-17** Từ chối tin, bắt buộc ghi lý do
-- [ ] **S3-18** Gắn nhãn "Đã xác minh"
-- [ ] **S3-19** Gỡ nhãn "Đã xác minh"
-- [ ] **S3-20** Giải thích ý nghĩa nhãn cho người thuê +
-- [ ] **S3-21** So nội dung trước và sau khi chủ trọ sửa +
-- [ ] **S3-22** Tìm tin theo tiêu đề hoặc chủ trọ +
-- [ ] **S3-23** Cảnh báo giá bất thường +
-- [ ] **S3-24** Nhật ký thao tác của admin +
-- [ ] **S3-37** Cập nhật vị trí trên bản đồ sau khi tin được duyệt
+- [x] **S3-18** Gắn nhãn "Đã xác minh"
+- [x] **S3-19** Gỡ nhãn "Đã xác minh"
+- [x] **S3-20** Giải thích ý nghĩa nhãn cho người thuê +
+- [x] **S3-21** So nội dung trước và sau khi chủ trọ sửa +
+- [x] **S3-22** Tìm tin theo tiêu đề hoặc chủ trọ +
+- [x] **S3-23** Cảnh báo giá bất thường +
+- [x] **S3-24** Nhật ký thao tác của admin +
+- [x] **S3-37** Bản đồ tự ghim theo địa chỉ khi đăng tin, chủ trọ chỉnh lại sau khi tin được duyệt
 
 ### MR 3.3: Xử lý vi phạm (12 func)
 

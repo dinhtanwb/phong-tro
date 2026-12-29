@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { cleanDraft, type DraftValues } from "@/core/listings/draft";
 import { editListing, listingToDraft } from "@/core/listings/edit-listing";
 import { newImageKey } from "@/core/listings/images";
-import type { OwnListingStore, RemoveImages } from "@/core/listings/ports";
+import type { AddressLocator, OwnListingStore, RemoveImages } from "@/core/listings/ports";
 import { draftToListing } from "@/core/listings/submit-draft";
 import type { ListingDetail, ListingStatus } from "@/core/listings/types";
 
@@ -20,9 +20,10 @@ const detail: ListingDetail = {
 };
 const values = listingToDraft(detail, amenities);
 
-const setup = ({ status = "published" as ListingStatus, street = detail.street, owned = true, updated = true } = {}) => ({
+const setup = ({ status = "published" as ListingStatus, street = detail.street, owned = true, updated = true, pinned = true } = {}) => ({
+  places: { locate: vi.fn<AddressLocator["locate"]>(() => ({ latitude: 10.8, longitude: 106.7 })) },
   own: {
-    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail: { ...detail, street } } : null)),
+    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail: { ...detail, street, ...(pinned ? {} : { latitude: null, longitude: null }) } } : null)),
     update: vi.fn<OwnListingStore["update"]>(async () => updated),
   },
   removeImages: vi.fn<RemoveImages>(async () => {}),
@@ -81,14 +82,24 @@ test.each(["pending", "rejected"] as const)("tin %s không tự lên sóng dù k
   expect(deps.own.update.mock.lastCall![3]).toBe("pending");
 });
 
-test("giữ vị trí khi địa chỉ không đổi, bỏ vị trí khi đổi địa chỉ", async () => {
+test("giữ vị trí và nhãn xác minh khi địa chỉ không đổi, đổi địa chỉ thì đặt lại vị trí và gỡ nhãn", async () => {
   const deps = setup();
   await edit(deps, { title: "Tiêu đề mới cho phòng" });
   expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: 10.77, longitude: 106.65 });
+  expect(deps.own.update.mock.lastCall![2]).not.toHaveProperty("isVerified");
   for (const change of [{ ward: "Phường B" }, { street: "Tô Hiến Thành" }, { houseNumber: "" }]) {
     await edit(deps, change);
-    expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: null, longitude: null });
+    expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: 10.8, longitude: 106.7, isVerified: false });
   }
+  deps.places.locate.mockReturnValueOnce(null);
+  await edit(deps, { street: "Đường lạ" });
+  expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: null, longitude: null, isVerified: false });
+});
+
+test("tin cũ chưa có vị trí thì được đặt khi sửa, không phải duyệt lại", async () => {
+  const deps = setup({ pinned: false });
+  expect(await edit(deps, { areaSqm: "25" })).toBe("saved");
+  expect(deps.own.update.mock.lastCall![2]).toMatchObject({ latitude: 10.8, longitude: 106.7 });
 });
 
 test.each([

@@ -1,5 +1,6 @@
 import "server-only";
 import type { Mailer } from "@/core/accounts/ports";
+import { createAddressLocator } from "@/infrastructure/areas/address-locator";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createStreetDirectory } from "@/infrastructure/areas/street-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
@@ -43,6 +44,7 @@ function createContainer() {
   return {
     listings: createPostgresListingRepository(getDatabase(), schools),
     schools,
+    places: createAddressLocator(),
     streets: createStreetDirectory(),
     wards: createWardDirectory(),
     images: createImageUrls(process.env.IMAGE_BASE_URL),

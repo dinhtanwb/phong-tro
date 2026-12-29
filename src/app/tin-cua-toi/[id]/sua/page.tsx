@@ -31,6 +31,7 @@ export default async function EditListingPage({ params }: PageProps<"/tin-cua-to
       <h1 className="text-2xl font-bold">Sửa tin</h1>
       <div className="mt-4 rounded-lg border border-line bg-white p-4">
         <p>{notes[found.status] ?? "Lưu xong tin sẽ được gửi duyệt."}</p>
+        {found.detail.isVerified && <p className="mt-2">Tin đang có nhãn Đã xác minh. Đổi phường, tên đường hoặc số nhà thì nhãn bị gỡ, phải kiểm tra lại.</p>}
         <RejectionReason reason={found.rejectionReason} />
       </div>
       <DraftForm

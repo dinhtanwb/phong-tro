@@ -1,0 +1,23 @@
+import Link from "next/link";
+import type { AdminAction, AdminLogEntry } from "@/core/listings/admin-log";
+import { formatDateTime } from "./labels";
+
+const actionLabels: Record<AdminAction, string> = { approve: "Duyệt tin", reject: "Từ chối tin", verify: "Gắn nhãn Đã xác minh", unverify: "Gỡ nhãn Đã xác minh" };
+
+/** `showListing` tắt khi mọi dòng đều thuộc một tin. */
+export function LogList({ entries, showListing = true }: { entries: AdminLogEntry[]; showListing?: boolean }) {
+  return (
+    <ol className="divide-y divide-line">
+      {entries.map(({ id, action, adminName, listingId, listingTitle, note, createdAt }) => (
+        <li key={id} className="py-3">
+          <p className="font-semibold">{actionLabels[action]}</p>
+          {showListing && (listingId
+            ? <Link href={`/quan-ly-tin/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-medium text-brand underline"><span className="min-w-0 break-words">{listingTitle}</span></Link>
+            : <p className="break-words">{listingTitle} <span className="text-muted">(tin đã xóa)</span></p>)}
+          {note && <p className="whitespace-pre-line break-words"><span className="font-medium">Lý do:</span> {note}</p>}
+          <p className="break-words text-sm text-muted">{adminName ?? "Tài khoản đã xóa"}, <time dateTime={createdAt.toISOString()}>{formatDateTime(createdAt)}</time></p>
+        </li>
+      ))}
+    </ol>
+  );
+}

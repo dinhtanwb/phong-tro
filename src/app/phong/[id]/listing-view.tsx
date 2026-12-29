@@ -8,6 +8,7 @@ import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
 import { Gallery } from "./gallery";
 import { ShareButton } from "./share-button";
+import { VerifiedNote } from "./verified-note";
 import { formatDate, formatDistance, formatSize, formatVnd, formatWard, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
 import { directionsUrl } from "../../map/directions";
 import { LocationMap } from "../../map/location-map";
@@ -35,7 +36,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
         <span className="text-base font-normal text-muted">/tháng</span>
       </p>
       <p className="text-sm text-muted">Chưa gồm điện, nước và các phí khác.</p>
-      {listing.isVerified && <p className="mt-2 font-semibold text-brand">Đã xác minh</p>}
+      {(!isPreview || listing.isVerified) && <VerifiedNote isVerified={listing.isVerified} isSample={listing.contact.status === "sample"} />}
 
       <ContactButtons contact={listing.contact} />
       {!isPreview && <div className="mt-3"><ShareButton title={listing.title} /></div>}
@@ -69,6 +70,9 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
         {point ? (
           <>
             <LocationMap title={listing.title} {...point} />
+            <p className="mt-2 max-w-prose text-sm text-muted">
+              {isPreview ? "Bản đồ tự đặt ghim theo địa chỉ bạn ghi, có thể lệch. Tin được duyệt xong, bạn chỉnh được ở trang Tin của tôi." : "Ghim trên bản đồ có thể lệch. Bạn hỏi chủ trọ chỗ chính xác trước khi đến xem."}
+            </p>
             <a
               href={directionsUrl(point)} target="_blank" rel="noreferrer"
               className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
@@ -79,7 +83,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
           </>
         ) : (
           <p className="text-muted">
-            {isPreview ? "Vị trí trên bản đồ sẽ được cập nhật sau khi tin được duyệt." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
+            {isPreview ? "Không tìm thấy đường này trên bản đồ. Tin được duyệt xong, bạn tự ghim được ở trang Tin của tôi." : "Tin này chưa có vị trí trên bản đồ. Bạn hỏi chủ trọ để biết chỗ chính xác."}
           </p>
         )}
       </Section>

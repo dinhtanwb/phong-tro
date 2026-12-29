@@ -1,10 +1,12 @@
-import { and, desc, eq, inArray } from "drizzle-orm";
-import { EDITABLE_STATUSES } from "../../core/listings/edit-listing";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { contentOf } from "../../core/listings/compare-versions";
+import { EDITABLE_STATUSES, isEditable } from "../../core/listings/edit-listing";
+import { LOCATABLE_STATUSES } from "../../core/listings/set-location";
 import type { OwnListingStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { insertListingParts } from "./listing-parts";
 import { findDetail } from "./listing-repository";
-import { listingAmenities, listingFees, listingImages, listings } from "./schema";
+import { listingAmenities, listingFees, listingImages, listingPreviousVersions, listings } from "./schema";
 import { isUuid } from "./uuid";
 
 /** Câu lệnh nào cũng kèm điều kiện chủ sở hữu. */
@@ -14,7 +16,8 @@ export function createOwnListingStore(db: Database): OwnListingStore {
       db
         .select({
           id: listings.id, title: listings.title, status: listings.status, monthlyRent: listings.monthlyRent,
-          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, viewCount: listings.viewCount, coverImageKey: listingImages.storageKey,
+          street: listings.street, ward: listings.ward, createdAt: listings.createdAt, viewCount: listings.viewCount,
+          hasLocation: sql<boolean>`${listings.latitude} is not null`, coverImageKey: listingImages.storageKey,
         })
         .from(listings)
         .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
@@ -37,10 +40,19 @@ export function createOwnListingStore(db: Database): OwnListingStore {
       if (!isUuid(id)) return false;
       const from = status === "pending" ? EDITABLE_STATUSES : [status];
       return db.transaction(async (tx) => {
+        const isOwned = and(eq(listings.id, id), eq(listings.ownerId, ownerId))!;
+        // Khóa tin trước, để bản cũ lưu lại đúng là bản ngay trước lần sửa này.
+        const [before] = await tx.select({ status: listings.status, rejectionReason: listings.rejectionReason }).from(listings).where(isOwned).for("update");
+        // Đang chờ duyệt mà sửa tiếp thì admin chưa xem bản đó, nên vẫn giữ bản cũ hơn.
+        const old = status === "pending" && before && before.status !== "pending" && isEditable(before.status) ? await findDetail(tx, id, isOwned) : null;
+        if (before && old) {
+          const version = { content: contentOf(old), rejectionReason: before.status === "rejected" ? before.rejectionReason : null, createdAt: new Date() };
+          await tx.insert(listingPreviousVersions).values({ listingId: id, ...version }).onConflictDoUpdate({ target: listingPreviousVersions.listingId, set: version });
+        }
         const [row] = await tx
           .update(listings)
           .set({ ...columns, status, rejectionReason: null })
-          .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...from])))
+          .where(and(isOwned, inArray(listings.status, [...from])))
           .returning({ id: listings.id });
         if (!row) return false;
         for (const table of [listingFees, listingImages, listingAmenities]) await tx.delete(table).where(eq(table.listingId, id));
@@ -55,6 +67,16 @@ export function createOwnListingStore(db: Database): OwnListingStore {
         .update(listings)
         .set({ status: to })
         .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...from])))
+        .returning({ id: listings.id });
+      return rows.length > 0;
+    },
+
+    async setLocation(ownerId, id, { latitude, longitude }) {
+      if (!isUuid(id)) return false;
+      const rows = await db
+        .update(listings)
+        .set({ latitude, longitude })
+        .where(and(eq(listings.id, id), eq(listings.ownerId, ownerId), inArray(listings.status, [...LOCATABLE_STATUSES])))
         .returning({ id: listings.id });
       return rows.length > 0;
     },
