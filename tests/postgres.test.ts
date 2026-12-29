@@ -29,6 +29,7 @@ import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
+import { checkRestoredCopy } from "@/infrastructure/postgres/restored-copy";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
 import { accounts, adminActions, amenities, errorGroups, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
@@ -1069,6 +1070,18 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     await pingDatabase(db);
     await checkMigrations(db);
     await expect(checkMigrations(db, [{ when: 1, tag: "0000_cu" }, { when: 9e15, tag: "9999_moi" }])).rejects.toThrow("Thiếu 1 migration, từ 9999");
+  });
+
+  test("kiểm tra bản khôi phục: đọc được tin thì đạt, trống thì báo rõ bảng nào", async () => {
+    // Hủy giao dịch ở cuối để không ảnh hưởng các test khác.
+    await expect(db.transaction(async (tx) => {
+      const copy = tx as unknown as typeof db;
+      const [person] = await tx.select({ id: profiles.id }).from(profiles).limit(1);
+      await tx.insert(accounts).values({ userId: person!.id, accountId: person!.id, providerId: "credential" });
+      expect((await checkRestoredCopy(copy, createSchoolDirectory())).listings).toBeGreaterThan(0);
+      await tx.delete(accounts);
+      await checkRestoredCopy(copy, createSchoolDirectory());
+    })).rejects.toThrow("bảng: accounts");
   });
 
   test("lỗi hệ thống: gom lỗi giống nhau kể cả khi xảy ra cùng lúc, tự dọn lỗi cũ", async () => {

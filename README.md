@@ -56,6 +56,16 @@ Mỗi đêm, GitHub Actions (`.github/workflows/sao-luu.yml`) chép cơ sở d�
 Lần chạy nào lỗi thì GitHub gửi email cho bạn. GitHub tự tắt lịch chạy nếu kho code không có thay đổi nào trong 60 ngày, khi đó vào **Actions** bật lại.
 Bản sao lưu không gồm tệp ảnh, phiên đăng nhập và mã trong thư. Khôi phục xong thì mọi người phải đăng nhập lại.
 
+Mỗi đêm bản vừa cất được tải lại và khôi phục thử vào một cơ sở dữ liệu tạm, không mở được thì lần chạy đó báo lỗi.
+
+**Khi cần khôi phục thật**, máy phải có Docker:
+
+1. Tạo một cơ sở dữ liệu PostgreSQL mới, trống. Script không ghi đè lên nơi đã có dữ liệu.
+2. Tải tệp `.enc` của ngày cần lấy từ vùng chứa sao lưu.
+3. `RESTORE_DATABASE_URL="..." BACKUP_PASSWORD="..." scripts/restore.sh 2026-12-29.enc`
+4. `RESTORE_DATABASE_URL="..." npx tsx scripts/check-restore.ts`
+5. Đổi `DATABASE_URL` trên Vercel sang cơ sở dữ liệu mới rồi **Redeploy**.
+
 ## Lệnh khác
 
 | Lệnh | Việc |

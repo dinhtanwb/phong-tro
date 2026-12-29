@@ -17,3 +17,9 @@ test("bản sao lưu luôn được mã hóa và không nằm ở nơi công kha
   expect(workflow).not.toContain("upload-artifact");
   expect(workflow).not.toContain("pull_request");
 });
+
+test("chỉ xóa bản cũ sau khi đã khôi phục thử thành công", () => {
+  const order = ["aws s3 cp", "scripts/restore.sh", "check-restore.ts", "aws s3 rm"].map((text) => workflow.indexOf(text));
+  expect(order.every((at, index) => at > (order[index - 1] ?? 0))).toBe(true);
+  expect(readFileSync("scripts/restore.sh", "utf8")).not.toMatch(/pg_restore[^\n]*--clean/);
+});
