@@ -1,8 +1,10 @@
 import { and, asc, between, count, desc, eq, ne, sql, type SQL } from "drizzle-orm";
+import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
+import type { AdminAction } from "../../core/listings/admin-log";
 import type { ReviewStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
-import { listingImages, listingPreviousVersions, listings, profiles } from "./schema";
+import { adminActions, listingImages, listingPreviousVersions, listings, profiles } from "./schema";
 import { matchesWords } from "./search-text";
 import { isUuid } from "./uuid";
 
@@ -15,11 +17,21 @@ const isVersion = (seen: Date) => sql`date_trunc('milliseconds', ${listings.upda
 const keepUpdatedAt = { updatedAt: sql`${listings.updatedAt}` };
 
 export function createReviewStore(db: Database): ReviewStore {
-  /** Chỉ đổi được tin còn chờ duyệt và chưa bị sửa từ lúc admin mở xem, nên hai admin xử lý cùng lúc thì chỉ người đầu tiên thành công. */
-  async function decide(id: string, seen: Date, change: { status: "published" } | { status: "rejected"; rejectionReason: string }) {
-    if (!isUuid(id) || Number.isNaN(seen.getTime())) return false;
-    return (await db.update(listings).set(change).where(and(eq(listings.id, id), isWaiting, isVersion(seen))).returning({ id: listings.id })).length > 0;
+  type Change = { adminId: string; id: string; action: AdminAction; set: PgUpdateSetSource<typeof listings>; when: SQL | undefined; note?: string };
+
+  /** Đổi tin và ghi nhật ký trong cùng một giao dịch, nên không có thao tác nào thiếu nhật ký hoặc ngược lại. */
+  async function change({ adminId, id, action, set, when, note }: Change) {
+    if (!isUuid(id)) return false;
+    return db.transaction(async (tx) => {
+      const [row] = await tx.update(listings).set(set).where(and(eq(listings.id, id), isReal, when)).returning({ title: listings.title });
+      if (!row) return false;
+      await tx.insert(adminActions).values({ adminId, action, listingId: id, listingTitle: row.title, note });
+      return true;
+    });
   }
+
+  /** Chỉ đổi được bản admin đã xem, nên hai admin xử lý cùng lúc thì chỉ người đầu tiên thành công. */
+  const changeSeen = async (seen: Date, { when, ...rest }: Change) => !Number.isNaN(seen.getTime()) && change({ ...rest, when: and(when, isVersion(seen)) });
 
   const selectRows = () =>
     db
@@ -80,28 +92,29 @@ export function createReviewStore(db: Database): ReviewStore {
       return row!;
     },
 
-    approve: (id, seen) => decide(id, seen, { status: "published" }),
+    approve: (adminId, id, seen) => changeSeen(seen, { adminId, id, action: "approve", set: { status: "published" }, when: isWaiting }),
 
-    reject: (id, seen, reason) => decide(id, seen, { status: "rejected", rejectionReason: reason }),
+    reject: (adminId, id, seen, reason) =>
+      changeSeen(seen, { adminId, id, action: "reject", set: { status: "rejected", rejectionReason: reason }, when: isWaiting, note: reason }),
 
-    async verify(id, seen) {
-      if (!isUuid(id) || Number.isNaN(seen.getTime())) return false;
-      const rows = await db
-        .update(listings)
-        .set({ isVerified: true, ...keepUpdatedAt })
-        .where(and(eq(listings.id, id), eq(listings.status, "published"), eq(listings.isSample, false), isVersion(seen)))
-        .returning({ id: listings.id });
-      return rows.length > 0;
-    },
+    verify: (adminId, id, seen) =>
+      changeSeen(seen, { adminId, id, action: "verify", set: { isVerified: true, ...keepUpdatedAt }, when: and(eq(listings.status, "published"), eq(listings.isVerified, false)) }),
 
-    async unverify(id) {
-      if (!isUuid(id)) return false;
-      const rows = await db
-        .update(listings)
-        .set({ isVerified: false, ...keepUpdatedAt })
-        .where(and(eq(listings.id, id), eq(listings.isSample, false)))
-        .returning({ id: listings.id });
-      return rows.length > 0;
+    unverify: (adminId, id) => change({ adminId, id, action: "unverify", set: { isVerified: false, ...keepUpdatedAt }, when: eq(listings.isVerified, true) }),
+
+    async listActions({ listingId, limit, offset = 0 }) {
+      if (listingId !== undefined && !isUuid(listingId)) return [];
+      return db
+        .select({
+          id: adminActions.id, action: adminActions.action, adminName: profiles.fullName, listingId: adminActions.listingId,
+          listingTitle: adminActions.listingTitle, note: adminActions.note, createdAt: adminActions.createdAt,
+        })
+        .from(adminActions)
+        .leftJoin(profiles, eq(profiles.id, adminActions.adminId))
+        .where(listingId === undefined ? undefined : eq(adminActions.listingId, listingId))
+        .orderBy(desc(adminActions.createdAt), desc(adminActions.id))
+        .limit(limit)
+        .offset(offset);
     },
   };
 }

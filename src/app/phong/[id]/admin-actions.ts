@@ -28,10 +28,10 @@ async function run(id: string, change: () => Promise<Result>, notFound: string):
 export async function verifyListingAction(id: string, seen: number): Promise<string> {
   return run(
     String(id), async () => verifyListing(getReviews(), await getCurrentUser(), String(id), new Date(Number(seen))),
-    "Tin vừa được sửa hoặc không còn hiển thị. Bạn tải lại trang để xem bản mới nhất.",
+    "Tin vừa được sửa, đã có nhãn hoặc không còn hiển thị. Bạn tải lại trang để xem bản mới nhất.",
   );
 }
 
 export async function unverifyListingAction(id: string): Promise<string> {
-  return run(String(id), async () => unverifyListing(getReviews(), await getCurrentUser(), String(id)), "Không tìm thấy tin này.");
+  return run(String(id), async () => unverifyListing(getReviews(), await getCurrentUser(), String(id)), "Tin này không còn, hoặc nhãn đã được gỡ. Bạn tải lại trang.");
 }

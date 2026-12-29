@@ -1,4 +1,5 @@
 import type { Point } from "../geo";
+import type { AdminLogEntry } from "./admin-log";
 import type { RentGroup } from "./check-rent";
 import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
@@ -97,7 +98,7 @@ export interface ViewCounter {
   add(id: string, viewerId: string | null): Promise<void>;
 }
 
-/** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
+/** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. Thao tác nào đổi được tin thì cũng ghi vào nhật ký, tên người làm là `adminId`. */
 export interface ReviewStore {
   /**
    * Tin ở mọi trạng thái, mới nhất trước. Mọi từ trong `text` phải có trong tiêu đề, tên hoặc số điện thoại chủ trọ;
@@ -115,13 +116,15 @@ export interface ReviewStore {
   /** Giá thuê ở giữa của các tin đang hiển thị cùng loại phòng, trong khoảng diện tích, gồm cả phòng minh họa. */
   comparableRents(query: { exceptId: string; roomType: RoomType; ward: string; minArea: number; maxArea: number }): Promise<{ ward: RentGroup; city: RentGroup }>;
   /** Cho tin hiển thị. `seen` là updatedAt của bản admin đã xem. Trả về false nếu tin không còn chờ duyệt hoặc đã được sửa sau đó. */
-  approve(id: string, seen: Date): Promise<boolean>;
+  approve(adminId: string, id: string, seen: Date): Promise<boolean>;
   /** Từ chối và lưu lý do. `seen` và kết quả giống `approve`. */
-  reject(id: string, seen: Date, reason: string): Promise<boolean>;
-  /** Gắn nhãn đã xác minh cho tin đang hiển thị. `seen` giống `approve`. Không đổi ngày cập nhật của tin. */
-  verify(id: string, seen: Date): Promise<boolean>;
-  /** Trả về false nếu không có tin này hoặc là dữ liệu mẫu. */
-  unverify(id: string): Promise<boolean>;
+  reject(adminId: string, id: string, seen: Date, reason: string): Promise<boolean>;
+  /** Gắn nhãn đã xác minh cho tin đang hiển thị và chưa có nhãn. `seen` giống `approve`. Không đổi ngày cập nhật của tin. */
+  verify(adminId: string, id: string, seen: Date): Promise<boolean>;
+  /** Trả về false nếu không có tin này hoặc tin không có nhãn. */
+  unverify(adminId: string, id: string): Promise<boolean>;
+  /** Nhật ký, mới nhất trước. Có `listingId` thì chỉ lấy của tin đó. */
+  listActions(query: { listingId?: string; limit: number; offset?: number }): Promise<AdminLogEntry[]>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

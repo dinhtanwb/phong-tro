@@ -83,6 +83,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
   - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
+- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
 
 ## 5. Dữ liệu chính
 
@@ -93,6 +94,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **listing_previous_versions:** tin, nội dung trước lần sửa gần nhất, lý do bị từ chối của bản đó
 - **amenities**, **listing_amenities:** tiện ích
 - **favorites:** người dùng, tin
+- **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
 - **reports:** tin, người báo, lý do, mô tả, trạng thái
 
 **Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.

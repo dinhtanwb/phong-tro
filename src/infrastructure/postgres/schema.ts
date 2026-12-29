@@ -3,6 +3,7 @@ import {
   boolean, check, doublePrecision, index, integer, jsonb, pgSchema, primaryKey, smallint, text, timestamp, uniqueIndex, uuid,
 } from "drizzle-orm/pg-core";
 import { USER_ROLES } from "../../core/accounts/roles";
+import { ADMIN_ACTIONS } from "../../core/listings/admin-log";
 import type { ListingContent } from "../../core/listings/compare-versions";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
@@ -18,6 +19,7 @@ export const roomType = app.enum("room_type", ROOM_TYPES);
 export const listingStatus = app.enum("listing_status", LISTING_STATUSES);
 export const feeType = app.enum("fee_type", FEE_TYPES);
 export const feeUnit = app.enum("fee_unit", FEE_UNITS);
+export const adminAction = app.enum("admin_action", ADMIN_ACTIONS);
 export const reportReason = app.enum("report_reason", ["wrong_price", "already_rented", "fake_photos", "scam", "other"]);
 export const reportStatus = app.enum("report_status", ["open", "resolved", "dismissed"]);
 
@@ -236,4 +238,20 @@ export const reports = app.table(
     createdAt: timestamps.createdAt,
   },
   (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
+);
+
+/** Nhật ký thao tác của admin, chỉ ghi thêm. Xóa tin hoặc xóa tài khoản admin thì dòng nhật ký vẫn còn. */
+export const adminActions = app.table(
+  "admin_actions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    adminId: uuid("admin_id").references(() => profiles.id, { onDelete: "set null" }),
+    action: adminAction("action").notNull(),
+    listingId: uuid("listing_id").references(() => listings.id, { onDelete: "set null" }),
+    /** Tiêu đề lúc thao tác, để vẫn đọc được khi tin đã đổi hoặc đã xóa. */
+    listingTitle: text("listing_title").notNull(),
+    note: text("note").notNull().default(""),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [index("admin_actions_created_idx").on(t.createdAt.desc()), index("admin_actions_listing_idx").on(t.listingId, t.createdAt.desc())],
 );

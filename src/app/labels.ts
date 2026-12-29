@@ -71,6 +71,11 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", {
 });
 export const formatDate = (date: Date) => dateFormat.format(date);
 
+const dateTimeFormat = new Intl.DateTimeFormat("vi-VN", {
+  hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh",
+});
+export const formatDateTime = (date: Date) => dateTimeFormat.format(date);
+
 const millionFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
 export const formatMillion = (amount: number) => `${millionFormat.format(amount / 1_000_000)} triệu`;
 

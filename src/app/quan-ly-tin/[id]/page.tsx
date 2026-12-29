@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { toDetailData } from "@/core/listings/get-listing-detail";
 import { getContainer, getReviews } from "@/server/container";
 import { formatDate, listingStatusLabels } from "../../labels";
+import { LogList } from "../../log-list";
 import { AdminPanel } from "../../phong/[id]/admin-panel";
 import { ListingView } from "../../phong/[id]/listing-view";
 import { requirePage } from "../../require-page";
@@ -14,7 +15,8 @@ export const metadata: Metadata = { title: "Xem tin | Phòng trọ TP.HCM" };
 export default async function ManageListingPage({ params }: PageProps<"/quan-ly-tin/[id]">) {
   const { id } = await params;
   await requirePage("/quan-ly-tin", `/quan-ly-tin/${encodeURIComponent(id)}`);
-  const found = await getReviews().find(id);
+  const reviews = getReviews();
+  const [found, actions] = await Promise.all([reviews.find(id), reviews.listActions({ listingId: id, limit: 20 })]);
   if (!found) notFound();
   const { status, rejectionReason, detail } = found;
   if (status === "pending") redirect(`/duyet-tin/${id}`);
@@ -29,6 +31,12 @@ export default async function ManageListingPage({ params }: PageProps<"/quan-ly-
       </div>
       {/* Tin không hiển thị thì chỉ gỡ được nhãn, không gắn được. */}
       {(status === "published" || detail.isVerified) && <AdminPanel listing={listing} />}
+      {actions.length > 0 && (
+        <details className="mt-4 rounded-lg border border-line bg-white px-4">
+          <summary className="flex min-h-12 cursor-pointer items-center font-semibold">Các lần admin xử lý tin này ({actions.length === 20 ? "20 lần gần nhất" : actions.length})</summary>
+          <LogList entries={actions} showListing={false} />
+        </details>
+      )}
       <div className="mt-6"><ListingView listing={listing} /></div>
     </main>
   );
