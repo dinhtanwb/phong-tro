@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 import { hashPassword, verifyPassword } from "better-auth/crypto";
-import { and, eq, gt, like, lt, ne, or } from "drizzle-orm";
+import { and, eq, gt, like, lt, ne, or, sql } from "drizzle-orm";
 import type { AccountStore, CodePurpose } from "@/core/accounts/ports";
 import type { Database } from "@/infrastructure/postgres/client";
 import { cleanDraft } from "@/core/listings/draft";
@@ -35,7 +35,9 @@ export function createAccountStore(db: Database): AccountStore {
 
   return {
     async updateProfile(userId, { fullName, phone }) {
-      await db.update(profiles).set({ fullName, phone }).where(eq(profiles.id, userId));
+      await db.update(profiles).set({
+        fullName, phone, phoneVerifiedAt: sql`case when ${profiles.phone} = ${phone} then ${profiles.phoneVerifiedAt} end`,
+      }).where(eq(profiles.id, userId));
     },
 
     async changePassword(userId, { current, next, sessionToken }) {

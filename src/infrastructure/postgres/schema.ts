@@ -40,6 +40,8 @@ export const profiles = app.table("profiles", {
   emailVerified: boolean("email_verified").notNull().default(false),
   image: text("image"),
   phone: text("phone"),
+  /** Lúc admin xác nhận đúng số này là của người đó. Đổi số thì trống lại. */
+  phoneVerifiedAt: timestamp("phone_verified_at", { withTimezone: true }),
   role: userRole("role").notNull().default("renter"),
   isSample: boolean("is_sample").notNull().default(false),
   /** Trống khi tài khoản không bị khóa. */

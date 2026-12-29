@@ -254,7 +254,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
       const session = await gateway.open("chu-tro@example.com", input.password);
       expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
-      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", emailVerified: false, phone: null, role: "landlord" });
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", emailVerified: false, phone: null, phoneVerified: false, role: "landlord" });
     });
 
     test.each([
@@ -311,6 +311,31 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       await store.updateProfile(an.id, { fullName: "Tên Mới", phone: "0901234567" });
       expect(await gateway.findUser(an.token)).toMatchObject({ fullName: "Tên Mới", phone: "0901234567", role: "landlord" });
       expect(await gateway.findUser(binh.token)).toMatchObject({ fullName: "binh", phone: null });
+    });
+
+    test("xác thực số điện thoại: chỉ đúng số admin đã thấy, đổi số thì mất, có ghi nhật ký", async () => {
+      const [an, binh] = await twoPeople("xac-thuc-so");
+      const members = createMemberStore(db);
+      const isVerified = async (token: string) => (await gateway.findUser(token))!.phoneVerified;
+      const phone = "0901234567";
+      for (const { id } of [an, binh]) await store.updateProfile(id, { fullName: "Tên", phone });
+      expect(await members.verifyPhone(an.id, an.id, "0901234568")).toBe(false);
+      expect(await members.verifyPhone(an.id, "sai-dinh-dang", phone)).toBe(false);
+      expect((await Promise.all([1, 2].map(() => members.verifyPhone(an.id, an.id, phone)))).toSorted()).toEqual([false, true]);
+      expect([await isVerified(an.token), await isVerified(binh.token)]).toEqual([true, false]);
+
+      await store.updateProfile(an.id, { fullName: "Tên khác", phone });
+      expect(await isVerified(an.token)).toBe(true);
+      await store.updateProfile(an.id, { fullName: "Tên khác", phone: "0901234569" });
+      expect(await isVerified(an.token)).toBe(false);
+      await store.updateProfile(an.id, { fullName: "Tên khác", phone });
+      expect(await isVerified(an.token)).toBe(false);
+
+      expect(await members.verifyPhone(an.id, an.id, phone)).toBe(true);
+      expect([await members.unverifyPhone(an.id, an.id), await members.unverifyPhone(an.id, an.id)]).toEqual([true, false]);
+      const log = await db.select({ action: adminActions.action }).from(adminActions).where(eq(adminActions.memberId, an.id));
+      expect(log.map(({ action }) => action).toSorted()).toEqual(["unverify_phone", "verify_phone", "verify_phone"]);
+      await db.delete(adminActions).where(eq(adminActions.memberId, an.id));
     });
 
     test("đổi mật khẩu hủy các phiên khác của mình, không đụng người khác", async () => {

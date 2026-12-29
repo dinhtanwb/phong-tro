@@ -80,9 +80,9 @@ test("nêu rõ còn thiếu điều kiện nào", () => {
 
 test("xem trước hiện đúng tiện ích, ảnh và liên hệ", () => {
   const deps = { places, images: { toPublicUrl: (key: string) => `/x/${key}` }, wards: known.wards, amenities: [{ code: "wifi", name: "Wifi" }, { code: "khac", name: "Khác" }] };
-  const owner = { fullName: "Chị Lan", phone: "0901234567" };
+  const owner = { fullName: "Chị Lan", phone: "0901234567", phoneVerified: true };
   expect(previewDraft(deps, owner, "nhap", complete)).toMatchObject({
-    amenities: ["Wifi"], imageUrls: complete.images.map((key) => `/x/${key}`), contact: { status: "available", landlordName: "Chị Lan", phone: "0901234567" }, ...at,
+    amenities: ["Wifi"], imageUrls: complete.images.map((key) => `/x/${key}`), contact: { status: "available", landlordName: "Chị Lan", phone: "0901234567", isPhoneVerified: true }, ...at,
   });
   expect(previewDraft(deps, owner, "nhap", EMPTY_DRAFT)).toBeNull();
 });

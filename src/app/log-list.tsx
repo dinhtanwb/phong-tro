@@ -5,6 +5,7 @@ import { formatDateTime } from "./labels";
 const actionLabels: Record<AdminAction, string> = {
   approve: "Duyệt tin", reject: "Từ chối tin", verify: "Gắn nhãn Đã xác minh", unverify: "Gỡ nhãn Đã xác minh",
   resolve_reports: "Đóng báo cáo: có vi phạm, đã xử lý", dismiss_reports: "Đóng báo cáo: không thấy vi phạm", block: "Ẩn tin vi phạm", unblock: "Khôi phục tin bị ẩn", lock: "Khóa tài khoản", unlock: "Mở khóa tài khoản",
+  verify_phone: "Xác thực số điện thoại", unverify_phone: "Gỡ xác thực số điện thoại",
 };
 
 const NEEDS_REASON: readonly AdminAction[] = ["reject", "block", "lock"];

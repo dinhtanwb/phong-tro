@@ -1,4 +1,4 @@
-export const ADMIN_ACTIONS = ["approve", "reject", "verify", "unverify", "resolve_reports", "dismiss_reports", "block", "unblock", "lock", "unlock"] as const;
+export const ADMIN_ACTIONS = ["approve", "reject", "verify", "unverify", "resolve_reports", "dismiss_reports", "block", "unblock", "lock", "unlock", "verify_phone", "unverify_phone"] as const;
 export type AdminAction = (typeof ADMIN_ACTIONS)[number];
 
 /** Một dòng nhật ký. Chỉ được ghi thêm, không có chức năng sửa hay xóa. */

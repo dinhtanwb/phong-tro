@@ -7,12 +7,12 @@ test.each([
 ])("chuẩn hóa số %j", (input, expected) => expect(normalizePhone(input)).toBe(expected));
 
 test("tin mẫu không bao giờ lộ số, kể cả khi số hợp lệ", () => {
-  const contact = toContact({ landlordName: "A", landlordPhone: "0901234567", isSample: true });
+  const contact = toContact({ landlordName: "A", landlordPhone: "0901234567", landlordPhoneVerified: false, isSample: true });
   expect(contact).toEqual({ status: "sample", landlordName: "A" });
 });
 
 test("tin thật không có số thì báo thiếu", () => {
-  expect(toContact({ landlordName: "A", landlordPhone: null, isSample: false }).status).toBe("missing");
+  expect(toContact({ landlordName: "A", landlordPhone: null, landlordPhoneVerified: false, isSample: false }).status).toBe("missing");
 });
 
 test("link Zalo dùng số đã chuẩn hóa", () => {
