@@ -6,8 +6,7 @@ import type { ListingStatus } from "./types";
 
 /**
  * Những lần đổi trạng thái chủ trọ tự làm được, không cần duyệt lại vì nội dung đã được duyệt.
- * Không có đường nào từ "pending" hoặc "rejected" lên "published". Khi admin ẩn tin vi phạm (S3-28)
- * phải dùng dấu riêng, vì chủ trọ tự hiện lại được tin "hidden".
+ * Không có đường nào từ "pending", "rejected" hoặc "blocked" lên "published".
  */
 export const STATUS_CHANGES = {
   hide: { from: ["published"], to: "hidden" },

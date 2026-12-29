@@ -42,12 +42,16 @@ export default async function OverviewPage() {
         </p>
       )}
 
+      <Link href="/thong-ke" className={linkStyle}>Xem thống kê theo tuần</Link>
+
       <h2 className="mt-8 text-lg font-bold">Người dùng</h2>
       <dl className="mt-2 divide-y divide-line border-y border-line">
         {([["Người thuê", people.renters], ["Chủ trọ", people.landlords]] as const).map(([label, total]) => (
           <div key={label} className="flex min-h-12 items-center justify-between gap-4"><dt>{label}</dt><dd className="font-semibold">{formatNumber(total)}</dd></div>
         ))}
       </dl>
+
+      <Link href="/nguoi-dung" className={linkStyle}>Xem danh sách người dùng</Link>
 
       <h2 className="mt-8 text-lg font-bold">Thao tác gần đây</h2>
       {actions.length === 0 ? <p className="mt-2 text-muted">Chưa có thao tác nào.</p> : (

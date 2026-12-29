@@ -11,6 +11,7 @@ import { createDatabase, type Database } from "@/infrastructure/postgres/client"
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { createReportStore } from "@/infrastructure/postgres/report-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
@@ -74,6 +75,8 @@ export function getRateLimiter() {
 }
 
 export const getAccountStore = () => createAccountStore(getDatabase());
+
+export const getMembers = () => createMemberStore(getDatabase());
 
 let mailer: Mailer | undefined;
 

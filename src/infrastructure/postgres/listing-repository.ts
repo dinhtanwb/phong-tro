@@ -6,8 +6,7 @@ import type { ListingDetail } from "../../core/listings/types";
 import type { Database } from "./client";
 import { amenities, listingAmenities, listingFees, listingImages, listings, profiles } from "./schema";
 import { isUuid } from "./uuid";
-
-const isPublished = eq(listings.status, "published");
+import { isVisible } from "./visible-listing";
 
 /** Khoảng cách đường chim bay (công thức haversine), tính bằng km. */
 const distanceTo = ({ latitude, longitude }: Point) => sql<number>`(
@@ -90,7 +89,7 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
 
   const matches = (f: ListingFilters) =>
     and(
-      isPublished,
+      isVisible,
       f.area === undefined ? undefined : eq(listings.ward, f.area),
       // Địa chỉ trong tin có thể có hoặc không có chữ "Đường".
       f.street === undefined ? undefined : inArray(listings.street, [f.street, `Đường ${f.street}`]),
@@ -150,21 +149,21 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
 
     async findPublishedByIds(ids) {
       const valid = ids.filter(isUuid);
-      return valid.length ? selectSummaries().where(and(isPublished, inArray(listings.id, valid))) : [];
+      return valid.length ? selectSummaries().where(and(isVisible, inArray(listings.id, valid))) : [];
     },
 
     async findBySameLandlord({ id, limit }) {
       if (!isUuid(id)) return [];
       const owner = db.select({ ownerId: listings.ownerId }).from(listings).where(eq(listings.id, id));
       return selectSummaries()
-        .where(and(isPublished, ne(listings.id, id), inArray(listings.ownerId, owner)))
+        .where(and(isVisible, ne(listings.id, id), inArray(listings.ownerId, owner)))
         .orderBy(desc(listings.createdAt), desc(listings.id))
         .limit(limit);
     },
 
     findSimilar({ id, ward, roomType, monthlyRent, minRent, maxRent, limit }) {
       return selectSummaries()
-        .where(and(isPublished, ne(listings.id, id), gte(listings.monthlyRent, minRent), lte(listings.monthlyRent, maxRent)))
+        .where(and(isVisible, ne(listings.id, id), gte(listings.monthlyRent, minRent), lte(listings.monthlyRent, maxRent)))
         .orderBy(
           desc(eq(listings.ward, ward)),
           desc(eq(listings.roomType, roomType)),
@@ -178,7 +177,7 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
       return db
         .select({ ward: listings.ward, street: listings.street, total: count() })
         .from(listings)
-        .where(isPublished)
+        .where(isVisible)
         .groupBy(listings.ward, listings.street);
     },
 
@@ -186,6 +185,6 @@ export function createPostgresListingRepository(db: Database, schools: SchoolDir
       return db.select({ code: amenities.code, name: amenities.name }).from(amenities);
     },
 
-    findPublishedById: (id) => findDetail(db, id, isPublished),
+    findPublishedById: (id) => findDetail(db, id, isVisible),
   };
 }

@@ -14,7 +14,7 @@ const detail: ListingDetail = {
   createdAt: new Date(0), updatedAt: new Date(0), landlordName: "An", landlordPhone: null, fees: [], imageKeys: originals, amenities: ["Wifi"],
 };
 const setup = ({ owned = true, count = 0 } = {}) => ({
-  own: { find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status: "rented", rejectionReason: null, detail } : null)) },
+  own: { find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status: "rented", rejectionReason: null, blockedReason: null, detail } : null)) },
   drafts: { count: vi.fn<ListingDraftStore["count"]>(async () => count), create: vi.fn<ListingDraftStore["create"]>(async () => "nhap") },
   storage: { copy: vi.fn<ImageStorage["copy"]>(async () => {}) },
   removeImages: vi.fn<RemoveImages>(async () => {}),

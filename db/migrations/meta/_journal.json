@@ -113,6 +113,41 @@
       "when": 1798526432580,
       "tag": "0015_one_open_report",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1798527325385,
+      "tag": "0016_close_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798527394345,
+      "tag": "0017_block_listing",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1798527426640,
+      "tag": "0018_unblock_listing",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1798527544826,
+      "tag": "0019_lock_account",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1798527598453,
+      "tag": "0020_unlock_account",
+      "breakpoints": true
     }
   ]
 }

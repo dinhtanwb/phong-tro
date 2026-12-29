@@ -1,7 +1,8 @@
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { isAPIError } from "better-auth/api";
-import { and, eq, gt } from "drizzle-orm";
+import { and, eq, gt, isNotNull, isNull } from "drizzle-orm";
+import { AccountLockedError } from "@/core/accounts/lock-account";
 import type { AccountGateway, SessionGateway } from "@/core/accounts/ports";
 import type { SignUpRole } from "@/core/accounts/roles";
 import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from "@/core/accounts/sign-up";
@@ -56,7 +57,12 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
 
     async open(email, password) {
       try {
-        const { token } = await auth.api.signInEmail({ body: { email, password } });
+        const { token, user } = await auth.api.signInEmail({ body: { email, password } });
+        const [locked] = await db.select({ reason: profiles.lockReason }).from(profiles).where(and(eq(profiles.id, user.id), isNotNull(profiles.lockedAt)));
+        if (locked) {
+          await db.delete(sessions).where(eq(sessions.token, token));
+          throw new AccountLockedError(locked.reason ?? "");
+        }
         return { token, expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000) };
       } catch (error) {
         if (isAPIError(error) && WRONG_CREDENTIALS.includes(error.body?.code ?? "")) return null;
@@ -69,7 +75,7 @@ export function createAccountGateway(db: Database, secret: string): AccountGatew
         .select({ id: profiles.id, fullName: profiles.fullName, email: profiles.email, emailVerified: profiles.emailVerified, phone: profiles.phone, role: profiles.role })
         .from(sessions)
         .innerJoin(profiles, eq(profiles.id, sessions.userId))
-        .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date())));
+        .where(and(eq(sessions.token, token), gt(sessions.expiresAt, new Date()), isNull(profiles.lockedAt)));
       // Tài khoản đăng nhập được thì luôn có email, chỉ chủ trọ mẫu là không.
       return user?.email ? { ...user, email: user.email } : null;
     },

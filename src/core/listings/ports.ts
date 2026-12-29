@@ -2,13 +2,14 @@ import type { Point } from "../geo";
 import type { AdminLogEntry } from "./admin-log";
 import type { RentGroup } from "./check-rent";
 import type { PreviousVersion } from "./compare-versions";
+import type { ReportOutcome } from "./close-reports";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ReportReason, SentReport } from "./reports";
+import type { ReceivedReport, ReportReason, ReportStatus, SentReport } from "./reports";
 import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
-import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
+import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School, WeekStats } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -80,8 +81,8 @@ export type NewListing = Pick<
 export interface OwnListingStore {
   /** Tin gửi gần nhất trước. */
   list(ownerId: string): Promise<OwnListing[]>;
-  /** `rejectionReason` chỉ có khi tin đang bị từ chối. */
-  find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
+  /** `rejectionReason` chỉ có khi tin đang bị từ chối, `blockedReason` chỉ có khi admin đang ẩn tin. */
+  find(ownerId: string, id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; blockedReason: string | null; detail: ListingDetail } | null>;
   /**
    * Thay toàn bộ nội dung và đặt trạng thái. "published" và "hidden" chỉ để giữ nguyên trạng thái đang có, không chuyển tin khác sang được.
    * `isVerified: false` để gỡ nhãn đã xác minh, bỏ trống thì giữ nguyên.
@@ -104,13 +105,17 @@ export interface ViewCounter {
 /** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. Thao tác nào đổi được tin thì cũng ghi vào nhật ký, tên người làm là `adminId`. */
 export interface ReviewStore {
   overview(): Promise<AdminOverview>;
+  /** Tuần chứa `now` và các tuần trước đó, mới nhất trước, đủ `weeks` dòng kể cả tuần không có gì. */
+  weeklyStats(query: { weeks: number; now: Date }): Promise<WeekStats[]>;
   /**
    * Tin ở mọi trạng thái, mới nhất trước. Mọi từ trong `text` phải có trong tiêu đề, tên hoặc số điện thoại chủ trọ;
    * không phân biệt dấu và chữ hoa. Chuỗi trống thì trả về mọi tin. Có `status` thì chỉ lấy tin ở trạng thái đó. `total` là số tin khớp, kể cả phần vượt `limit`.
    */
   search(query: { text: string; status?: ListingStatus; limit: number }): Promise<{ items: ManagedListing[]; total: number }>;
-  /** Một tin ở bất kỳ trạng thái nào. `rejectionReason` chỉ có khi tin đang bị từ chối. */
-  find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
+  /** Một tin ở bất kỳ trạng thái nào. `rejectionReason` chỉ có khi tin đang bị từ chối, `blockedReason` chỉ có khi admin đang ẩn tin. */
+  find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; blockedReason: string | null; ownerId: string; isOwnerLocked: boolean; detail: ListingDetail } | null>;
+  /** Nơi gửi thư cho chủ tin. null nếu không có tin này, chủ tin chưa xác nhận email hoặc đang bị khóa. */
+  findOwnerContact(id: string): Promise<{ email: string; fullName: string; title: string } | null>;
   /** Tin chờ duyệt, chờ lâu nhất trước. */
   listPending(): Promise<PendingListing[]>;
   /** null nếu tin không còn chờ duyệt. */
@@ -127,6 +132,10 @@ export interface ReviewStore {
   verify(adminId: string, id: string, seen: Date): Promise<boolean>;
   /** Trả về false nếu không có tin này hoặc tin không có nhãn. */
   unverify(adminId: string, id: string): Promise<boolean>;
+  /** Ẩn tin vi phạm và lưu lý do. Trả về false nếu tin không ở một trong các trạng thái BLOCKABLE_STATUSES. Không đổi ngày cập nhật của tin. */
+  block(adminId: string, id: string, reason: string): Promise<boolean>;
+  /** Đưa tin admin đã ẩn về trạng thái trước đó. Trả về false nếu tin không bị admin ẩn. */
+  unblock(adminId: string, id: string): Promise<boolean>;
   /** Nhật ký, mới nhất trước. Có `listingId` thì chỉ lấy của tin đó. */
   listActions(query: { listingId?: string; limit: number; offset?: number }): Promise<AdminLogEntry[]>;
 }
@@ -151,6 +160,10 @@ export interface ReportStore {
   add(reporterId: string, listingId: string, report: { reason: ReportReason; details: string }): Promise<"sent" | "duplicate" | "not_found" | "own_listing">;
   /** Báo cáo của chính người này, mới nhất trước. */
   listByReporter(reporterId: string, limit: number): Promise<SentReport[]>;
+  /** Báo cáo của mọi người, chỉ dành cho admin. Đang chờ thì cũ nhất trước, đã xong thì mới nhất trước. `total` kể cả phần vượt `limit`. */
+  list(query: { status: ReportStatus; limit: number }): Promise<{ items: ReceivedReport[]; total: number }>;
+  /** Đóng các báo cáo còn chờ trong `ids`, mỗi tin ghi một dòng nhật ký. Trả về số báo cáo vừa đóng. */
+  close(adminId: string, ids: string[], outcome: ReportOutcome, note: string): Promise<number>;
 }
 
 /** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */

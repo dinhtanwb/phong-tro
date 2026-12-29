@@ -3,6 +3,7 @@ import type { FavoriteStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { favorites, listings } from "./schema";
 import { isUuid } from "./uuid";
+import { isVisible } from "./visible-listing";
 
 /** Câu lệnh nào cũng kèm điều kiện người lưu. */
 export function createFavoriteStore(db: Database): FavoriteStore {
@@ -42,7 +43,7 @@ export function createFavoriteStore(db: Database): FavoriteStore {
 
     async add(profileId, listingId, max) {
       if (!isUuid(listingId)) return "not_found";
-      const [listing] = await db.select({ rent: listings.monthlyRent }).from(listings).where(and(eq(listings.id, listingId), eq(listings.status, "published")));
+      const [listing] = await db.select({ rent: listings.monthlyRent }).from(listings).where(and(eq(listings.id, listingId), isVisible));
       if (!listing) return "not_found";
       const mine = eq(favorites.profileId, profileId);
       if ((await db.$count(favorites, and(mine, eq(favorites.listingId, listingId)))) > 0) return "saved";

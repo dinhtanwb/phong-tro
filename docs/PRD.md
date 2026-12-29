@@ -81,6 +81,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tin được duyệt xong, chủ trọ chỉnh ghim được, hoặc tự ghim nếu bản đồ không có tên đường đó. Đổi địa chỉ thì ghim được đặt lại. Ghim phải gần phường đã khai, và không làm tin phải duyệt lại.
   - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
   - Tin mới ở trạng thái "Chờ duyệt".
+  - Trang "Quy định đăng tin" ai cũng xem được, có link ở form đăng tin, trang xem trước, tin bị từ chối hoặc bị ẩn, và form báo cáo.
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
   - Chủ trọ chỉ sửa được tin của mình.
   - Sửa giá, phí, địa chỉ, ảnh, tiêu đề, mô tả hoặc nội quy thì tin phải duyệt lại. Sửa chỗ khác thì tin vẫn hiển thị.
@@ -91,26 +92,35 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tin sửa rồi gửi lại thì hiện rõ những chỗ đã đổi so với bản trước, kèm lý do từ chối lần trước nếu có.
   - Tìm tin ở mọi trạng thái theo tiêu đề, tên hoặc số điện thoại chủ trọ, gõ không dấu cũng được.
   - Cảnh báo khi giá thuê thấp hơn một nửa hoặc cao hơn gấp đôi giá ở giữa của các phòng cùng loại, diện tích gần bằng. Chỉ để chú ý, không chặn duyệt.
+  - Duyệt hoặc từ chối xong thì gửi email cho chủ trọ, từ chối thì kèm lý do. Gửi thư lỗi không làm hỏng việc duyệt.
 - **5.2** Gắn hoặc gỡ nhãn "Đã xác minh".
   - Nhãn này tách biệt với "đã duyệt": duyệt là nội dung hợp lệ, xác minh là đã kiểm tra phòng có thật.
   - Chủ trọ đổi địa chỉ thì nhãn tự gỡ, vì chưa ai kiểm tra chỗ mới.
 - **5.3** Xem và xử lý báo cáo, ẩn tin vi phạm.
-- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
+  - Báo cáo đang chờ được gom theo tin, tin bị nhiều người báo cáo nhất ở trên, bằng nhau thì tin bị báo cáo trước ở trên. Xem lại được các báo cáo đã xử lý.
+  - Đóng báo cáo phải chọn kết quả: có vi phạm đã xử lý, hoặc không thấy vi phạm. Ghi chú thêm được, người gửi đọc được ghi chú.
+  - Ẩn tin vi phạm phải ghi lý do, chủ trọ đọc được trên web và nhận email. Chủ trọ không tự hiện lại hay sửa được tin này, chỉ sao chép thành tin mới để gửi duyệt.
+  - Ẩn nhầm thì admin khôi phục được, tin về đúng trạng thái trước khi bị ẩn.
+- **5.4** Nhật ký: ai duyệt, từ chối, gắn hoặc gỡ nhãn tin nào, đóng báo cáo nào, ẩn hoặc khôi phục tin nào, khóa hoặc mở khóa ai, lúc nào. Không sửa hay xóa được, vẫn còn khi tin đã xóa.
+- **5.5** Danh sách người dùng: tìm theo tên, email hoặc số điện thoại, lọc theo vai trò.
+  - Khóa tài khoản vi phạm phải ghi lý do. Người bị khóa bị đăng xuất khỏi mọi thiết bị, đăng nhập lại thì thấy lý do, và tin của họ không hiện với người thuê. Không khóa được admin.
+  - Mở khóa thì đăng nhập lại được, tin về như trước khi khóa.
+- **5.6** Thống kê 12 tuần gần nhất: tin gửi, lần duyệt, từ chối, ẩn tin, báo cáo. Tuần tính từ thứ hai theo giờ Việt Nam.
 
 ## 5. Dữ liệu chính
 
-- **profiles:** id, họ tên, số điện thoại, vai trò
-- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
+- **profiles:** id, họ tên, số điện thoại, vai trò, ngày và lý do bị khóa
+- **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, lý do admin ẩn và trạng thái trước đó, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
 - **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
 - **listing_previous_versions:** tin, nội dung trước lần sửa gần nhất, lý do bị từ chối của bản đó
 - **amenities**, **listing_amenities:** tiện ích
 - **favorites:** người dùng, tin, giá và tình trạng người lưu đã biết, ghi chú riêng
 - **saved_filters:** người dùng, mô tả, bộ lọc
-- **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
-- **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái
+- **admin_actions:** admin, thao tác, tin và tiêu đề lúc đó, hoặc người dùng và tên lúc đó, lý do hoặc ghi chú, ngày giờ
+- **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái, ghi chú và admin đã đóng, ngày đóng
 
-**Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
+**Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn (chủ trọ tự ẩn), Bị ẩn do vi phạm (admin ẩn).
 
 **Lưu ý địa chỉ:** từ 7/2025 TP.HCM không còn cấp quận và nhiều phường đã sáp nhập. Lưu cả phường hiện hành lẫn tên khu vực cũ (ví dụ "Quận 10") để hiện trong địa chỉ. Bộ lọc chỉ dùng tên hiện hành.
 

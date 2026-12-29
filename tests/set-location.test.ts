@@ -13,7 +13,7 @@ const setup = ({ status = "published" as ListingStatus, owned = true, saved = tr
   schools,
   places: { locate: vi.fn<AddressLocator["locate"]>(() => null) },
   own: {
-    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, detail: { ward } as ListingDetail } : null)),
+    find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status, rejectionReason: null, blockedReason: null, detail: { ward } as ListingDetail } : null)),
     setLocation: vi.fn<OwnListingStore["setLocation"]>(async () => saved),
   },
 });

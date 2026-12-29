@@ -1,3 +1,4 @@
+import type { Member, MemberQuery } from "./members";
 import type { RateRule } from "./rate-limit";
 import type { SignUpRole, UserRole } from "./roles";
 
@@ -29,9 +30,9 @@ export interface Session {
 }
 
 export interface SessionGateway {
-  /** Mở phiên mới. Sai email hoặc sai mật khẩu đều trả về null. */
+  /** Mở phiên mới. Sai email hoặc sai mật khẩu đều trả về null. Đúng mật khẩu mà tài khoản đang bị khóa thì ném AccountLockedError. */
   open(email: string, password: string): Promise<Session | null>;
-  /** Vai trò đọc lại từ dữ liệu mỗi lần, nên đổi vai trò là có hiệu lực ngay. */
+  /** Vai trò và việc khóa đọc lại từ dữ liệu mỗi lần, nên có hiệu lực ngay. Tài khoản đang bị khóa thì trả về null. */
   findUser(token: string): Promise<CurrentUser | null>;
   /** Hủy đúng phiên này. Các thiết bị khác của cùng tài khoản vẫn đăng nhập. */
   close(token: string): Promise<void>;
@@ -65,4 +66,14 @@ export interface AccountStore {
   imageKeysOf(userId: string): Promise<string[]>;
   /** Xóa tài khoản cùng tin đã đăng, tin đã lưu và mọi phiên. Trả về false nếu mật khẩu không đúng. */
   deleteAccount(userId: string, password: string): Promise<boolean>;
+}
+
+/** Người dùng thật, chỉ dành cho admin. */
+export interface MemberStore {
+  /** Mới đăng ký trước. `total` là số người khớp, kể cả phần vượt `limit`. */
+  search(query: MemberQuery): Promise<{ items: Member[]; total: number }>;
+  /** Khóa, hủy mọi phiên đăng nhập và ghi nhật ký. Trả về false nếu đã khóa, không có người này, hoặc là admin. */
+  lock(adminId: string, id: string, reason: string): Promise<boolean>;
+  /** Trả về false nếu không có người này hoặc không bị khóa. */
+  unlock(adminId: string, id: string): Promise<boolean>;
 }

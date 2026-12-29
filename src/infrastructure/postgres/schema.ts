@@ -40,6 +40,9 @@ export const profiles = app.table("profiles", {
   phone: text("phone"),
   role: userRole("role").notNull().default("renter"),
   isSample: boolean("is_sample").notNull().default(false),
+  /** Trống khi tài khoản không bị khóa. */
+  lockedAt: timestamp("locked_at", { withTimezone: true }),
+  lockReason: text("lock_reason"),
   ...timestamps,
 });
 
@@ -126,6 +129,9 @@ export const listings = app.table(
     longitude: doublePrecision("longitude"),
     status: listingStatus("status").notNull().default("pending"),
     rejectionReason: text("rejection_reason"),
+    /** Lý do admin ẩn tin, và trạng thái ngay trước đó để khôi phục. Trống khi tin không bị ẩn. */
+    blockedReason: text("blocked_reason"),
+    blockedFrom: listingStatus("blocked_from"),
     /** Mỗi máy tính một lượt, không tính chủ trọ. */
     viewCount: integer("view_count").notNull().default(0),
     isVerified: boolean("is_verified").notNull().default(false),
@@ -259,6 +265,10 @@ export const reports = app.table(
     reason: reportReason("reason").notNull(),
     details: text("details"),
     status: reportStatus("status").notNull().default("open"),
+    /** Ghi chú của admin khi đóng báo cáo, người gửi đọc được. */
+    note: text("note").notNull().default(""),
+    handledBy: uuid("handled_by").references(() => profiles.id, { onDelete: "set null" }),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
     createdAt: timestamps.createdAt,
   },
   (t) => [
@@ -276,8 +286,11 @@ export const adminActions = app.table(
     adminId: uuid("admin_id").references(() => profiles.id, { onDelete: "set null" }),
     action: adminAction("action").notNull(),
     listingId: uuid("listing_id").references(() => listings.id, { onDelete: "set null" }),
-    /** Tiêu đề lúc thao tác, để vẫn đọc được khi tin đã đổi hoặc đã xóa. */
-    listingTitle: text("listing_title").notNull(),
+    /** Tiêu đề lúc thao tác, để vẫn đọc được khi tin đã đổi hoặc đã xóa. Trống khi thao tác với tài khoản. */
+    listingTitle: text("listing_title"),
+    /** Người bị khóa hoặc được mở khóa, và tên lúc đó. Trống khi thao tác với tin. */
+    memberId: uuid("member_id").references(() => profiles.id, { onDelete: "set null" }),
+    memberName: text("member_name"),
     note: text("note").notNull().default(""),
     createdAt: timestamps.createdAt,
   },

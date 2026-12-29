@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { AccountLockedError } from "@/core/accounts/lock-account";
 import type { RateLimiter, Session, SessionGateway } from "@/core/accounts/ports";
 import { signIn } from "@/core/accounts/sign-in";
 
@@ -41,6 +42,15 @@ test("đang bị khóa thì không kiểm tra mật khẩu nữa, dù nhập đ�
   expect(await signIn({ sessions, limiter }, { email: "An@example.com", password: "12345678" })).toEqual({ ok: false, errors: { lockedMinutes: 15 } });
   expect(limiter.take).toHaveBeenCalledWith("mat-khau:an@example.com", { max: 5, minutes: 15 });
   expect(sessions.open).not.toHaveBeenCalled();
+});
+
+test("tài khoản bị khóa: báo lý do khi đúng mật khẩu, lỗi khác thì không nuốt mất", async () => {
+  const sessions = fake();
+  const limiter = limits();
+  sessions.open.mockRejectedValueOnce(new AccountLockedError("Lừa cọc"));
+  expect(await signIn({ sessions, limiter }, { email: "an@example.com", password: "12345678" })).toEqual({ ok: false, errors: { lockReason: "Lừa cọc" } });
+  sessions.open.mockRejectedValueOnce(new Error("mất kết nối"));
+  await expect(signIn({ sessions, limiter }, { email: "an@example.com", password: "12345678" })).rejects.toThrow("mất kết nối");
 });
 
 test("chỉ đếm lại từ đầu khi đăng nhập đúng", async () => {

@@ -1,12 +1,13 @@
-import { and, asc, between, count, desc, eq, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, between, count, desc, eq, inArray, isNull, ne, sql, type SQL, type SQLWrapper } from "drizzle-orm";
 import type { PgUpdateSetSource } from "drizzle-orm/pg-core";
 import type { UserRole } from "../../core/accounts/roles";
 import type { AdminAction } from "../../core/listings/admin-log";
+import { BLOCKABLE_STATUSES } from "../../core/listings/block-listing";
 import type { ReviewStore } from "../../core/listings/ports";
-import type { ListingStatus } from "../../core/listings/types";
+import type { ListingStatus, WeekStats } from "../../core/listings/types";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
-import { adminActions, listingImages, listingPreviousVersions, listings, profiles } from "./schema";
+import { adminActions, listingImages, listingPreviousVersions, listings, profiles, reports } from "./schema";
 import { matchesWords } from "./search-text";
 import { isUuid } from "./uuid";
 
@@ -15,7 +16,7 @@ const isWaiting = and(eq(listings.status, "pending"), isReal)!;
 
 // PostgreSQL lưu tới phần triệu giây, Date của JavaScript chỉ tới phần nghìn.
 const isVersion = (seen: Date) => sql`date_trunc('milliseconds', ${listings.updatedAt}) = ${seen.toISOString()}::timestamptz`;
-/** Gắn hay gỡ nhãn không phải là chủ trọ cập nhật tin. */
+/** Gắn, gỡ nhãn hay ẩn tin vi phạm không phải là chủ trọ cập nhật tin. */
 const keepUpdatedAt = { updatedAt: sql`${listings.updatedAt}` };
 
 export function createReviewStore(db: Database): ReviewStore {
@@ -64,9 +65,26 @@ export function createReviewStore(db: Database): ReviewStore {
       const inRole = (role: UserRole) => roles.find((row) => row.role === role)?.total ?? 0;
       const { waitingSince, ...published } = listing!;
       return {
-        byStatus: { pending: inStatus("pending"), published: inStatus("published"), rejected: inStatus("rejected"), rented: inStatus("rented"), hidden: inStatus("hidden") },
+        byStatus: { pending: inStatus("pending"), published: inStatus("published"), rejected: inStatus("rejected"), rented: inStatus("rented"), hidden: inStatus("hidden"), blocked: inStatus("blocked") },
         waitingSince, published, people: { renters: inRole("renter"), landlords: inRole("landlord") },
       };
+    },
+
+    async weeklyStats({ weeks, now }) {
+      const zone = sql.raw("'Asia/Ho_Chi_Minh'");
+      const inWeek = (column: SQLWrapper) => sql`${column} >= monday at time zone ${zone} and ${column} < (monday + interval '1 week') at time zone ${zone}`;
+      const actions = (action: AdminAction) => sql`(select count(*)::int from ${adminActions} where ${adminActions.action} = ${action} and ${inWeek(adminActions.createdAt)})`;
+      const rows = await db.execute<WeekStats>(sql`
+        select to_char(monday, 'YYYY-MM-DD') as monday,
+          (select count(*)::int from ${listings} where ${isReal} and ${inWeek(listings.createdAt)}) as submitted,
+          ${actions("approve")} as approved, ${actions("reject")} as rejected, ${actions("block")} as blocked,
+          (select count(*)::int from ${reports} where ${inWeek(reports.createdAt)}) as reported
+        from (
+          select date_trunc('week', ${now.toISOString()}::timestamptz at time zone ${zone}) - week * interval '1 week' as monday
+          from generate_series(0, ${weeks}::int - 1) as week
+        ) as calendar
+        order by calendar.monday desc`);
+      return [...rows];
     },
 
     async search({ text, status, limit }) {
@@ -81,10 +99,21 @@ export function createReviewStore(db: Database): ReviewStore {
     async find(id) {
       if (!isUuid(id)) return null;
       const [[row], detail] = await Promise.all([
-        db.select({ status: listings.status, rejectionReason: listings.rejectionReason }).from(listings).where(and(eq(listings.id, id), isReal)),
+        db.select({ status: listings.status, rejectionReason: listings.rejectionReason, blockedReason: listings.blockedReason, ownerId: listings.ownerId, isOwnerLocked: sql<boolean>`${profiles.lockedAt} is not null` })
+          .from(listings).innerJoin(profiles, eq(profiles.id, listings.ownerId)).where(and(eq(listings.id, id), isReal)),
         findDetail(db, id, isReal),
       ]);
-      return row && detail ? { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
+      return row && detail ? { ...row, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
+    },
+
+    async findOwnerContact(id) {
+      if (!isUuid(id)) return null;
+      const [row] = await db
+        .select({ email: profiles.email, fullName: profiles.fullName, title: listings.title })
+        .from(listings)
+        .innerJoin(profiles, eq(profiles.id, listings.ownerId))
+        .where(and(eq(listings.id, id), isReal, eq(profiles.emailVerified, true), isNull(profiles.lockedAt)));
+      return row?.email ? { ...row, email: row.email } : null;
     },
 
     listPending: () =>
@@ -127,12 +156,26 @@ export function createReviewStore(db: Database): ReviewStore {
 
     unverify: (adminId, id) => change({ adminId, id, action: "unverify", set: { isVerified: false, ...keepUpdatedAt }, when: eq(listings.isVerified, true) }),
 
+    block: (adminId, id, reason) =>
+      change({
+        adminId, id, action: "block", note: reason, when: inArray(listings.status, [...BLOCKABLE_STATUSES]),
+        // Trong câu lệnh update, vế phải đọc giá trị cũ, nên đây là trạng thái trước khi ẩn.
+        set: { status: "blocked", blockedReason: reason, blockedFrom: sql`${listings.status}`, ...keepUpdatedAt },
+      }),
+
+    unblock: (adminId, id) =>
+      change({
+        adminId, id, action: "unblock", when: eq(listings.status, "blocked"),
+        // Không rõ trạng thái cũ thì về "hidden", để chủ trọ tự quyết định có hiện lại không.
+        set: { status: sql`coalesce(${listings.blockedFrom}, 'hidden')`, blockedReason: null, blockedFrom: null, ...keepUpdatedAt },
+      }),
+
     async listActions({ listingId, limit, offset = 0 }) {
       if (listingId !== undefined && !isUuid(listingId)) return [];
       return db
         .select({
           id: adminActions.id, action: adminActions.action, adminName: profiles.fullName, listingId: adminActions.listingId,
-          listingTitle: adminActions.listingTitle, note: adminActions.note, createdAt: adminActions.createdAt,
+          listingTitle: adminActions.listingTitle, memberId: adminActions.memberId, memberName: adminActions.memberName, note: adminActions.note, createdAt: adminActions.createdAt,
         })
         .from(adminActions)
         .leftJoin(profiles, eq(profiles.id, adminActions.adminId))

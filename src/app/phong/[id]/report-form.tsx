@@ -5,6 +5,7 @@ import { startTransition, useActionState, useState } from "react";
 import { MAX_REPORT_DETAILS_LENGTH, REPORT_REASONS, type ReportResult } from "@/core/listings/reports";
 import { FormError, SubmitButton } from "../../form-parts";
 import { reportReasonLabels } from "../../labels";
+import { PostingRulesLink } from "../../posting-rules-link";
 import { reportListingAction } from "./report-actions";
 
 const errorTexts: Record<Exclude<ReportResult, "sent" | "sign_in"> | "failed", string> = {
@@ -53,6 +54,7 @@ export function ReportForm({ id }: { id: string }) {
         {result && result !== "sign_in" && <FormError>{errorTexts[result]}</FormError>}
         <SubmitButton isPending={isPending} pendingText="Đang gửi…" danger>Gửi báo cáo</SubmitButton>
         <p className="text-sm text-muted">Chủ trọ không biết ai đã báo cáo.</p>
+        <PostingRulesLink />
       </form>
     </details>
   );

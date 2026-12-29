@@ -18,7 +18,7 @@ export default async function AdminLogPage({ searchParams }: PageProps<"/nhat-ky
   return (
     <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
       <h1 className="text-2xl font-bold">Nhật ký admin</h1>
-      <p className="mt-2 text-muted">Các lần duyệt, từ chối tin và gắn, gỡ nhãn. Mới nhất ở trên, không sửa hay xóa được.</p>
+      <p className="mt-2 text-muted">Mọi thao tác của admin với tin, báo cáo và tài khoản. Mới nhất ở trên, không sửa hay xóa được.</p>
       {entries.length === 0 && <p className="mt-6">{page === 1 ? "Chưa có thao tác nào." : "Không còn thao tác nào cũ hơn."}</p>}
       <div className="mt-4"><LogList entries={entries.slice(0, PER_PAGE)} /></div>
       <nav aria-label="Chuyển trang" className="mt-4 flex justify-between gap-4">

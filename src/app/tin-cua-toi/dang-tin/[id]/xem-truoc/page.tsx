@@ -5,6 +5,7 @@ import { previewDraft } from "@/core/listings/preview-draft";
 import { missingRequirements, type Requirement } from "@/core/listings/submit-draft";
 import { getContainer, getDrafts } from "@/server/container";
 import { ListingView } from "../../../../phong/[id]/listing-view";
+import { PostingRulesLink } from "../../../../posting-rules-link";
 import { requirePage } from "../../../../require-page";
 import { SubmitForm } from "./submit-form";
 
@@ -30,6 +31,7 @@ export default async function PreviewPage({ params }: PageProps<"/tin-cua-toi/da
     <main className="mx-auto max-w-4xl px-4 pt-6 sm:pt-10">
       <h1 className="text-lg font-bold">Xem trước tin</h1>
       <p className="mt-1 text-muted">Người thuê sẽ thấy tin của bạn như dưới đây, sau khi tin được duyệt.</p>
+      <PostingRulesLink />
       {missing.length > 0 && (
         <div className="mt-4 rounded-lg border border-line bg-white p-4">
           <p className="font-semibold">Còn việc cần làm trước khi gửi duyệt:</p>

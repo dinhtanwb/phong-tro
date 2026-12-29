@@ -1,7 +1,9 @@
 import { and, eq, sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
 import { distanceKm, pointOf } from "@/core/geo";
+import { AccountLockedError } from "@/core/accounts/lock-account";
+import { STATUS_CHANGES } from "@/core/listings/change-status";
 import { cleanDraft } from "@/core/listings/draft";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { newImageKey } from "@/core/listings/images";
@@ -23,10 +25,11 @@ import { createDatabase } from "@/infrastructure/postgres/client";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
+import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, adminActions, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -846,6 +849,203 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await own.remove(an, id)).toSorted()).toEqual(["anh-0", "anh-1"]);
       expect(await own.find(an, id)).toBeNull();
       expect(await db.$count(listingImages, eq(listingImages.listingId, id))).toBe(0);
+    });
+  });
+
+  describe("xử lý vi phạm", () => {
+    const own = createOwnListingStore(db);
+    const store = createReportStore(db);
+    const scam = { reason: "scam" as const, details: "Đòi cọc trước" };
+    let an: string, binh: string, chi: string;
+    const add = async (title: string, status: ListingStatus = "published", ownerId = an) => {
+      const [row] = await db.insert(listings).values({
+        ownerId, title, status, description: "Mô tả", roomType: "room", monthlyRent: 3_000_000, areaSqm: 20, maxOccupants: 2, street: "Lý Thường Kiệt", ward: "Phường Diên Hồng", legacyArea: "",
+      }).returning();
+      return row!.id;
+    };
+    beforeAll(async () => {
+      const people = await db.insert(profiles).values([
+        { fullName: "An", role: "landlord" as const, email: "an@example.com" }, { fullName: "Bình", email: "binh@example.com" }, { fullName: "Chi", email: "chi@example.com" },
+      ]).returning();
+      [an, binh, chi] = people.map(({ id }) => id) as [string, string, string];
+      await addAdmin();
+    });
+    beforeEach(() => db.delete(reports));
+    afterAll(async () => {
+      await db.delete(reports);
+      await db.delete(profiles).where(eq(profiles.isSample, false));
+    });
+
+    test("danh sách báo cáo: đúng trạng thái, cũ nhất trước, còn đọc được khi tin ẩn, tin xóa hoặc người gửi xóa tài khoản", async () => {
+      const [first, second] = [await add("Tin một"), await add("Tin hai")];
+      const [guest] = await db.insert(profiles).values({ fullName: "Khách" }).returning();
+      await store.add(binh, first, scam);
+      await store.add(guest!.id, second, { reason: "other", details: "Sai địa chỉ" });
+      await db.update(listings).set({ status: "hidden" }).where(eq(listings.id, first));
+      const { items, total } = await store.list({ status: "open", limit: 1 });
+      expect(total).toBe(2);
+      expect(items).toMatchObject([{ listingId: first, listingTitle: "Tin một", listingStatus: "hidden", landlordName: "An", reporterName: "Bình", ...scam }]);
+      await own.remove(an, second);
+      await db.delete(profiles).where(eq(profiles.id, guest!.id));
+      expect((await store.list({ status: "open", limit: 9 })).items[1]).toMatchObject({ listingId: null, listingTitle: "Tin hai", listingStatus: null, landlordName: null, reporterName: null, details: "Sai địa chỉ" });
+      expect(await store.list({ status: "resolved", limit: 9 })).toEqual({ items: [], total: 0 });
+    });
+
+    test("đóng báo cáo: chỉ các báo cáo đã đọc, mỗi tin một dòng nhật ký, người gửi thấy kết quả", async () => {
+      const id = await add("Nhiều báo cáo");
+      await store.add(binh, id, scam);
+      await store.add(chi, id, scam);
+      const seen = (await store.list({ status: "open", limit: 9 })).items.map((report) => report.id);
+      const [guest] = await db.insert(profiles).values({ fullName: "Đến sau" }).returning();
+      await store.add(guest!.id, id, scam);
+      expect(await store.close(admin, ["sai-dinh-dang"], "resolved", "")).toBe(0);
+      const results = await Promise.all([store.close(admin, seen, "resolved", "Đã ẩn tin"), store.close(admin, seen, "dismissed", "")]);
+      expect(results.toSorted()).toEqual([0, 2]);
+      expect((await store.list({ status: "open", limit: 9 })).items).toMatchObject([{ reporterName: "Đến sau", handledAt: null }]);
+      const action = results[0] === 2 ? { action: "resolve_reports", note: "Đã ẩn tin" } : { action: "dismiss_reports", note: "" };
+      expect(await createReviewStore(db).listActions({ listingId: id, limit: 9 })).toMatchObject([{ ...action, listingTitle: "Nhiều báo cáo", adminName: "Quản trị" }]);
+      const status = results[0] === 2 ? "resolved" : "dismissed";
+      expect((await store.list({ status, limit: 9 })).items).toMatchObject([{ note: action.note, handlerName: "Quản trị", handledAt: expect.any(Date) }, { handlerName: "Quản trị" }]);
+      expect(await store.listByReporter(binh, 9)).toMatchObject([{ status, note: action.note }]);
+    });
+
+    test("ẩn tin vi phạm: người thuê không thấy, chủ trọ đọc được lý do nhưng không tự đưa lên lại được", async () => {
+      const reviews = createReviewStore(db);
+      const [id, pending, rejected] = [await add("Vi phạm"), await add("Chờ duyệt", "pending"), await add("Bị từ chối", "rejected")];
+      const [sample] = await db.select().from(listings).where(and(eq(listings.status, "published"), eq(listings.isSample, true)));
+      for (const other of [pending, rejected, sample!.id, "sai-dinh-dang"]) expect(await reviews.block(admin, other, "Ảnh giả")).toBe(false);
+      const { updatedAt } = (await own.find(an, id))!.detail;
+      expect(await reviews.block(admin, id, "Ảnh giả")).toBe(true);
+      expect(await reviews.block(admin, id, "Lần hai")).toBe(false);
+      expect(await repository.findPublishedById(id)).toBeNull();
+      expect(await own.find(an, id)).toMatchObject({ status: "blocked", blockedReason: "Ảnh giả", detail: { updatedAt } });
+      expect(await reviews.find(id)).toMatchObject({ status: "blocked", blockedReason: "Ảnh giả" });
+      expect(await store.add(binh, id, scam)).toBe("not_found");
+      // Mọi đường của chủ trọ đều bị chặn ngay trong câu lệnh, không chỉ ở giao diện.
+      const { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea } = (await own.find(an, id))!.detail;
+      const content = { title, description, houseRules, roomType, monthlyRent, deposit, areaSqm, bedrooms, maxOccupants, houseNumber, street, ward, legacyArea, latitude: null, longitude: null, fees: [], imageKeys: [], amenityCodes: [] };
+      for (const status of ["pending", "published", "hidden"] as const) expect(await own.update(an, id, content, status)).toBe(false);
+      for (const { from, to } of Object.values(STATUS_CHANGES)) expect(await own.changeStatus(an, id, from, to)).toBe(false);
+      expect(await own.setLocation(an, id, { latitude: 10.7, longitude: 106.6 })).toBe(false);
+      expect((await own.find(an, id))!.status).toBe("blocked");
+      expect(await reviews.listActions({ listingId: id, limit: 9 })).toMatchObject([{ action: "block", note: "Ảnh giả" }]);
+      expect((await reviews.overview()).byStatus.blocked).toBe(1);
+    });
+
+    test.each(["published", "hidden", "rented"] as const)("khôi phục tin bị ẩn nhầm về đúng trạng thái cũ: %s", async (status) => {
+      const reviews = createReviewStore(db);
+      const id = await add("Ẩn nhầm", status);
+      expect(await reviews.unblock(admin, id)).toBe(false);
+      await reviews.block(admin, id, "Nhầm");
+      expect(await reviews.unblock(admin, "sai-dinh-dang")).toBe(false);
+      expect((await Promise.all([reviews.unblock(admin, id), reviews.unblock(admin, id)])).toSorted()).toEqual([false, true]);
+      expect(await own.find(an, id)).toMatchObject({ status, blockedReason: null });
+      expect((await repository.findPublishedById(id)) !== null).toBe(status === "published");
+      expect((await reviews.listActions({ listingId: id, limit: 9 })).map(({ action }) => action)).toEqual(["unblock", "block"]);
+    });
+
+    test("danh sách người dùng: tìm theo tên, email, số điện thoại, không gồm chủ trọ mẫu", async () => {
+      const members = createMemberStore(db);
+      const [dung] = await db.insert(profiles).values({ fullName: "Đỗ Dũng", email: "dung@example.com", phone: "0911222333", role: "landlord" }).returning();
+      await add("Một", "published", dung!.id);
+      await add("Hai", "rejected", dung!.id);
+      for (const text of ["do dung", "DUNG@example", "0911222333"]) {
+        expect(await members.search({ text, limit: 9 })).toMatchObject({ total: 1, items: [{ id: dung!.id, fullName: "Đỗ Dũng", email: "dung@example.com", role: "landlord", listingCount: 2 }] });
+      }
+      expect((await members.search({ text: "do dung", role: "renter", limit: 9 })).total).toBe(0);
+      expect((await members.search({ text: "", id: binh, limit: 9 })).items).toMatchObject([{ fullName: "Bình", listingCount: 0 }]);
+      expect(await members.search({ text: "", id: "sai-dinh-dang", limit: 9 })).toEqual({ items: [], total: 0 });
+      const all = await members.search({ text: "", limit: 1 });
+      expect(all.items).toHaveLength(1);
+      expect(all.total).toBe(await db.$count(profiles, eq(profiles.isSample, false)));
+    });
+
+    /** Chủ trọ mới có tài khoản đăng nhập và một tin đang hiển thị. */
+    async function newLandlord(email: string) {
+      const gateway = createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef");
+      const open = (password = "mat-khau-dai") => gateway.open(email, password);
+      await gateway.register({ fullName: "Chủ trọ", email, password: "mat-khau-dai", role: "landlord" });
+      const { token } = (await open())!;
+      const { id } = (await gateway.findUser(token))!;
+      return { id, open, listing: await add("Của người bị khóa", "published", id), isSignedIn: async () => (await gateway.findUser(token)) !== null };
+    }
+
+    test("khóa tài khoản: đăng xuất mọi nơi, không đăng nhập lại được, tin không hiện, không đụng người khác", async () => {
+      const members = createMemberStore(db);
+      const reviews = createReviewStore(db);
+      const [bad, good] = [await newLandlord("bi-khoa@example.com"), await newLandlord("khong-sao@example.com")];
+      const [sampleOwner] = await db.select().from(profiles).where(eq(profiles.isSample, true)).limit(1);
+      for (const id of [admin, sampleOwner!.id, "sai-dinh-dang"]) expect(await members.lock(admin, id, "Thử")).toBe(false);
+      const total = await repository.countPublished(NO_FILTERS);
+      expect((await Promise.all([members.lock(admin, bad.id, "Lừa cọc"), members.lock(admin, bad.id, "Lừa cọc")])).toSorted()).toEqual([false, true]);
+
+      expect([await bad.isSignedIn(), await good.isSignedIn()]).toEqual([false, true]);
+      const before = await db.$count(sessions);
+      await expect(bad.open()).rejects.toThrow(AccountLockedError);
+      expect(await bad.open("sai-mat-khau")).toBeNull();
+      expect(await db.$count(sessions)).toBe(before);
+      // Phiên mở đúng lúc đang khóa cũng không dùng được.
+      await db.insert(sessions).values({ userId: bad.id, token: "phien-lot", expiresAt: new Date(Date.now() + 60_000) });
+      expect(await createAccountGateway(db, "khoa-chi-dung-cho-test-0123456789-abcdef").findUser("phien-lot")).toBeNull();
+
+      // Tin biến mất khỏi mọi chỗ người thuê nhìn thấy, nhưng trạng thái giữ nguyên.
+      expect(await repository.countPublished(NO_FILTERS)).toBe(total - 1);
+      expect(await repository.findPublishedById(bad.listing)).toBeNull();
+      expect(await repository.findPublishedByIds([bad.listing, good.listing])).toMatchObject([{ id: good.listing }]);
+      expect(await createFavoriteStore(db).add(binh, bad.listing, 9)).toBe("not_found");
+      expect(await store.add(binh, bad.listing, scam)).toBe("not_found");
+      await createViewCounter(db).add(bad.listing, null);
+      expect((await own.list(bad.id))[0]).toMatchObject({ status: "published", viewCount: 0 });
+      expect(await reviews.find(bad.listing)).toMatchObject({ status: "published", ownerId: bad.id, isOwnerLocked: true });
+      expect(await reviews.find(good.listing)).toMatchObject({ isOwnerLocked: false });
+      expect((await members.search({ text: "", onlyLocked: true, limit: 9 })).items).toMatchObject([{ id: bad.id, lockReason: "Lừa cọc", lockedAt: expect.any(Date) }]);
+      expect((await reviews.listActions({ limit: 1 }))[0]).toMatchObject({ action: "lock", memberId: bad.id, memberName: "Chủ trọ", listingId: null, listingTitle: null, note: "Lừa cọc" });
+    });
+
+    test("mở khóa: đăng nhập lại được, tin hiện lại, chỉ đúng người đó", async () => {
+      const members = createMemberStore(db);
+      const [an2, other] = [await newLandlord("mo-khoa@example.com"), await newLandlord("van-khoa@example.com")];
+      expect(await members.unlock(admin, an2.id)).toBe(false);
+      for (const { id } of [an2, other]) await members.lock(admin, id, "Nhầm");
+      expect(await members.unlock(admin, "sai-dinh-dang")).toBe(false);
+      expect(await members.unlock(admin, an2.id)).toBe(true);
+      expect(await an2.open()).not.toBeNull();
+      await expect(other.open()).rejects.toThrow(AccountLockedError);
+      expect((await repository.findPublishedByIds([an2.listing, other.listing])).map(({ id }) => id)).toEqual([an2.listing]);
+      expect((await members.search({ text: "", id: an2.id, limit: 1 })).items).toMatchObject([{ lockedAt: null, lockReason: null }]);
+      expect((await createReviewStore(db).listActions({ limit: 1 }))[0]).toMatchObject({ action: "unlock", memberId: an2.id });
+    });
+
+    test("thống kê theo tuần: tuần từ thứ hai theo giờ Việt Nam, đủ cả tuần trống, không gồm dữ liệu mẫu", async () => {
+      const reviews = createReviewStore(db);
+      // 9/3/2026 là thứ hai. 17:00 giờ UTC chủ nhật là 0 giờ thứ hai ở Việt Nam.
+      const [sunday, monday, now] = [new Date("2026-03-08T16:59:59Z"), new Date("2026-03-08T17:00:00Z"), new Date("2026-03-11T05:00:00Z")];
+      const [first, second] = [await add("Chủ nhật"), await add("Thứ hai")];
+      await db.update(listings).set({ createdAt: sunday }).where(eq(listings.id, first));
+      await db.update(listings).set({ createdAt: monday }).where(eq(listings.id, second));
+      await db.update(listings).set({ createdAt: monday }).where(and(eq(listings.isSample, true), eq(listings.status, "rented")));
+      await store.add(binh, first, scam);
+      await store.add(chi, first, scam);
+      await db.update(reports).set({ createdAt: monday });
+      const log = (action: "approve" | "reject" | "block" | "verify", createdAt: Date) => ({ adminId: admin, action, listingTitle: "Tin", createdAt });
+      await db.insert(adminActions).values([log("approve", sunday), log("approve", monday), log("approve", monday), log("reject", sunday), log("block", monday), log("verify", monday)]);
+      expect(await reviews.weeklyStats({ weeks: 3, now })).toEqual([
+        { monday: "2026-03-09", submitted: 1, approved: 2, rejected: 0, blocked: 1, reported: 2 },
+        { monday: "2026-03-02", submitted: 1, approved: 1, rejected: 1, blocked: 0, reported: 0 },
+        { monday: "2026-02-23", submitted: 0, approved: 0, rejected: 0, blocked: 0, reported: 0 },
+      ]);
+    });
+
+    test("thư báo chủ trọ: đúng chủ tin, không gửi khi chưa xác nhận email, đang bị khóa hoặc là tin mẫu", async () => {
+      const reviews = createReviewStore(db);
+      const owner = await newLandlord("nhan-thu@example.com");
+      expect(await reviews.findOwnerContact(owner.listing)).toBeNull();
+      await db.update(profiles).set({ emailVerified: true }).where(eq(profiles.id, owner.id));
+      expect(await reviews.findOwnerContact(owner.listing)).toEqual({ email: "nhan-thu@example.com", fullName: "Chủ trọ", title: "Của người bị khóa" });
+      await createMemberStore(db).lock(admin, owner.id, "Thử");
+      expect(await reviews.findOwnerContact(owner.listing)).toBeNull();
+      const [sample] = await db.select().from(listings).where(eq(listings.isSample, true)).limit(1);
+      for (const id of [sample!.id, "sai-dinh-dang"]) expect(await reviews.findOwnerContact(id)).toBeNull();
     });
   });
 

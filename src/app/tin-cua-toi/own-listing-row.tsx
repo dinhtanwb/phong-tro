@@ -27,7 +27,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
           </span>
           {(status === "published" || viewCount > 0) && <span className="block text-sm text-muted">{formatNumber(viewCount)} lượt xem</span>}
           {isLocatable(status) && !hasLocation && <span className="mt-1 block text-sm font-medium text-red-700">Chưa có vị trí trên bản đồ</span>}
-          {status === "rejected" && <span className="mt-1 block text-sm font-medium text-red-700">Bấm để xem lý do</span>}
+          {(status === "rejected" || status === "blocked") && <span className="mt-1 block text-sm font-medium text-red-700">Bấm để xem lý do</span>}
         </span>
       </Link>
       <div className="flex flex-wrap border-t border-line">
