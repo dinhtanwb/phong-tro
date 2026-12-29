@@ -624,6 +624,32 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect((await detail()).isVerified).toBe(false);
     });
 
+    test("admin tìm tin: theo tiêu đề, tên hoặc số điện thoại chủ trọ, không cần dấu, mọi trạng thái, không gồm dữ liệu mẫu", async () => {
+      const reviews = createReviewStore(db);
+      const [owner] = await db.insert(profiles).values({ fullName: "Đặng Thị Ngọc", phone: "0987654321", role: "landlord" }).returning();
+      const ids = [await add(owner!.id, "Phòng ĐẸP 100% có gác", "hidden"), await add(owner!.id, "Căn hộ mini", "rejected")];
+      const [loft, mini] = ids as [string, string];
+      const search = async (text: string) => (await reviews.search(text, 50)).items.map(({ id }) => id).toSorted();
+      expect(await search("phong dep")).toEqual([loft]);
+      expect(await search("  GÁC   phòng ")).toEqual([loft]);
+      expect(await search("Phòng đẹp".normalize("NFD"))).toEqual([loft]);
+      expect(await search("dang thi ngoc")).toEqual(ids.toSorted());
+      expect(await search("ngọc mini")).toEqual([mini]);
+      expect(await search("0987654321")).toEqual(ids.toSorted());
+      // Ký tự đặc biệt chỉ là chữ thường, không phải mẫu tìm kiếm.
+      expect(await search("100%")).toEqual([loft]);
+      expect(await search("%ngoc_")).toEqual([]);
+      expect(await search("khong co tin nay")).toEqual([]);
+      const all = await reviews.search("", 1);
+      expect(all.items).toHaveLength(1);
+      expect(all.total).toBe(await db.$count(listings, eq(listings.isSample, false)));
+
+      expect(await reviews.find(loft)).toMatchObject({ status: "hidden", rejectionReason: null, detail: { title: "Phòng ĐẸP 100% có gác" } });
+      const [sample] = await db.select().from(listings).where(eq(listings.isSample, true)).limit(1);
+      expect(await reviews.find(sample!.id)).toBeNull();
+      expect(await reviews.find("sai-dinh-dang")).toBeNull();
+    });
+
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
       const id = await add(an, "Sắp xóa");
       await db.insert(listingImages).values([0, 1].map((position) => ({ listingId: id, position, storageKey: `anh-${position}` })));

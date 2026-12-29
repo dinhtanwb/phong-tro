@@ -59,6 +59,9 @@ export type OwnListing = Pick<ListingSummary, "id" | "title" | "monthlyRent" | "
 /** Một dòng trong danh sách tin chờ admin duyệt. */
 export type PendingListing = Omit<OwnListing, "status" | "viewCount" | "hasLocation"> & { landlordName: string };
 
+/** Một dòng trong danh sách mọi tin mà admin tìm được. */
+export type ManagedListing = PendingListing & { status: ListingStatus };
+
 export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm"> & {
   description: string;
   /** Số nhà, hẻm. Trống nếu chủ trọ không ghi. */

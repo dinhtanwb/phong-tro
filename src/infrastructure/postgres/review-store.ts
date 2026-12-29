@@ -1,11 +1,13 @@
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, sql } from "drizzle-orm";
 import type { ReviewStore } from "../../core/listings/ports";
 import type { Database } from "./client";
 import { findDetail } from "./listing-repository";
 import { listingImages, listingPreviousVersions, listings, profiles } from "./schema";
+import { matchesWords } from "./search-text";
 import { isUuid } from "./uuid";
 
-const isWaiting = and(eq(listings.status, "pending"), eq(listings.isSample, false))!;
+const isReal = eq(listings.isSample, false);
+const isWaiting = and(eq(listings.status, "pending"), isReal)!;
 
 // PostgreSQL lưu tới phần triệu giây, Date của JavaScript chỉ tới phần nghìn.
 const isVersion = (seen: Date) => sql`date_trunc('milliseconds', ${listings.updatedAt}) = ${seen.toISOString()}::timestamptz`;
@@ -19,16 +21,37 @@ export function createReviewStore(db: Database): ReviewStore {
     return (await db.update(listings).set(change).where(and(eq(listings.id, id), isWaiting, isVersion(seen))).returning({ id: listings.id })).length > 0;
   }
 
+  const selectRows = () =>
+    db
+      .select({
+        id: listings.id, title: listings.title, status: listings.status, monthlyRent: listings.monthlyRent, street: listings.street, ward: listings.ward,
+        createdAt: listings.createdAt, coverImageKey: listingImages.storageKey, landlordName: profiles.fullName,
+      })
+      .from(listings)
+      .innerJoin(profiles, eq(profiles.id, listings.ownerId))
+      .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)));
+
   return {
+    async search(text, limit) {
+      const matches = and(isReal, matchesWords(text, [listings.title, profiles.fullName, profiles.phone]));
+      const [items, [row]] = await Promise.all([
+        selectRows().where(matches).orderBy(desc(listings.createdAt), desc(listings.id)).limit(limit),
+        db.select({ value: count() }).from(listings).innerJoin(profiles, eq(profiles.id, listings.ownerId)).where(matches),
+      ]);
+      return { items, total: row?.value ?? 0 };
+    },
+
+    async find(id) {
+      if (!isUuid(id)) return null;
+      const [[row], detail] = await Promise.all([
+        db.select({ status: listings.status, rejectionReason: listings.rejectionReason }).from(listings).where(and(eq(listings.id, id), isReal)),
+        findDetail(db, id, isReal),
+      ]);
+      return row && detail ? { status: row.status, rejectionReason: row.status === "rejected" ? row.rejectionReason : null, detail } : null;
+    },
+
     listPending: () =>
-      db
-        .select({
-          id: listings.id, title: listings.title, monthlyRent: listings.monthlyRent, street: listings.street, ward: listings.ward,
-          createdAt: listings.createdAt, coverImageKey: listingImages.storageKey, landlordName: profiles.fullName,
-        })
-        .from(listings)
-        .innerJoin(profiles, eq(profiles.id, listings.ownerId))
-        .leftJoin(listingImages, and(eq(listingImages.listingId, listings.id), eq(listingImages.position, 0)))
+      selectRows()
         .where(isWaiting)
         .orderBy(asc(listings.createdAt), asc(listings.id)),
 

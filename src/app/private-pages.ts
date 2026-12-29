@@ -5,6 +5,7 @@ export const PRIVATE_PAGES = {
   "/tai-khoan": { label: "Tài khoản", roles: USER_ROLES },
   "/tin-cua-toi": { label: "Tin của tôi", roles: LISTING_ROLES },
   "/duyet-tin": { label: "Duyệt tin", roles: ["admin"] },
+  "/quan-ly-tin": { label: "Quản lý tin", roles: ["admin"] },
 } as const satisfies Record<string, { label: string; roles: readonly UserRole[] }>;
 
 export type PrivatePage = keyof typeof PRIVATE_PAGES;

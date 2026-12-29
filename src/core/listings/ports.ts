@@ -3,7 +3,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ListingDetail, ListingStatus, ListingSummary, OwnListing, PendingListing, RoomType, School } from "./types";
+import type { ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
 export interface ListingRepository {
@@ -96,9 +96,16 @@ export interface ViewCounter {
   add(id: string, viewerId: string | null): Promise<void>;
 }
 
-/** Tin chờ duyệt của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
+/** Tin của mọi chủ trọ, chỉ dành cho admin. Không gồm dữ liệu mẫu. */
 export interface ReviewStore {
-  /** Tin chờ lâu nhất trước. */
+  /**
+   * Tin ở mọi trạng thái, mới nhất trước. Mọi từ trong `text` phải có trong tiêu đề, tên hoặc số điện thoại chủ trọ;
+   * không phân biệt dấu và chữ hoa. Chuỗi trống thì trả về mọi tin. `total` là số tin khớp, kể cả phần vượt `limit`.
+   */
+  search(text: string, limit: number): Promise<{ items: ManagedListing[]; total: number }>;
+  /** Một tin ở bất kỳ trạng thái nào. `rejectionReason` chỉ có khi tin đang bị từ chối. */
+  find(id: string): Promise<{ status: ListingStatus; rejectionReason: string | null; detail: ListingDetail } | null>;
+  /** Tin chờ duyệt, chờ lâu nhất trước. */
   listPending(): Promise<PendingListing[]>;
   /** null nếu tin không còn chờ duyệt. */
   findPending(id: string): Promise<ListingDetail | null>;

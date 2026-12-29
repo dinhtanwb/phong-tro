@@ -164,7 +164,7 @@
 - [x] **S3-19** Gỡ nhãn "Đã xác minh"
 - [x] **S3-20** Giải thích ý nghĩa nhãn cho người thuê +
 - [x] **S3-21** So nội dung trước và sau khi chủ trọ sửa +
-- [ ] **S3-22** Tìm tin theo tiêu đề hoặc chủ trọ +
+- [x] **S3-22** Tìm tin theo tiêu đề hoặc chủ trọ +
 - [ ] **S3-23** Cảnh báo giá bất thường +
 - [ ] **S3-24** Nhật ký thao tác của admin +
 - [x] **S3-37** Bản đồ tự ghim theo địa chỉ khi đăng tin, chủ trọ chỉnh lại sau khi tin được duyệt
