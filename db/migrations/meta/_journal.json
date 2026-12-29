@@ -78,6 +78,41 @@
       "when": 1798518321594,
       "tag": "0010_admin_actions",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798525925299,
+      "tag": "0011_favorite_known_state",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798526058418,
+      "tag": "0012_favorite_note",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798526064509,
+      "tag": "0013_saved_filters",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798526367981,
+      "tag": "0014_report_keeps_title",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1798526432580,
+      "tag": "0015_one_open_report",
+      "breakpoints": true
     }
   ]
 }

@@ -6,6 +6,7 @@ import { USER_ROLES } from "../../core/accounts/roles";
 import { ADMIN_ACTIONS } from "../../core/listings/admin-log";
 import type { ListingContent } from "../../core/listings/compare-versions";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
+import { REPORT_REASONS, REPORT_STATUSES } from "../../core/listings/reports";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
 
 /**
@@ -20,8 +21,8 @@ export const listingStatus = app.enum("listing_status", LISTING_STATUSES);
 export const feeType = app.enum("fee_type", FEE_TYPES);
 export const feeUnit = app.enum("fee_unit", FEE_UNITS);
 export const adminAction = app.enum("admin_action", ADMIN_ACTIONS);
-export const reportReason = app.enum("report_reason", ["wrong_price", "already_rented", "fake_photos", "scam", "other"]);
-export const reportStatus = app.enum("report_status", ["open", "resolved", "dismissed"]);
+export const reportReason = app.enum("report_reason", REPORT_REASONS);
+export const reportStatus = app.enum("report_status", REPORT_STATUSES);
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -221,23 +222,50 @@ export const favorites = app.table(
   {
     profileId: uuid("profile_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
     listingId: listingId(),
+    /** Giá lúc lưu, hoặc lúc người lưu xác nhận đã xem thay đổi gần nhất. */
+    knownRent: integer("known_rent"),
+    /** Người lưu đã biết là phòng này cho thuê rồi. */
+    knownRented: boolean("known_rented").notNull().default(false),
+    /** Ghi chú riêng, chỉ người lưu đọc được. */
+    note: text("note").notNull().default(""),
     createdAt: timestamps.createdAt,
   },
   (t) => [primaryKey({ columns: [t.profileId, t.listingId] })],
+);
+
+/** Bộ lọc hay dùng của từng người. */
+export const savedFilters = app.table(
+  "saved_filters",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    profileId: uuid("profile_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    /** Phần sau dấu "?" của trang tìm phòng, đã chuẩn hóa bằng toQuery. */
+    query: text("query").notNull(),
+    createdAt: timestamps.createdAt,
+  },
+  (t) => [uniqueIndex("saved_filters_profile_query_idx").on(t.profileId, t.query)],
 );
 
 export const reports = app.table(
   "reports",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    listingId: listingId(),
+    /** Trống khi tin đã bị xóa. Báo cáo vẫn được giữ, để xóa tin không phải là cách xóa dấu vết. */
+    listingId: uuid("listing_id").references(() => listings.id, { onDelete: "set null" }),
+    /** Tiêu đề lúc báo cáo. */
+    listingTitle: text("listing_title").notNull(),
     reporterId: uuid("reporter_id").references(() => profiles.id, { onDelete: "set null" }),
     reason: reportReason("reason").notNull(),
     details: text("details"),
     status: reportStatus("status").notNull().default("open"),
     createdAt: timestamps.createdAt,
   },
-  (t) => [index("reports_status_idx").on(t.status, t.createdAt)],
+  (t) => [
+    index("reports_status_idx").on(t.status, t.createdAt),
+    // Mỗi người chỉ có một báo cáo đang chờ cho mỗi tin. Xử lý xong thì báo cáo lại được.
+    uniqueIndex("reports_one_open_idx").on(t.reporterId, t.listingId).where(sql`${t.status} = 'open'`),
+  ],
 );
 
 /** Nhật ký thao tác của admin, chỉ ghi thêm. Xóa tin hoặc xóa tài khoản admin thì dòng nhật ký vẫn còn. */

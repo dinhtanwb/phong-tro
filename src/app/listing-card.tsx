@@ -1,9 +1,11 @@
 import Link from "next/link";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import { formatDistance, formatSize, formatVnd, formatWard, roomTypeLabels } from "./labels";
+import { SaveButton } from "./save-button";
 import { ViewedBadge } from "./viewed-badge";
 
-export function ListingCard({ listing, showViewed = true }: { listing: ListingCardData; showViewed?: boolean }) {
+/** `note` hiện ngay dưới giá. `children` nằm cuối thẻ và bấm được. */
+export function ListingCard({ listing, showViewed = true, note, children }: { listing: ListingCardData; showViewed?: boolean; note?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <li className="group relative">
       <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
@@ -17,10 +19,12 @@ export function ListingCard({ listing, showViewed = true }: { listing: ListingCa
         {listing.isNew && <span className="rounded-md bg-brand px-2 py-1 text-xs font-semibold text-white">Mới đăng</span>}
         {showViewed && <ViewedBadge id={listing.id} />}
       </div>
+      <SaveButton id={listing.id} title={listing.title} compact />
       <p className="mt-3 text-lg font-bold">
         {formatVnd(listing.monthlyRent)}
         <span className="text-sm font-normal text-muted">/tháng</span>
       </p>
+      {note}
       <h3 className="mt-1 font-medium group-hover:underline">
         {/* Lớp after phủ kín thẻ để bấm vào đâu cũng mở được phòng. */}
         <Link href={`/phong/${listing.id}`} className="after:absolute after:inset-0">{listing.title}</Link>
@@ -33,6 +37,7 @@ export function ListingCard({ listing, showViewed = true }: { listing: ListingCa
         <p className="mt-1 text-sm font-medium">Cách trường {formatDistance(listing.distanceKm)} đường chim bay</p>
       )}
       {listing.isVerified && <p className="mt-1 text-sm font-semibold text-brand">Đã xác minh</p>}
+      {children && <div className="relative z-10 mt-2">{children}</div>}
     </li>
   );
 }

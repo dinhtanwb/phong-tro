@@ -29,6 +29,7 @@ test.each([
 
 test("menu chỉ hiện trang mà vai trò đó vào được", () => {
   const hrefs = (role: UserRole) => linksFor(role).map(({ href }) => href);
+  for (const role of ["renter", "landlord", "admin"] as const) expect(hrefs(role)).toEqual(expect.arrayContaining(["/tin-da-luu", "/bo-loc-da-luu", "/bao-cao-da-gui"]));
   expect(hrefs("landlord")).toContain("/tin-cua-toi");
   expect(hrefs("renter")).not.toContain("/tin-cua-toi");
   expect(hrefs("admin")).toContain("/tin-cua-toi");

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CurrentAccount, SignInLink } from "./account-nav";
+import { SavedIds } from "./saved-ids";
 import { SiteHeader } from "./site-header";
 import "./globals.css";
 
@@ -21,6 +22,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           account={<Suspense><CurrentAccount /></Suspense>}
           signIn={<Suspense><SignInLink /></Suspense>}
         />
+        <Suspense><SavedIds /></Suspense>
         {children}
       </body>
     </html>

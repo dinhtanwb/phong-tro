@@ -1,0 +1,1 @@
+ALTER TABLE "app"."favorites" ADD COLUMN "note" text DEFAULT '' NOT NULL;

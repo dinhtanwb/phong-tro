@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
+import { countChanges } from "@/core/listings/saved-changes";
 import { getCurrentUser } from "@/server/session";
 import { AccountMenu } from "./account-menu";
 import { userRoleLabels } from "./labels";
+import { loadSaved } from "./load-saved";
 import { nameInitial } from "./name-initial";
 import { linksFor } from "./private-pages";
 
@@ -23,7 +25,9 @@ export async function CurrentAccount() {
   const user = await findUser();
   if (!user) return null;
   const { fullName, email, role } = user;
-  return <AccountMenu fullName={fullName} email={email} initial={nameInitial(fullName)} role={userRoleLabels[role]} links={linksFor(role)} />;
+  const changes = countChanges(await loadSaved());
+  const links = linksFor(role).map((link) => (link.href === "/tin-da-luu" && changes > 0 ? { ...link, news: `${changes} thay đổi` } : link));
+  return <AccountMenu fullName={fullName} email={email} initial={nameInitial(fullName)} role={userRoleLabels[role]} links={links} />;
 }
 
 export async function SignInLink() {

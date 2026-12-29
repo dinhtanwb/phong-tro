@@ -62,7 +62,18 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tiền cọc hiện riêng, không cộng vào chi phí hằng tháng.
 - **3.3** Nút gọi điện và mở Zalo.
 - **3.4** Lưu tin yêu thích (cần đăng nhập).
-- **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo.
+  - Lưu và bỏ lưu bằng hình trái tim ở thẻ phòng hoặc nút ở trang chi tiết, tối đa 200 tin.
+  - Trang "Tin đã lưu" vẫn liệt kê tin không còn hiển thị để người lưu biết, nhưng chỉ nêu tiêu đề khi phòng đã cho thuê.
+  - Tin đã lưu đổi giá, đã cho thuê hoặc cho thuê lại thì báo trong menu tài khoản và ở trang "Tin đã lưu", tới khi người lưu bấm đã xem. Chưa gửi email.
+  - Ghi chú riêng cho từng tin đã lưu, tối đa 500 ký tự, chỉ người lưu thấy. Bỏ lưu thì ghi chú mất, nên hỏi lại trước.
+  - Chọn 2-3 tin đã lưu để so sánh giá, chi phí, diện tích, phí, tiện ích cạnh nhau. Trang so sánh có link riêng để gửi cho người khác.
+- **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo, lý do khác. Phải đăng nhập, tối đa 10 lần mỗi giờ.
+  - Viết thêm mô tả được, bắt buộc khi chọn "Lý do khác".
+  - Mỗi người chỉ có một báo cáo đang chờ cho mỗi tin.
+  - Trang "Báo cáo đã gửi" cho người gửi xem báo cáo đang chờ, đã xử lý hay không thấy vi phạm.
+  - Xóa tin không làm mất báo cáo.
+- **3.6** Lưu bộ lọc hay dùng (cần đăng nhập), tối đa 20. Trang "Bộ lọc đã lưu" hiện số phòng đang khớp với từng bộ lọc.
+- **3.7** Lưu ý tránh lừa tiền cọc, đặt ngay dưới nút liên hệ ở trang chi tiết.
 
 ### Epic 4: Chủ trọ
 - **4.1** Đăng tin với tối thiểu 3 ảnh, giá, các loại phí, địa chỉ.
@@ -94,9 +105,10 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự
 - **listing_previous_versions:** tin, nội dung trước lần sửa gần nhất, lý do bị từ chối của bản đó
 - **amenities**, **listing_amenities:** tiện ích
-- **favorites:** người dùng, tin
+- **favorites:** người dùng, tin, giá và tình trạng người lưu đã biết, ghi chú riêng
+- **saved_filters:** người dùng, mô tả, bộ lọc
 - **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
-- **reports:** tin, người báo, lý do, mô tả, trạng thái
+- **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái
 
 **Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
 

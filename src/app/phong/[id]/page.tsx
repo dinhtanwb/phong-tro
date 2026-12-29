@@ -8,6 +8,7 @@ import { getContainer } from "@/server/container";
 import { AdminPanel } from "./admin-panel";
 import { ListingView } from "./listing-view";
 import { RecordView } from "./record-view";
+import { ReportForm } from "./report-form";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
 
@@ -33,6 +34,8 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       </Suspense>
 
       <ListingView listing={listing} />
+      {/* Phòng minh họa không có thật nên không có gì để báo cáo. */}
+      {listing.contact.status !== "sample" && <ReportForm id={listing.id} />}
 
       {/* Tải sau để không làm chậm thông tin chính. */}
       <Suspense>

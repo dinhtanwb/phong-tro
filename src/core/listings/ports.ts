@@ -5,6 +5,9 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
+import type { ReportReason, SentReport } from "./reports";
+import type { SavedFilter } from "./saved-filters";
+import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
 
 /** Core chỉ biết hợp đồng này. Cách lưu trữ nằm trong src/infrastructure. */
@@ -126,6 +129,38 @@ export interface ReviewStore {
   unverify(adminId: string, id: string): Promise<boolean>;
   /** Nhật ký, mới nhất trước. Có `listingId` thì chỉ lấy của tin đó. */
   listActions(query: { listingId?: string; limit: number; offset?: number }): Promise<AdminLogEntry[]>;
+}
+
+/** Tin đã lưu. `profileId` luôn là người đang đăng nhập; không ai xem hay sửa được danh sách của người khác. */
+export interface FavoriteStore {
+  /** Tin ở mọi trạng thái, mới lưu trước. */
+  list(profileId: string): Promise<SavedListing[]>;
+  /** Chuỗi trống để xóa ghi chú. Trả về false nếu tin không có trong danh sách của người này. */
+  setNote(profileId: string, listingId: string, note: string): Promise<boolean>;
+  /** Ghi nhận người lưu đã biết giá và tình trạng hiện tại của mọi tin đã lưu. */
+  markSeen(profileId: string): Promise<void>;
+  /** Chỉ lưu được tin đang hiển thị. Lưu lại tin đã lưu thì không đổi gì. "too_many" khi đã có `max` tin. */
+  add(profileId: string, listingId: string, max: number): Promise<"saved" | "not_found" | "too_many">;
+  /** Không báo lỗi nếu tin không có trong danh sách. */
+  remove(profileId: string, listingId: string): Promise<void>;
+}
+
+/** Báo cáo tin vi phạm. */
+export interface ReportStore {
+  /** Chỉ nhận báo cáo về tin thật đang hiển thị. "duplicate" khi người này đã có một báo cáo đang chờ về tin đó. */
+  add(reporterId: string, listingId: string, report: { reason: ReportReason; details: string }): Promise<"sent" | "duplicate" | "not_found" | "own_listing">;
+  /** Báo cáo của chính người này, mới nhất trước. */
+  listByReporter(reporterId: string, limit: number): Promise<SentReport[]>;
+}
+
+/** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */
+export interface SavedFilterStore {
+  /** Mới lưu trước. */
+  list(profileId: string): Promise<SavedFilter[]>;
+  /** Lưu lại bộ lọc đã có thì không đổi gì. "too_many" khi đã có `max` bộ lọc. */
+  add(profileId: string, filter: { name: string; query: string }, max: number): Promise<"saved" | "too_many">;
+  /** Không báo lỗi nếu không phải bộ lọc của người này. */
+  remove(profileId: string, id: string): Promise<void>;
 }
 
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */

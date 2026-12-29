@@ -7,22 +7,26 @@ import { FEE_TYPES } from "@/core/listings/fees";
 import { newImageKey } from "@/core/listings/images";
 import type { NewListing } from "@/core/listings/ports";
 import { NO_FILTERS, type ListingFilters, type ListingSort } from "@/core/listings/listing-filters";
+import { changeOf } from "@/core/listings/saved-changes";
 import { streetName } from "@/core/listings/streets";
 import { KITCHEN_CODES, type ListingStatus } from "@/core/listings/types";
 import { createSchoolDirectory } from "@/infrastructure/areas/school-directory";
 import { createWardDirectory } from "@/infrastructure/areas/ward-directory";
 import { createAccountGateway } from "@/infrastructure/auth/account-gateway";
 import { createAccountStore } from "@/infrastructure/auth/account-store";
+import { createReportStore } from "@/infrastructure/postgres/report-store";
 import { createReviewStore } from "@/infrastructure/postgres/review-store";
+import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-store";
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
+import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -717,6 +721,120 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(after.people.landlords).toBe(await db.$count(profiles, and(eq(profiles.isSample, false), eq(profiles.role, "landlord"))));
       await db.delete(listings).where(and(eq(listings.isSample, false), eq(listings.status, "pending")));
       expect((await reviews.overview()).waitingSince).toBeNull();
+    });
+
+    test("lưu tin: chỉ tin đang hiển thị, đúng người lưu, có giới hạn", async () => {
+      const favorites = createFavoriteStore(db);
+      const idsOf = async (profileId: string) => (await favorites.list(profileId)).map(({ id }) => id);
+      const [first, second, hidden] = [await add(an, "Lưu một"), await add(an, "Lưu hai"), await add(an, "Đang ẩn", "hidden")];
+      expect(await favorites.add(binh, first, 2)).toBe("saved");
+      expect(await favorites.add(binh, hidden, 2)).toBe("not_found");
+      expect(await favorites.add(binh, "sai-dinh-dang", 2)).toBe("not_found");
+      // Bấm hai lần cùng lúc vẫn chỉ có một dòng.
+      expect(await Promise.all([favorites.add(binh, second, 5), favorites.add(binh, second, 5)])).toEqual(["saved", "saved"]);
+      expect(await idsOf(binh)).toEqual([second, first]);
+      expect(await idsOf(an)).toEqual([]);
+      expect(await favorites.add(binh, await add(an, "Lưu ba"), 2)).toBe("too_many");
+      expect(await favorites.add(binh, first, 2)).toBe("saved");
+      expect(await idsOf(binh)).toHaveLength(2);
+      await db.update(listings).set({ status: "rented" }).where(eq(listings.id, first));
+      expect(await favorites.list(binh)).toMatchObject([{ id: second, status: "published" }, { id: first, status: "rented", title: "Lưu một" }]);
+      expect(await favorites.list(an)).toEqual([]);
+      // An bỏ lưu thì danh sách của Bình không đổi.
+      await favorites.remove(an, first);
+      await favorites.remove(binh, "sai-dinh-dang");
+      expect(await idsOf(binh)).toEqual([second, first]);
+      await favorites.remove(binh, first);
+      await favorites.remove(binh, first);
+      expect(await idsOf(binh)).toEqual([second]);
+    });
+
+    test("ghi chú riêng: người khác không đọc, không ghi được, mất khi bỏ lưu", async () => {
+      const favorites = createFavoriteStore(db);
+      const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();
+      const [me, other] = people.map(({ id }) => id) as [string, string];
+      const id = await add(an, "Có ghi chú");
+      const notes = async (profileId: string) => (await favorites.list(profileId)).map(({ note }) => note);
+      expect(await favorites.setNote(me, id, "Chưa lưu tin")).toBe(false);
+      await favorites.add(me, id, 9);
+      await favorites.add(other, id, 9);
+      expect(await favorites.setNote(me, id, "Hẹn xem thứ bảy")).toBe(true);
+      expect(await favorites.setNote(me, "sai-dinh-dang", "x")).toBe(false);
+      expect([await notes(me), await notes(other)]).toEqual([["Hẹn xem thứ bảy"], [""]]);
+      expect(await favorites.setNote(other, id, "Của người khác")).toBe(true);
+      expect(await notes(me)).toEqual(["Hẹn xem thứ bảy"]);
+      await favorites.remove(me, id);
+      await favorites.add(me, id, 9);
+      expect(await notes(me)).toEqual([""]);
+    });
+
+    test("bộ lọc đã lưu: không trùng, có giới hạn, chỉ xóa được của mình", async () => {
+      const store = createSavedFilterStore(db);
+      const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();
+      const [me, other] = people.map(({ id }) => id) as [string, string];
+      const names = async (profileId: string) => (await store.list(profileId)).map(({ name }) => name);
+      expect(await Promise.all([1, 2].map(() => store.add(me, { name: "2 PN", query: "pn=2" }, 2)))).toEqual(["saved", "saved"]);
+      expect(await store.add(me, { name: "3 PN", query: "pn=3" }, 2)).toBe("saved");
+      expect(await store.add(me, { name: "1 PN", query: "pn=1" }, 2)).toBe("too_many");
+      expect(await store.add(me, { name: "2 PN", query: "pn=2" }, 2)).toBe("saved");
+      expect(await store.add(other, { name: "Của người khác", query: "pn=2" }, 2)).toBe("saved");
+      expect(await names(me)).toEqual(["3 PN", "2 PN"]);
+      const [latest] = await store.list(me);
+      await store.remove(other, latest!.id);
+      await store.remove(me, "sai-dinh-dang");
+      expect(await names(me)).toHaveLength(2);
+      await store.remove(me, latest!.id);
+      expect([await names(me), await names(other)]).toEqual([["2 PN"], ["Của người khác"]]);
+    });
+
+    test("báo tin đã lưu đổi giá hoặc hết phòng, xem rồi thì thôi", async () => {
+      const favorites = createFavoriteStore(db);
+      const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();
+      const [me, other] = people.map(({ id }) => id) as [string, string];
+      const [cheaper, gone, waiting] = [await add(an, "Giảm giá"), await add(an, "Hết phòng"), await add(an, "Chờ duyệt")] as const;
+      for (const id of [cheaper, gone, waiting]) await favorites.add(me, id, 9);
+      await favorites.add(other, cheaper, 9);
+      const news = async (profileId: string) => Object.fromEntries((await favorites.list(profileId)).flatMap((item) => (changeOf(item) ? [[item.title, changeOf(item)]] : [])));
+      expect(await news(me)).toEqual({});
+      await db.update(listings).set({ monthlyRent: 2_500_000 }).where(eq(listings.id, cheaper));
+      await db.update(listings).set({ status: "rented" }).where(eq(listings.id, gone));
+      await db.update(listings).set({ status: "pending", monthlyRent: 9_000_000 }).where(eq(listings.id, waiting));
+      expect(await news(me)).toEqual({ "Giảm giá": { kind: "rent", before: 3_000_000 }, "Hết phòng": { kind: "rented" } });
+      await favorites.markSeen(me);
+      expect(await news(me)).toEqual({});
+      expect(await news(other)).toEqual({ "Giảm giá": { kind: "rent", before: 3_000_000 } });
+      // Tin chờ duyệt lúc bấm "Đã xem" thì duyệt xong vẫn được báo giá mới.
+      await db.update(listings).set({ status: "published" }).where(eq(listings.ownerId, an));
+      expect(await news(me)).toEqual({ "Hết phòng": { kind: "available" }, "Chờ duyệt": { kind: "rent", before: 3_000_000 } });
+    });
+
+    test("báo cáo tin: chỉ tin thật đang hiển thị của người khác, xóa tin vẫn còn báo cáo", async () => {
+      const store = createReportStore(db);
+      const [id, hidden] = [await add(an, "Bị báo cáo"), await add(an, "Đang ẩn", "hidden")];
+      const [sample] = await db.select().from(listings).where(and(eq(listings.status, "published"), eq(listings.isSample, true)));
+      const report = { reason: "scam" as const, details: "Đòi cọc trước" };
+      expect(await store.add(an, id, report)).toBe("own_listing");
+      for (const other of [hidden, sample!.id, "sai-dinh-dang"]) expect(await store.add(binh, other, report)).toBe("not_found");
+      expect(await db.$count(reports)).toBe(0);
+      expect((await Promise.all([store.add(binh, id, report), store.add(binh, id, { ...report, reason: "fake_photos" })])).toSorted()).toEqual(["duplicate", "sent"]);
+      await db.delete(reports);
+      // Người khác vẫn báo cáo được. Báo cáo cũ xử lý xong thì báo cáo lại được.
+      const [third] = await db.insert(profiles).values({ fullName: "Người khác" }).returning();
+      expect(await store.add(third!.id, id, report)).toBe("sent");
+      await db.update(reports).set({ status: "dismissed" });
+      expect(await store.add(third!.id, id, report)).toBe("sent");
+      await db.delete(reports);
+      expect(await store.add(binh, id, report)).toBe("sent");
+      const mine = () => store.listByReporter(binh, 10);
+      expect(await mine()).toMatchObject([{ listingId: id, listingTitle: "Bị báo cáo", ...report, status: "open" }]);
+      expect(await store.listByReporter(an, 10)).toEqual([]);
+      // Tin đã sửa hoặc đã ẩn: giữ tiêu đề lúc báo cáo, không dẫn tới trang không mở được.
+      await db.update(listings).set({ status: "hidden", title: "Tiêu đề mới" }).where(eq(listings.id, id));
+      expect(await mine()).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo" }]);
+      await own.remove(an, id);
+      expect(await mine()).toHaveLength(1);
+      expect(await db.select().from(reports)).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo", reporterId: binh, reason: "scam", details: "Đòi cọc trước", status: "open" }]);
+      await db.delete(reports);
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {
