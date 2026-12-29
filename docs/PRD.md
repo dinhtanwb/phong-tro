@@ -70,6 +70,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo, lý do khác. Phải đăng nhập, tối đa 10 lần mỗi giờ.
   - Viết thêm mô tả được, bắt buộc khi chọn "Lý do khác".
   - Mỗi người chỉ có một báo cáo đang chờ cho mỗi tin.
+  - Trang "Báo cáo đã gửi" cho người gửi xem báo cáo đang chờ, đã xử lý hay không thấy vi phạm.
   - Xóa tin không làm mất báo cáo.
 - **3.6** Lưu bộ lọc hay dùng (cần đăng nhập), tối đa 20. Trang "Bộ lọc đã lưu" hiện số phòng đang khớp với từng bộ lọc.
 
@@ -106,7 +107,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **favorites:** người dùng, tin, giá và tình trạng người lưu đã biết, ghi chú riêng
 - **saved_filters:** người dùng, mô tả, bộ lọc
 - **admin_actions:** admin, thao tác, tin, tiêu đề lúc đó, lý do từ chối, ngày giờ
-- **reports:** tin, người báo, lý do, mô tả, trạng thái
+- **reports:** tin, tiêu đề lúc báo cáo, người báo, lý do, mô tả, trạng thái
 
 **Trạng thái tin:** Chờ duyệt, Đang hiển thị, Bị từ chối, Đã cho thuê, Đã ẩn.
 

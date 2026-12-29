@@ -6,7 +6,7 @@ import { USER_ROLES } from "../../core/accounts/roles";
 import { ADMIN_ACTIONS } from "../../core/listings/admin-log";
 import type { ListingContent } from "../../core/listings/compare-versions";
 import { FEE_TYPES, FEE_UNITS } from "../../core/listings/fees";
-import { REPORT_REASONS } from "../../core/listings/reports";
+import { REPORT_REASONS, REPORT_STATUSES } from "../../core/listings/reports";
 import { LISTING_STATUSES, ROOM_TYPES } from "../../core/listings/types";
 
 /**
@@ -22,7 +22,7 @@ export const feeType = app.enum("fee_type", FEE_TYPES);
 export const feeUnit = app.enum("fee_unit", FEE_UNITS);
 export const adminAction = app.enum("admin_action", ADMIN_ACTIONS);
 export const reportReason = app.enum("report_reason", REPORT_REASONS);
-export const reportStatus = app.enum("report_status", ["open", "resolved", "dismissed"]);
+export const reportStatus = app.enum("report_status", REPORT_STATUSES);
 
 const timestamps = {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),

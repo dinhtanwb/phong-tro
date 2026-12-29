@@ -6,6 +6,19 @@ import type { ReportStore } from "./ports";
 export const REPORT_REASONS = ["wrong_price", "already_rented", "fake_photos", "scam", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
+export const REPORT_STATUSES = ["open", "resolved", "dismissed"] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+/** Báo cáo nhìn từ phía người gửi. */
+export type SentReport = {
+  id: string;
+  /** null nếu tin không còn hiển thị hoặc đã bị xóa. */
+  listingId: string | null;
+  /** Tiêu đề lúc báo cáo. */
+  listingTitle: string;
+  reason: ReportReason; details: string; status: ReportStatus; createdAt: Date;
+};
+
 export const MAX_REPORT_DETAILS_LENGTH = 1000;
 
 /** Chặn một người gửi hàng loạt báo cáo để phá. */

@@ -825,7 +825,14 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await store.add(third!.id, id, report)).toBe("sent");
       await db.delete(reports);
       expect(await store.add(binh, id, report)).toBe("sent");
+      const mine = () => store.listByReporter(binh, 10);
+      expect(await mine()).toMatchObject([{ listingId: id, listingTitle: "Bị báo cáo", ...report, status: "open" }]);
+      expect(await store.listByReporter(an, 10)).toEqual([]);
+      // Tin đã sửa hoặc đã ẩn: giữ tiêu đề lúc báo cáo, không dẫn tới trang không mở được.
+      await db.update(listings).set({ status: "hidden", title: "Tiêu đề mới" }).where(eq(listings.id, id));
+      expect(await mine()).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo" }]);
       await own.remove(an, id);
+      expect(await mine()).toHaveLength(1);
       expect(await db.select().from(reports)).toMatchObject([{ listingId: null, listingTitle: "Bị báo cáo", reporterId: binh, reason: "scam", details: "Đòi cọc trước", status: "open" }]);
       await db.delete(reports);
     });

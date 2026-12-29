@@ -1,7 +1,7 @@
 import type { UserRole } from "@/core/accounts/roles";
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
 import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
-import type { ReportReason } from "@/core/listings/reports";
+import type { ReportReason, ReportStatus } from "@/core/listings/reports";
 import type { ListingStatus, RoomType, SchoolType } from "@/core/listings/types";
 
 export const roomTypeLabels: Record<RoomType, string> = {
@@ -26,6 +26,8 @@ export const reportReasonLabels: Record<ReportReason, string> = {
   scam: "Nghi lừa đảo",
   other: "Lý do khác",
 };
+
+export const reportStatusLabels: Record<ReportStatus, string> = { open: "Đang chờ xem xét", resolved: "Đã xử lý", dismissed: "Không thấy vi phạm" };
 
 export const feeLabels: Record<FeeType, string> = {
   electricity: "Điện",

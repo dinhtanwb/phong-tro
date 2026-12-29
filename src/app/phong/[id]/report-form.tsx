@@ -23,7 +23,7 @@ export function ReportForm({ id }: { id: string }) {
   const [result, send, isPending] = useActionState(() => reportListingAction(id, { reason, details }).catch(() => "failed" as const), null);
 
   if (result === "sent") {
-    return <p role="status" className="mt-8 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã gửi báo cáo. Cảm ơn bạn, người quản trị sẽ xem xét.</p>;
+    return <p role="status" className="mt-8 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã gửi báo cáo. Cảm ơn bạn, người quản trị sẽ xem xét. <Link href="/bao-cao-da-gui" className="underline">Xem báo cáo đã gửi</Link></p>;
   }
   return (
     <details className="mt-8 border-t border-line pt-3">

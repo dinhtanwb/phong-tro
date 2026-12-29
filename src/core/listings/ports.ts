@@ -5,7 +5,7 @@ import type { PreviousVersion } from "./compare-versions";
 import type { DraftValues } from "./draft";
 import type { ImageType } from "./images";
 import type { ListingFilters } from "./listing-filters";
-import type { ReportReason } from "./reports";
+import type { ReportReason, SentReport } from "./reports";
 import type { SavedFilter } from "./saved-filters";
 import type { SavedListing } from "./saved-changes";
 import type { AdminOverview, ListingDetail, ListingStatus, ListingSummary, ManagedListing, OwnListing, PendingListing, RoomType, School } from "./types";
@@ -149,6 +149,8 @@ export interface FavoriteStore {
 export interface ReportStore {
   /** Chỉ nhận báo cáo về tin thật đang hiển thị. "duplicate" khi người này đã có một báo cáo đang chờ về tin đó. */
   add(reporterId: string, listingId: string, report: { reason: ReportReason; details: string }): Promise<"sent" | "duplicate" | "not_found" | "own_listing">;
+  /** Báo cáo của chính người này, mới nhất trước. */
+  listByReporter(reporterId: string, limit: number): Promise<SentReport[]>;
 }
 
 /** Bộ lọc đã lưu. `profileId` luôn là người đang đăng nhập. */
