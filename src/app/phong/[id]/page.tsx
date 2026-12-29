@@ -5,11 +5,13 @@ import { getListingDetail, type ListingDetailData } from "@/core/listings/get-li
 import { getLandlordListings } from "@/core/listings/get-landlord-listings";
 import { getSimilarListings } from "@/core/listings/get-similar-listings";
 import { getContainer } from "@/server/container";
+import { siteBase } from "@/server/links";
 import { AdminPanel } from "./admin-panel";
 import { listingMetadata } from "./listing-metadata";
 import { ListingView } from "./listing-view";
 import { RecordView } from "./record-view";
 import { ReportForm } from "./report-form";
+import { structuredData, toScriptJson } from "./structured-data";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
 
@@ -27,6 +29,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+      <StructuredData listing={listing} />
       <RecordView id={listing.id} />
       <BackToList />
 
@@ -47,6 +50,13 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       </Suspense>
     </main>
   );
+}
+
+function StructuredData({ listing }: { listing: ListingDetailData }) {
+  const base = siteBase();
+  // schema.org cần địa chỉ đầy đủ, nên thiếu APP_URL thì bỏ qua.
+  const data = base && structuredData(listing, (path) => new URL(path, base).href);
+  return data ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toScriptJson(data) }} /> : null;
 }
 
 type Cards = Awaited<ReturnType<typeof getSimilarListings>>;
