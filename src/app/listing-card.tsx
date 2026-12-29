@@ -26,7 +26,7 @@ export function ListingCard({ listing, showViewed = true, note, children }: { li
       {note}
       <h3 className="mt-1 font-medium group-hover:underline">
         {/* Lớp after phủ kín thẻ để bấm vào đâu cũng mở được phòng. */}
-        <Link href={`/phong/${listing.id}`} className="after:absolute after:inset-0">{listing.title}</Link>
+        <Link href={`/phong/${listing.id}`} className="outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-3 focus-visible:after:outline-offset-2 focus-visible:after:outline-ink">{listing.title}</Link>
       </h3>
       <p className="mt-1 text-sm text-muted">
         {roomTypeLabels[listing.roomType]}, {listing.bedrooms} phòng ngủ, {formatSize(listing.areaSqm)}

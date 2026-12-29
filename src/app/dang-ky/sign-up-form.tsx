@@ -8,6 +8,7 @@ import { Field } from "../field";
 import { userRoleLabels } from "../labels";
 import { newPasswordErrors, newPasswordHint } from "../password-errors";
 import { signUpAction, type SignUpState } from "./actions";
+import { LockableButton } from "../lockable-button";
 
 const roleHints: Record<SignUpRole, string> = { renter: "Tôi đang tìm phòng", landlord: "Tôi có phòng cho thuê" };
 
@@ -67,9 +68,9 @@ export function SignUpForm() {
           error={errors.password && messages.password[errors.password]}
         />
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa tạo được tài khoản. Bạn thử lại sau ít phút.</p>}
-        <button disabled={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white disabled:opacity-60">
+        <LockableButton isLocked={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white aria-disabled:opacity-60">
           {isPending ? "Đang tạo tài khoản…" : "Đăng ký"}
-        </button>
+        </LockableButton>
       </form>
       <p className="mt-6">
         Đã có tài khoản? <Link href="/dang-nhap" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Đăng nhập</Link>

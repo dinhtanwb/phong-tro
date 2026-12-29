@@ -15,6 +15,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi">
       <body className="min-h-dvh bg-paper font-sans text-ink antialiased">
+        <a href="#noi-dung" className="sr-only focus:not-sr-only focus:block focus:bg-white focus:px-4 focus:py-3 focus:text-center focus:font-semibold focus:text-brand focus:-outline-offset-4">
+          Tới nội dung chính
+        </a>
         <p className="bg-ink px-4 py-2 text-center text-sm text-white">
           Dữ liệu minh họa: các phòng và chủ trọ ở đây không có thật.
         </p>
@@ -23,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           signIn={<Suspense><SignInLink /></Suspense>}
         />
         <Suspense><SavedIds /></Suspense>
-        {children}
+        <div id="noi-dung" tabIndex={-1} className="outline-none">{children}</div>
       </body>
     </html>
   );

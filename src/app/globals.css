@@ -11,6 +11,19 @@
   --color-brand: #0b6b57;
 }
 
+@layer base {
+  /* Chỗ đang đứng phải thấy rõ khi dùng bàn phím. Nằm trong base để từng chỗ vẫn chỉnh lại được. */
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+}
+/* Khung ngoài của bản đồ cắt phần thừa, nên viền phải nằm bên trong. */
+.leaflet-container:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: -3px;
+}
+
 /* Hai thanh kéo chồng lên nhau: chỉ núm kéo nhận chuột và chạm, phần còn lại cho xuyên qua. */
 .range-slider input[type="range"] {
   position: absolute;

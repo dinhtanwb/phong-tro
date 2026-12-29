@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useEffect, useRef } from "react";
 import { Field } from "../field";
 import { signInAction, type SignInState } from "./actions";
+import { LockableButton } from "../lockable-button";
 
 const INITIAL: SignInState = { attempt: 0, email: "", errors: {} };
 
@@ -42,9 +43,9 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
         )}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa đăng nhập được. Bạn thử lại sau ít phút.</p>}
         <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-medium text-brand underline">Quên mật khẩu?</Link></p>
-        <button disabled={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white disabled:opacity-60">
+        <LockableButton isLocked={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white aria-disabled:opacity-60">
           {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
-        </button>
+        </LockableButton>
       </form>
       <p className="mt-6">
         Chưa có tài khoản? <Link href="/dang-ky" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Đăng ký</Link>

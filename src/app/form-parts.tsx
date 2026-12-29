@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { LockableButton } from "./lockable-button";
 
 /** Gắn vào form: sau mỗi lần gửi, đưa con trỏ tới ô sai đầu tiên. `attempt` phải đổi sau mỗi lần gửi. */
 export function useFocusInvalid(attempt: number) {
@@ -15,9 +16,9 @@ export function SubmitButton({ isPending, pendingText, danger, children }: {
   isPending: boolean; pendingText: string; danger?: boolean; children: React.ReactNode;
 }) {
   return (
-    <button disabled={isPending} className={`h-12 rounded-lg px-5 font-semibold text-white disabled:opacity-60 ${danger ? "bg-red-700" : "bg-brand"}`}>
+    <LockableButton isLocked={isPending} className={`h-12 rounded-lg px-5 font-semibold text-white aria-disabled:opacity-60 ${danger ? "bg-red-700" : "bg-brand"}`}>
       {isPending ? pendingText : children}
-    </button>
+    </LockableButton>
   );
 }
 

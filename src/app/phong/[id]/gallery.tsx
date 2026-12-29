@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { Photo } from "../../photo";
+import { LockableButton } from "../../lockable-button";
 
-const navClass = "h-12 rounded-lg bg-white/15 px-5 font-semibold text-white hover:bg-white/25 disabled:opacity-40";
+const navClass = "h-12 rounded-lg bg-white/15 px-5 font-semibold text-white hover:bg-white/25 aria-disabled:opacity-40";
 
 export function Gallery({ urls }: { urls: string[] }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -30,7 +31,7 @@ export function Gallery({ urls }: { urls: string[] }) {
             key={url}
             className="aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:first:col-span-2 sm:first:row-span-2 sm:only:col-span-3"
           >
-            <button type="button" onClick={() => open(i)} aria-label={`Phóng to ảnh ${i + 1}`} className="block size-full cursor-zoom-in">
+            <button type="button" onClick={() => open(i)} aria-label={`Phóng to ảnh ${i + 1}`} className="block size-full cursor-zoom-in focus-visible:-outline-offset-4">
               <Photo
                 src={url} alt={`Ảnh ${i + 1} của phòng`} eager={i === 0} sizes={i === 0 ? "(min-width: 896px) 580px, (min-width: 640px) 66vw, 88vw" : "(min-width: 896px) 290px, (min-width: 640px) 33vw, 88vw"}
                 className="size-full object-cover" />
@@ -45,7 +46,7 @@ export function Gallery({ urls }: { urls: string[] }) {
           if (event.key === "ArrowLeft") goTo(Math.max(current - 1, 0), "smooth");
           if (event.key === "ArrowRight") goTo(Math.min(current + 1, urls.length - 1), "smooth");
         }}
-        className="m-0 h-dvh max-h-none w-screen max-w-none bg-black text-white"
+        className="m-0 h-dvh max-h-none w-screen max-w-none bg-black text-white [&_:focus-visible]:outline-white"
       >
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between p-3">
@@ -65,8 +66,8 @@ export function Gallery({ urls }: { urls: string[] }) {
           </ul>
           {urls.length > 1 && (
             <div className="flex justify-center gap-3 p-3">
-              <button type="button" disabled={current === 0} onClick={() => goTo(current - 1, "smooth")} className={navClass}>Ảnh trước</button>
-              <button type="button" disabled={current === urls.length - 1} onClick={() => goTo(current + 1, "smooth")} className={navClass}>Ảnh sau</button>
+              <LockableButton type="button" isLocked={current === 0} onClick={() => goTo(current - 1, "smooth")} className={navClass}>Ảnh trước</LockableButton>
+              <LockableButton type="button" isLocked={current === urls.length - 1} onClick={() => goTo(current + 1, "smooth")} className={navClass}>Ảnh sau</LockableButton>
             </div>
           )}
         </div>
