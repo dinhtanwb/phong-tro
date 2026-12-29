@@ -101,7 +101,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - Lưu ảnh (Sprint 2): giao thức S3 chuẩn, không dùng SDK của Supabase
 - Không dùng: Data API, Realtime, Edge Functions, Supabase Auth
 - Leaflet + OpenStreetMap cho bản đồ
-- Deploy: Netlify, tự động từ GitHub
+- Deploy: Vercel, tự động từ GitHub. Gói miễn phí chỉ cho mục đích phi thương mại, chạy thật thì phải nâng gói hoặc đổi nơi khác
 
 ## 7. Yêu cầu phi chức năng
 

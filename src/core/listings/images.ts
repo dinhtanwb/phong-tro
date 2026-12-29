@@ -1,6 +1,6 @@
 export const MIN_IMAGES = 3;
 export const MAX_IMAGES = 15;
-/** Máy chủ Netlify chỉ nhận tối đa khoảng 4,5 MB mỗi yêu cầu. */
+/** Nơi chạy web (Vercel, Netlify) chỉ nhận tối đa khoảng 4,5 MB mỗi yêu cầu. */
 export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 const UUID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
