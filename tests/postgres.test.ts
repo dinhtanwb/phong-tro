@@ -747,6 +747,25 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await idsOf(binh)).toEqual([second]);
     });
 
+    test("ghi chú riêng: người khác không đọc, không ghi được, mất khi bỏ lưu", async () => {
+      const favorites = createFavoriteStore(db);
+      const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();
+      const [me, other] = people.map(({ id }) => id) as [string, string];
+      const id = await add(an, "Có ghi chú");
+      const notes = async (profileId: string) => (await favorites.list(profileId)).map(({ note }) => note);
+      expect(await favorites.setNote(me, id, "Chưa lưu tin")).toBe(false);
+      await favorites.add(me, id, 9);
+      await favorites.add(other, id, 9);
+      expect(await favorites.setNote(me, id, "Hẹn xem thứ bảy")).toBe(true);
+      expect(await favorites.setNote(me, "sai-dinh-dang", "x")).toBe(false);
+      expect([await notes(me), await notes(other)]).toEqual([["Hẹn xem thứ bảy"], [""]]);
+      expect(await favorites.setNote(other, id, "Của người khác")).toBe(true);
+      expect(await notes(me)).toEqual(["Hẹn xem thứ bảy"]);
+      await favorites.remove(me, id);
+      await favorites.add(me, id, 9);
+      expect(await notes(me)).toEqual([""]);
+    });
+
     test("báo tin đã lưu đổi giá hoặc hết phòng, xem rồi thì thôi", async () => {
       const favorites = createFavoriteStore(db);
       const people = await db.insert(profiles).values(["Người lưu", "Người khác"].map((fullName) => ({ fullName }))).returning();

@@ -3,7 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { saveListingAction, unsaveListingAction } from "./save-actions";
-import { markSaved, useIsSaved } from "./saved";
+import { hasNote, markSaved, useIsSaved } from "./saved";
+import { UNSAVE_WARNING } from "./unsave-warning";
 
 /** `compact`: chỉ có hình trái tim, đặt trên ảnh của thẻ phòng. */
 export function SaveButton({ id, title, compact = false }: { id: string; title: string; compact?: boolean }) {
@@ -13,6 +14,7 @@ export function SaveButton({ id, title, compact = false }: { id: string; title: 
   const [isPending, startTransition] = useTransition();
 
   function toggle() {
+    if (isSaved && hasNote(id) && !window.confirm(UNSAVE_WARNING)) return;
     setError("");
     startTransition(async () => {
       const result = await (isSaved ? unsaveListingAction : saveListingAction)(id).catch(() => ({ error: "Chưa thực hiện được. Bạn kiểm tra mạng rồi thử lại." }));

@@ -8,7 +8,9 @@ import { formatDate, formatVnd } from "../labels";
 import { ListingCard } from "../listing-card";
 import { requirePage } from "../require-page";
 import { markSavedSeenAction, removeSavedAction } from "./actions";
+import { UNSAVE_WARNING } from "../unsave-warning";
 import { CompareCheckbox, ComparePicker } from "./compare-picker";
+import { NoteForm } from "./note-form";
 
 export const metadata: Metadata = { title: "Tin đã lưu | Phòng trọ TP.HCM" };
 
@@ -37,6 +39,7 @@ export default async function SavedPage() {
           {items.map((item) => (
             <ListingCard key={item.id} listing={item} showViewed={false} note={item.change && <ChangeNote change={item.change} rent={item.monthlyRent} />}>
               {items.length > 1 && <CompareCheckbox id={item.id} title={item.title} />}
+              <NoteForm id={item.id} title={item.title} note={item.note} />
             </ListingCard>
           ))}
         </ul>
@@ -45,13 +48,14 @@ export default async function SavedPage() {
         <section className="mt-10">
           <h2 className="text-lg font-bold">Không còn hiển thị</h2>
           <ul className="mt-3 grid max-w-xl gap-3">
-            {gone.map(({ id, savedAt, rentedTitle, isNews }) => (
+            {gone.map(({ id, savedAt, rentedTitle, isNews, note }) => (
               <li key={id} className="flex items-center justify-between gap-2 rounded-lg border border-line bg-white py-2 pr-1 pl-4">
                 <div className="min-w-0">
                   <p className="break-words font-medium">{rentedTitle ?? "Tin đã ẩn hoặc đang được sửa"}</p>
+                  {note && <p className="whitespace-pre-line break-words text-sm">Ghi chú của bạn: {note}</p>}
                   <p className="text-sm text-muted">{rentedTitle && <span className={isNews ? "font-semibold text-red-700" : undefined}>{isNews ? "Vừa được cho thuê. " : "Đã cho thuê. "}</span>}Lưu ngày {formatDate(savedAt)}</p>
                 </div>
-                <div className="shrink-0"><ActionButton action={removeSavedAction.bind(null, id)} label="Bỏ lưu" name={rentedTitle ?? `tin lưu ngày ${formatDate(savedAt)}`} pendingText="Đang bỏ…" danger /></div>
+                <div className="shrink-0"><ActionButton action={removeSavedAction.bind(null, id)} label="Bỏ lưu" name={rentedTitle ?? `tin lưu ngày ${formatDate(savedAt)}`} pendingText="Đang bỏ…" danger confirmText={note ? UNSAVE_WARNING : undefined} /></div>
               </li>
             ))}
           </ul>

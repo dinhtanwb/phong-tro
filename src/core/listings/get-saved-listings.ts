@@ -8,9 +8,10 @@ export type GoneListing = {
   /** Có khi phòng đã cho thuê. Các trường hợp khác không nêu tiêu đề, vì tin có thể đang chứa nội dung chưa được duyệt. */
   rentedTitle: string | null;
   isNews: boolean;
+  note: string;
 };
 
-export type SavedCard = ListingCardData & { change: SavedChange | null };
+export type SavedCard = ListingCardData & { change: SavedChange | null; note: string };
 
 /** Tin đã lưu, mới lưu trước. `gone` là các tin không còn hiển thị, để người lưu biết và bỏ đi. */
 export async function getSavedListings(
@@ -23,8 +24,8 @@ export async function getSavedListings(
     changes: countChanges(saved),
     items: saved.flatMap((item) => {
       const row = rows.get(item.id);
-      return row ? [{ ...toCardData(row, deps.images), change: changeOf(item) }] : [];
+      return row ? [{ ...toCardData(row, deps.images), change: changeOf(item), note: item.note }] : [];
     }),
-    gone: saved.filter(({ id }) => !rows.has(id)).map((item) => ({ id: item.id, savedAt: item.savedAt, rentedTitle: item.status === "rented" ? item.title : null, isNews: changeOf(item) !== null })),
+    gone: saved.filter(({ id }) => !rows.has(id)).map((item) => ({ id: item.id, savedAt: item.savedAt, rentedTitle: item.status === "rented" ? item.title : null, isNews: changeOf(item) !== null, note: item.note })),
   };
 }

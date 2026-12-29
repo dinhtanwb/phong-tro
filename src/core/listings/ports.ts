@@ -133,6 +133,8 @@ export interface ReviewStore {
 export interface FavoriteStore {
   /** Tin ở mọi trạng thái, mới lưu trước. */
   list(profileId: string): Promise<SavedListing[]>;
+  /** Chuỗi trống để xóa ghi chú. Trả về false nếu tin không có trong danh sách của người này. */
+  setNote(profileId: string, listingId: string, note: string): Promise<boolean>;
   /** Ghi nhận người lưu đã biết giá và tình trạng hiện tại của mọi tin đã lưu. */
   markSeen(profileId: string): Promise<void>;
   /** Chỉ lưu được tin đang hiển thị. Lưu lại tin đã lưu thì không đổi gì. "too_many" khi đã có `max` tin. */

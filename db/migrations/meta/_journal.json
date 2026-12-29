@@ -85,6 +85,13 @@
       "when": 1798525925299,
       "tag": "0011_favorite_known_state",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798526058418,
+      "tag": "0012_favorite_note",
+      "breakpoints": true
     }
   ]
 }

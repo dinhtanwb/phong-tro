@@ -2,7 +2,7 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { markSavedSeen } from "@/core/listings/favorites";
+import { markSavedSeen, setSavedNote } from "@/core/listings/favorites";
 import { getFavorites } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
 import { unsaveListingAction } from "../save-actions";
@@ -26,6 +26,20 @@ export async function markSavedSeenAction(): Promise<string> {
   }
   if (result === "sign_in") redirect("/dang-nhap?tiep=/tin-da-luu");
   // Dựng lại cả khung trang, để số thay đổi trong menu tài khoản cũng mất.
+  refresh();
+  return "";
+}
+
+export async function saveNoteAction(id: string, note: string): Promise<string> {
+  let result;
+  try {
+    result = await setSavedNote(getFavorites(), await getCurrentUser(), String(id), String(note));
+  } catch (error) {
+    console.error("Lưu ghi chú lỗi:", error instanceof Error ? error.message : "không rõ");
+    return "Chưa lưu được ghi chú. Bạn thử lại sau ít phút.";
+  }
+  if (result === "sign_in") redirect("/dang-nhap?tiep=/tin-da-luu");
+  if (result === "not_found") return "Tin này không còn trong danh sách đã lưu.";
   refresh();
   return "";
 }

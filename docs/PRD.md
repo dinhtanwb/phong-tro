@@ -65,6 +65,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Lưu và bỏ lưu bằng hình trái tim ở thẻ phòng hoặc nút ở trang chi tiết, tối đa 200 tin.
   - Trang "Tin đã lưu" vẫn liệt kê tin không còn hiển thị để người lưu biết, nhưng chỉ nêu tiêu đề khi phòng đã cho thuê.
   - Tin đã lưu đổi giá, đã cho thuê hoặc cho thuê lại thì báo trong menu tài khoản và ở trang "Tin đã lưu", tới khi người lưu bấm đã xem. Chưa gửi email.
+  - Ghi chú riêng cho từng tin đã lưu, tối đa 500 ký tự, chỉ người lưu thấy. Bỏ lưu thì ghi chú mất, nên hỏi lại trước.
   - Chọn 2-3 tin đã lưu để so sánh giá, chi phí, diện tích, phí, tiện ích cạnh nhau. Trang so sánh có link riêng để gửi cho người khác.
 - **3.5** Báo cáo tin: sai giá, hết phòng, ảnh giả, nghi lừa đảo.
 

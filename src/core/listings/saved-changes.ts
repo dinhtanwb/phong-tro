@@ -6,6 +6,8 @@ export type SavedListing = {
   /** Giá lúc lưu, hoặc lúc bấm "Đã xem" gần nhất. null với tin lưu trước khi có chức năng này. */
   knownRent: number | null;
   knownRented: boolean;
+  /** Trống nếu chưa ghi. */
+  note: string;
 };
 
 export type SavedChange = { kind: "rent"; before: number } | { kind: "rented" } | { kind: "available" };

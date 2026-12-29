@@ -11,12 +11,22 @@ export function createFavoriteStore(db: Database): FavoriteStore {
       db
         .select({
           id: listings.id, status: listings.status, title: listings.title, savedAt: favorites.createdAt, monthlyRent: listings.monthlyRent,
-          knownRent: favorites.knownRent, knownRented: favorites.knownRented,
+          knownRent: favorites.knownRent, knownRented: favorites.knownRented, note: favorites.note,
         })
         .from(favorites)
         .innerJoin(listings, eq(listings.id, favorites.listingId))
         .where(eq(favorites.profileId, profileId))
         .orderBy(desc(favorites.createdAt), desc(listings.id)),
+
+    async setNote(profileId, listingId, note) {
+      if (!isUuid(listingId)) return false;
+      const rows = await db
+        .update(favorites)
+        .set({ note })
+        .where(and(eq(favorites.profileId, profileId), eq(favorites.listingId, listingId)))
+        .returning({ id: favorites.listingId });
+      return rows.length > 0;
+    },
 
     async markSeen(profileId) {
       await db

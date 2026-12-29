@@ -225,6 +225,8 @@ export const favorites = app.table(
     knownRent: integer("known_rent"),
     /** Người lưu đã biết là phòng này cho thuê rồi. */
     knownRented: boolean("known_rented").notNull().default(false),
+    /** Ghi chú riêng, chỉ người lưu đọc được. */
+    note: text("note").notNull().default(""),
     createdAt: timestamps.createdAt,
   },
   (t) => [primaryKey({ columns: [t.profileId, t.listingId] })],

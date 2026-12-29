@@ -3,5 +3,6 @@ import { SyncSaved } from "./saved";
 
 /** Đặt ở khung trang, để mọi nút trái tim biết tin nào đã lưu. */
 export async function SavedIds() {
-  return <SyncSaved ids={(await loadSaved()).map(({ id }) => id)} />;
+  const saved = await loadSaved();
+  return <SyncSaved ids={saved.map(({ id }) => id)} noted={saved.filter(({ note }) => note).map(({ id }) => id)} />;
 }
