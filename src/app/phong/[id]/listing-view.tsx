@@ -10,6 +10,7 @@ import { Gallery } from "./gallery";
 import { ShareButton } from "./share-button";
 import { VerifiedNote } from "./verified-note";
 import { formatDate, formatDistance, formatSize, formatVnd, formatWard, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { SaveButton } from "../../save-button";
 import { directionsUrl } from "../../map/directions";
 import { LocationMap } from "../../map/location-map";
 
@@ -39,7 +40,12 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
       {(!isPreview || listing.isVerified) && <VerifiedNote isVerified={listing.isVerified} isSample={listing.contact.status === "sample"} />}
 
       <ContactButtons contact={listing.contact} />
-      {!isPreview && <div className="mt-3"><ShareButton title={listing.title} /></div>}
+      {!isPreview && (
+        <div className="mt-3 flex flex-wrap items-start gap-3">
+          <SaveButton id={listing.id} title={listing.title} />
+          <ShareButton title={listing.title} />
+        </div>
+      )}
 
       <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:auto-cols-fr sm:grid-flow-col sm:grid-cols-none">
         {facts.map(([label, value]) => (

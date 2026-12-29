@@ -128,6 +128,14 @@ export interface ReviewStore {
   listActions(query: { listingId?: string; limit: number; offset?: number }): Promise<AdminLogEntry[]>;
 }
 
+/** Tin đã lưu. `profileId` luôn là người đang đăng nhập; không ai xem hay sửa được danh sách của người khác. */
+export interface FavoriteStore {
+  /** Mới lưu trước. */
+  listIds(profileId: string): Promise<string[]>;
+  /** Chỉ lưu được tin đang hiển thị. Lưu lại tin đã lưu thì không đổi gì. "too_many" khi đã có `max` tin. */
+  add(profileId: string, listingId: string, max: number): Promise<"saved" | "not_found" | "too_many">;
+}
+
 /** Tin đang viết. `ownerId` luôn là người đang đăng nhập; nháp của người khác coi như không tồn tại. */
 export interface ListingDraftStore {
   count(ownerId: string): Promise<number>;

@@ -17,6 +17,7 @@ import { createReviewStore } from "@/infrastructure/postgres/review-store";
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
+import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
@@ -717,6 +718,21 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(after.people.landlords).toBe(await db.$count(profiles, and(eq(profiles.isSample, false), eq(profiles.role, "landlord"))));
       await db.delete(listings).where(and(eq(listings.isSample, false), eq(listings.status, "pending")));
       expect((await reviews.overview()).waitingSince).toBeNull();
+    });
+
+    test("lưu tin: chỉ tin đang hiển thị, đúng người lưu, có giới hạn", async () => {
+      const favorites = createFavoriteStore(db);
+      const [first, second, hidden] = [await add(an, "Lưu một"), await add(an, "Lưu hai"), await add(an, "Đang ẩn", "hidden")];
+      expect(await favorites.add(binh, first, 2)).toBe("saved");
+      expect(await favorites.add(binh, hidden, 2)).toBe("not_found");
+      expect(await favorites.add(binh, "sai-dinh-dang", 2)).toBe("not_found");
+      // Bấm hai lần cùng lúc vẫn chỉ có một dòng.
+      expect(await Promise.all([favorites.add(binh, second, 5), favorites.add(binh, second, 5)])).toEqual(["saved", "saved"]);
+      expect(await favorites.listIds(binh)).toEqual([second, first]);
+      expect(await favorites.listIds(an)).toEqual([]);
+      expect(await favorites.add(binh, await add(an, "Lưu ba"), 2)).toBe("too_many");
+      expect(await favorites.add(binh, first, 2)).toBe("saved");
+      expect(await favorites.listIds(binh)).toHaveLength(2);
     });
 
     test("xóa tin: chỉ chủ tin, trả về ảnh để dọn tệp", async () => {

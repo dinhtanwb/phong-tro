@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import { formatDistance, formatSize, formatVnd, formatWard, roomTypeLabels } from "./labels";
+import { SaveButton } from "./save-button";
 import { ViewedBadge } from "./viewed-badge";
 
 export function ListingCard({ listing, showViewed = true }: { listing: ListingCardData; showViewed?: boolean }) {
@@ -17,6 +18,7 @@ export function ListingCard({ listing, showViewed = true }: { listing: ListingCa
         {listing.isNew && <span className="rounded-md bg-brand px-2 py-1 text-xs font-semibold text-white">Mới đăng</span>}
         {showViewed && <ViewedBadge id={listing.id} />}
       </div>
+      <SaveButton id={listing.id} title={listing.title} compact />
       <p className="mt-3 text-lg font-bold">
         {formatVnd(listing.monthlyRent)}
         <span className="text-sm font-normal text-muted">/tháng</span>
