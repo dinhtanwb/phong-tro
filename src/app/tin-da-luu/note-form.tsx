@@ -5,7 +5,7 @@ import { MAX_NOTE_LENGTH } from "@/core/listings/favorites";
 import { FormError, SubmitButton } from "../form-parts";
 import { saveNoteAction } from "./actions";
 
-const linkStyle = "min-h-12 cursor-pointer font-medium text-brand hover:underline";
+const linkStyle = "min-h-12 cursor-pointer font-semibold text-ink underline underline-offset-4 hover:text-brand";
 
 /** Ghi chú chỉ người lưu thấy. */
 export function NoteForm({ id, title, note }: { id: string; title: string; note: string }) {
@@ -21,7 +21,7 @@ export function NoteForm({ id, title, note }: { id: string; title: string; note:
   if (!isEditing) {
     return (
       <div>
-        {note && <p className="whitespace-pre-line break-words rounded-lg border border-line bg-white p-3 text-sm"><span className="font-semibold">Ghi chú của bạn:</span> {note}</p>}
+        {note && <p className="whitespace-pre-line break-words card p-3 text-sm"><span className="font-semibold">Ghi chú của bạn:</span> {note}</p>}
         <button type="button" onClick={() => { setText(note); setIsEditing(true); }} aria-label={`${note ? "Sửa" : "Thêm"} ghi chú ${title}`} className={linkStyle}>{note ? "Sửa ghi chú" : "Thêm ghi chú"}</button>
       </div>
     );

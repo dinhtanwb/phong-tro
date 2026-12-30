@@ -5,9 +5,11 @@ import { isEditable } from "@/core/listings/edit-listing";
 import { toDetailData } from "@/core/listings/get-listing-detail";
 import type { ListingStatus } from "@/core/listings/types";
 import { getContainer, getOwnListings } from "@/server/container";
+import { primaryButton } from "../../empty-state";
 import { listingStatusLabels } from "../../labels";
 import { ListingView } from "../../phong/[id]/listing-view";
 import { PostingRulesLink } from "../../posting-rules-link";
+import { BackLink } from "../../page-shell";
 import { requirePage } from "../../require-page";
 import { RejectionReason } from "../rejection-reason";
 
@@ -28,17 +30,17 @@ export default async function OwnListingPage({ params }: PageProps<"/tin-cua-toi
   const found = await getOwnListings().find(user.id, id);
   if (!found) notFound();
   return (
-    <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
-      <Link href="/tin-cua-toi" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Về Tin của tôi</Link>
-      <div role="status" className="mb-6 mt-2 rounded-lg border border-line bg-white p-4">
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+      <BackLink href="/tin-cua-toi">Về Tin của tôi</BackLink>
+      <div role="status" className="card mt-2 mb-6 p-5">
         <p className="font-semibold">{listingStatusLabels[found.status]}</p>
         <p className="text-muted">{statusNotes[found.status]}</p>
         <RejectionReason reason={found.rejectionReason} />
         <RejectionReason reason={found.blockedReason} title="Lý do ẩn tin" />
-        {(found.rejectionReason || found.blockedReason) && <PostingRulesLink />}
-        {isEditable(found.status) && (
-          <Link href={`/tin-cua-toi/${id}/sua`} className="mt-3 inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white">Sửa tin</Link>
-        )}
+        <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-2 empty:hidden">
+          {isEditable(found.status) && <Link href={`/tin-cua-toi/${id}/sua`} className={primaryButton}>Sửa tin</Link>}
+          {(found.rejectionReason || found.blockedReason) && <PostingRulesLink />}
+        </div>
       </div>
       <ListingView listing={toDetailData(found.detail, getContainer().images)} isPreview />
     </main>

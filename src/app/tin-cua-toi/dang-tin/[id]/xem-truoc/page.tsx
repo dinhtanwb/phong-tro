@@ -6,6 +6,7 @@ import { missingRequirements, type Requirement } from "@/core/listings/submit-dr
 import { getContainer, getDrafts } from "@/server/container";
 import { ListingView } from "../../../../phong/[id]/listing-view";
 import { PostingRulesLink } from "../../../../posting-rules-link";
+import { PageHeader } from "../../../../page-shell";
 import { requirePage } from "../../../../require-page";
 import { SubmitForm } from "./submit-form";
 
@@ -28,12 +29,11 @@ export default async function PreviewPage({ params }: PageProps<"/tin-cua-toi/da
   const missing = missingRequirements(user);
 
   return (
-    <main className="mx-auto max-w-4xl px-4 pt-6 sm:pt-10">
-      <h1 className="text-lg font-bold">Xem trước tin</h1>
-      <p className="mt-1 text-muted">Bước 2/2: xem lại rồi gửi duyệt. Người thuê sẽ thấy tin của bạn như dưới đây, sau khi tin được duyệt.</p>
+    <main className="mx-auto max-w-6xl px-4 pt-6 sm:pt-10">
+      <PageHeader title="Xem trước tin">Bước 2/2: xem lại rồi gửi duyệt. Người thuê sẽ thấy tin của bạn như dưới đây, sau khi tin được duyệt.</PageHeader>
       <PostingRulesLink />
       {missing.length > 0 && (
-        <div className="mt-4 rounded-lg border border-line bg-white p-4">
+        <div className="card mt-4 p-5">
           <p className="font-semibold">Còn việc cần làm trước khi gửi duyệt:</p>
           <ul className="mt-1 list-disc pl-5">{missing.map((item) => <li key={item}>{requirementTexts[item]}</li>)}</ul>
           <p className="mt-2 text-sm text-muted">Bản nháp đã được lưu, làm xong bạn vào Tin của tôi để gửi tiếp.</p>
@@ -41,8 +41,8 @@ export default async function PreviewPage({ params }: PageProps<"/tin-cua-toi/da
       )}
       <ListingView listing={listing} isPreview />
       {/* z cao hơn các lớp của bản đồ. */}
-      <div className="bottom-bar sticky bottom-0 z-10 -mx-4 mt-8 grid grid-cols-2 gap-3 border-t border-line bg-paper px-4 py-3">
-        <Link href={editPath} className="grid h-12 place-items-center rounded-lg border border-brand bg-white px-3 font-semibold text-brand">Sửa lại</Link>
+      <div className="bottom-bar sticky bottom-0 z-10 -mx-4 mt-8 grid grid-cols-2 gap-3 border-t border-line bg-white px-4 py-3">
+        <Link href={editPath} className="grid h-12 place-items-center rounded-lg border border-ink bg-white px-3 font-semibold text-ink hover:bg-paper">Sửa lại</Link>
         {missing.length === 0 ? <SubmitForm id={id} />
           : <Link href="/tai-khoan" className="grid h-12 place-items-center rounded-lg bg-brand px-3 font-semibold text-white">Mở Tài khoản</Link>}
       </div>

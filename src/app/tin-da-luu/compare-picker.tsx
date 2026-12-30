@@ -14,7 +14,7 @@ export function ComparePicker({ children }: { children: React.ReactNode }) {
     <Picked value={{ ids, toggle }}>
       {children}
       {ids.length > 0 && (
-        <div className="sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-paper px-4 py-3">
+        <div className="bottom-bar sticky bottom-0 z-20 -mx-4 mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-line bg-white px-4 py-3">
           <p role="status" className="text-sm">
             {ids.length < MIN_COMPARE ? "Chọn thêm ít nhất 1 phòng." : `Đã chọn ${ids.length} phòng${ids.length === MAX_COMPARE ? ", tối đa rồi." : "."}`}
           </p>

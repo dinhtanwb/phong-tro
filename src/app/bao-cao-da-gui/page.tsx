@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyState, primaryButton } from "../empty-state";
 import { getReports } from "@/server/container";
 import { formatDate, reportReasonLabels, reportStatusLabels } from "../labels";
+import { AccountPage, PageHeader } from "../page-shell";
 import { requirePage } from "../require-page";
 
 export const metadata: Metadata = { title: "Báo cáo đã gửi | Phòng trọ TP.HCM" };
@@ -12,14 +14,19 @@ export default async function MyReportsPage() {
   const user = await requirePage("/bao-cao-da-gui");
   const reports = await getReports().listByReporter(user.id, LIMIT);
   return (
-    <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
-      <h1 className="text-2xl font-bold">Báo cáo đã gửi</h1>
-      <p className="mt-2 text-muted">{reports.length === 0 ? "Bạn chưa báo cáo tin nào. Thấy tin sai sự thật, bạn bấm “Báo cáo tin này” ở cuối trang phòng." : "Báo cáo mới nhất ở trên. Chủ trọ không biết ai đã báo cáo."}</p>
-      <ul className="mt-4 grid gap-3 empty:hidden">
+    <AccountPage page="/bao-cao-da-gui" role={user.role}>
+      <PageHeader title="Báo cáo đã gửi">{reports.length > 0 && "Báo cáo mới nhất ở trên. Chủ trọ không biết ai đã báo cáo."}</PageHeader>
+      {reports.length === 0 && (
+        <EmptyState icon="shield" title="Bạn chưa báo cáo tin nào">
+          <p className="text-muted">Thấy tin sai sự thật, bạn bấm “Báo cáo tin này” ở cuối trang phòng.</p>
+          <Link href="/" className={primaryButton}>Tìm phòng</Link>
+        </EmptyState>
+      )}
+      <ul className="mt-6 grid gap-4 empty:hidden xl:grid-cols-2">
         {reports.map(({ id, listingId, listingTitle, reason, details, status, createdAt, note }) => (
-          <li key={id} className="rounded-lg border border-line bg-white p-4">
+          <li key={id} className="card min-w-0 p-5">
             {listingId
-              ? <Link href={`/phong/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-semibold text-brand underline"><span className="min-w-0 break-words">{listingTitle}</span></Link>
+              ? <Link href={`/phong/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-semibold text-ink underline underline-offset-4 hover:text-brand"><span className="min-w-0 break-words">{listingTitle}</span></Link>
               : <p className="break-words font-semibold">{listingTitle} <span className="font-normal text-muted">(không còn hiển thị)</span></p>}
             <p className="mt-1">Lý do: {reportReasonLabels[reason]}</p>
             {details && <p className="whitespace-pre-line break-words text-sm text-muted">{details}</p>}
@@ -31,6 +38,6 @@ export default async function MyReportsPage() {
           </li>
         ))}
       </ul>
-    </main>
+    </AccountPage>
   );
 }

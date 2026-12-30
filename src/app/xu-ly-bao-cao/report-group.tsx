@@ -10,7 +10,7 @@ export function ReportedListing({ listingId, listingTitle, listingStatus, landlo
   return (
     <>
       {listingId
-        ? <Link href={`/quan-ly-tin/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-semibold text-brand underline"><span className="min-w-0 break-words">{listingTitle}</span></Link>
+        ? <Link href={`/quan-ly-tin/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-semibold text-ink underline underline-offset-4 hover:text-brand"><span className="min-w-0 break-words">{listingTitle}</span></Link>
         : <p className="break-words font-semibold">{listingTitle} <span className="font-normal text-muted">(tin đã xóa)</span></p>}
       {listingStatus && <p className="break-words text-sm text-muted">Tin của {landlordName}, {listingStatusLabels[listingStatus].toLowerCase()}</p>}
     </>
@@ -31,10 +31,10 @@ export function ReportBody({ report: { reporterName, reason, details, createdAt,
 
 /** Mọi báo cáo đang chờ về một tin. */
 export function ReportGroupCard({ group }: { group: ReportGroup }) {
-  const { reports, reasons, listingId, listingStatus } = group;
+  const { reports, reasons, listingId, listingTitle, listingStatus, landlordName } = group;
   return (
-    <li className="rounded-lg border border-line bg-white p-4">
-      <ReportedListing {...group} />
+    <li className="card min-w-0 p-5">
+      <ReportedListing listingId={listingId} listingTitle={listingTitle} listingStatus={listingStatus} landlordName={landlordName} />
       {reports.length > 1 && (
         <p className="mt-2 font-medium text-red-700">{reports.length} người báo cáo: {reasons.map(({ reason, total }) => `${reportReasonLabels[reason].toLowerCase()} (${total})`).join(", ")}</p>
       )}

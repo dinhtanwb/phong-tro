@@ -12,7 +12,7 @@ export function RejectForm({ id, seen }: { id: string; seen: number }) {
   const formRef = useFocusInvalid(state.attempt);
   return (
     <details>
-      <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-red-700 underline">Từ chối tin</summary>
+      <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-red-700 underline underline-offset-4">Từ chối tin</summary>
       <form ref={formRef} action={reject} className="grid gap-3 pb-3">
         <div>
           <label htmlFor="ly-do" className="text-sm font-medium">Lý do từ chối</label>

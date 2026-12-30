@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { userRoleLabels } from "../labels";
+import { AccountPage, PageHeader } from "../page-shell";
 import { requirePage } from "../require-page";
 import { DeleteForm } from "./delete-form";
 import { PasswordForm } from "./password-form";
@@ -9,12 +10,12 @@ import { VerifyEmailNotice } from "./verify-email-notice";
 
 export const metadata: Metadata = { title: "Tài khoản | Phòng trọ TP.HCM" };
 
-export default async function AccountPage() {
+export default async function MyAccountPage() {
   const user = await requirePage("/tai-khoan");
   return (
-    <main className="mx-auto max-w-md px-4 py-8 sm:py-12">
-      <h1 className="text-2xl font-bold">Tài khoản</h1>
-      <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2">
+    <AccountPage page="/tai-khoan" role={user.role}>
+      <PageHeader title="Tài khoản" />
+      <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2">
         <dt className="text-muted">Email</dt>
         <dd className="min-w-0 break-words">{user.email}{user.emailVerified && <span className="text-sm text-muted"> · Đã xác nhận</span>}</dd>
         <dt className="text-muted">Vai trò</dt>
@@ -27,15 +28,15 @@ export default async function AccountPage() {
       </Section>
       <Section title="Đổi mật khẩu"><PasswordForm /></Section>
       {user.role !== "admin" && <Section title="Xóa tài khoản"><DeleteForm isLandlord={user.role === "landlord"} /></Section>}
-    </main>
+    </AccountPage>
   );
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8 border-t border-line pt-6">
-      <h2 className="text-lg font-bold">{title}</h2>
-      <div className="mt-4">{children}</div>
+    <section className="mt-8 border-t border-line pt-8 sm:grid sm:grid-cols-[12rem_minmax(0,28rem)] sm:gap-x-10">
+      <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+      <div className="mt-4 sm:mt-0">{children}</div>
     </section>
   );
 }

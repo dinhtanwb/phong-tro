@@ -73,10 +73,10 @@ export function MapPicker({ point, center, onPick }: { point: Point | null; cent
     );
   }
 
-  const buttonStyle = "min-h-12 cursor-pointer rounded-lg border border-brand bg-white px-4 font-medium text-brand disabled:opacity-60";
+  const buttonStyle = "min-h-12 cursor-pointer rounded-lg border border-ink bg-white px-4 font-semibold text-ink hover:bg-paper disabled:opacity-60";
   return (
     <div className="group grid gap-3">
-      <div className="relative isolate h-80 overflow-hidden rounded-lg border border-line bg-line">
+      <div className="relative isolate h-80 overflow-hidden rounded-2xl sm:h-[28rem] border border-line bg-line">
         <div ref={container} role="region" aria-label="Bản đồ chọn vị trí phòng" className="size-full" />
         {/* Dấu giữa bản đồ, chỉ hiện khi dùng bàn phím, để biết ghim sẽ đặt ở đâu. */}
         <span aria-hidden className="pointer-events-none absolute inset-0 z-[1000] hidden place-items-center text-4xl leading-none font-bold text-ink group-has-[:focus-visible]:grid">+</span>

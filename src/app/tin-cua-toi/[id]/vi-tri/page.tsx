@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { pointOf } from "@/core/geo";
 import { areaInfo } from "@/core/listings/area-info";
 import { isLocatable } from "@/core/listings/set-location";
 import { getContainer, getOwnListings } from "@/server/container";
+import { BackLink, PageHeader } from "../../../page-shell";
 import { requirePage } from "../../../require-page";
 import { LocationForm } from "./location-form";
 
@@ -19,9 +19,9 @@ export default async function LocationPage({ params }: PageProps<"/tin-cua-toi/[
   const saved = pointOf(found.detail);
   const suggested = saved ? null : getContainer().places.locate(found.detail);
   return (
-    <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
-      <Link href="/tin-cua-toi" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Về Tin của tôi</Link>
-      <h1 className="text-2xl font-bold">Ghim vị trí</h1>
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-10">
+      <BackLink href="/tin-cua-toi">Về Tin của tôi</BackLink>
+      <PageHeader title="Ghim vị trí" />
       <p className="mt-2 break-words font-medium">{title}</p>
       <p className="break-words text-muted">{[houseNumber, street].filter(Boolean).join(" ")}, {ward}</p>
       <p className="mt-3">{saved || suggested ? "Ghim được đặt sẵn theo địa chỉ nên có thể lệch. Bạn kiểm tra, chỉnh lại cho đúng rồi bấm Lưu vị trí." : "Không tìm thấy đường này trên bản đồ. Bạn bấm vào chỗ có phòng để đặt ghim."} Tin không phải duyệt lại.</p>

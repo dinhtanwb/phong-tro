@@ -77,7 +77,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
       {photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((photo, i) => (
-            <li key={photo.id} className="overflow-hidden rounded-lg border border-line bg-white">
+            <li key={photo.id} className="overflow-hidden card">
               <div className="relative aspect-4/3 bg-line">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={photo.url} alt={`Ảnh ${i + 1}`} className={`size-full object-cover ${photo.status === "done" ? "" : "opacity-40"}`} />
@@ -96,7 +96,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
               {photo.status === "failed" && (
                 <div className="p-2 text-sm">
                   <p role="alert" className="font-medium text-red-700">{photoErrorTexts[photo.error]}</p>
-                  <button type="button" onClick={() => retry(photo)} className="min-h-12 cursor-pointer font-medium text-brand underline">Thử lại</button>
+                  <button type="button" onClick={() => retry(photo)} className="min-h-12 cursor-pointer font-semibold text-ink underline underline-offset-4 hover:text-brand">Thử lại</button>
                 </div>
               )}
             </li>
@@ -116,7 +116,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
         <LockableButton
           ref={addButton} id={PHOTO_BUTTON_ID} type="button" isLocked={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
           data-invalid={error !== undefined} aria-describedby={error ? "anh-ghi-chu" : undefined}
-          className={`w-full cursor-pointer rounded-lg border bg-white px-4 font-medium aria-disabled:opacity-60 ${photos.length === 0 ? "min-h-28 border-dashed" : "min-h-12"} ${error ? "border-red-700 text-red-700" : "border-brand text-brand"}`}
+          className={`w-full cursor-pointer rounded-lg border bg-white px-4 font-medium aria-disabled:opacity-60 ${photos.length === 0 ? "min-h-28 border-dashed" : "min-h-12"} ${error ? "border-red-700 text-red-700" : "border-ink text-ink"}`}
         >
           {photos.length === 0 ? "Chọn ảnh phòng" : "Thêm ảnh"}
         </LockableButton>

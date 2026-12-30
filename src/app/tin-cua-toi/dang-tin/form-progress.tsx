@@ -13,7 +13,7 @@ function jumpTo(id: string, block: ScrollLogicalPosition) {
 /** Thanh dính đầu trang: phần nào đã đủ, bấm để tới phần đó. */
 export function FormProgress({ errors, isChecked }: { errors: DraftErrors; isChecked: boolean }) {
   return (
-    <nav aria-label="Các phần bắt buộc của tin" className="top-bar sticky top-0 z-10 -mx-4 border-b border-line bg-paper px-4">
+    <nav aria-label="Các phần bắt buộc của tin" className="top-bar sticky top-0 z-10 -mx-4 border-b border-line bg-white px-4">
       <ul className="grid grid-cols-5 gap-1.5">
         {sectionStates(errors).map(({ id, label, wrong }) => {
           const isDone = wrong.length === 0;
@@ -35,7 +35,7 @@ export function FormProgress({ errors, isChecked }: { errors: DraftErrors; isChe
 /** Hiện sau khi bấm kiểm tra mà còn nhiều chỗ sai. Sửa xong chỗ nào thì chỗ đó tự biến mất. */
 export function ErrorSummary({ errors, ref }: { errors: DraftErrors; ref: React.Ref<HTMLDivElement> }) {
   return (
-    <div ref={ref} tabIndex={-1} role="group" aria-labelledby="loi-tieu-de" className="rounded-lg border border-red-700 bg-white pt-4">
+    <div ref={ref} tabIndex={-1} role="group" aria-labelledby="loi-tieu-de" className="rounded-2xl border border-red-700 bg-white pt-4">
       <h2 id="loi-tieu-de" className="px-4 font-bold text-red-700">Còn {Object.keys(errors).length} chỗ cần sửa</h2>
       <p className="px-4 text-sm text-muted">Bấm vào từng phần để tới chỗ cần sửa.</p>
       <ul className="mt-2 divide-y divide-line border-t border-line">
