@@ -10,12 +10,14 @@ import { AmenitySection, type Choice } from "./amenity-section";
 import { BasicSection } from "./basic-section";
 import { ShownErrors } from "./error-texts";
 import { FeeSection } from "./fee-section";
+import { ErrorSummary, FormProgress } from "./form-progress";
 import { formToDraft } from "./form-to-draft";
 import { PhotoSection } from "./photo-section";
 import { PriceSection } from "./price-section";
 import { RulesSection } from "./rules-section";
 import type { UploadedPhoto } from "./upload-photo";
 import { useArea } from "./use-area";
+import { useLeaveGuard } from "./use-leave-guard";
 import { LockableButton } from "../../lockable-button";
 
 const failureTexts = {
@@ -41,6 +43,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
 }) {
   const [{ outcome }, save, isSaving] = useActionState<DraftState, SaveRequest>(editAction ?? saveDraftAction.bind(null, id), justSaved ? { outcome: "saved" } : {});
   const formRef = useRef<HTMLFormElement>(null);
+  const summaryRef = useRef<HTMLDivElement>(null);
   const [ward, setWard] = useState(values.ward);
   const area = useArea(ward);
   const [street, setStreet] = useState(values.street);
@@ -57,20 +60,20 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
 
   useEffect(() => {
     if (checks === 0) return;
+    // Sai nhiều chỗ thì cho xem cả danh sách trước, sai một chỗ thì tới thẳng ô đó.
+    if (summaryRef.current) {
+      summaryRef.current.focus({ preventScroll: true });
+      // Không trả về kết quả: Chrome mới trả về Promise, React sẽ gọi nhầm nó như hàm dọn dẹp.
+      summaryRef.current.scrollIntoView({ block: "start" });
+      return;
+    }
     const first = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]');
     first?.focus({ preventScroll: true });
     first?.scrollIntoView({ block: "center" });
   }, [checks]);
 
-  // Có thay đổi chưa lưu thì trình duyệt hỏi lại trước khi đóng hoặc tải lại trang.
   const isDirty = useRef(false);
-  useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => {
-      if (isDirty.current) event.preventDefault();
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, []);
+  useLeaveGuard(isDirty);
   useEffect(() => {
     if (outcome && outcome !== "saved") isDirty.current = true;
   }, [outcome]);
@@ -120,7 +123,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
   return (
     <ShownErrors value={shown}>
       <form
-        ref={formRef} onSubmit={submit} noValidate className="mt-6 grid gap-8"
+        ref={formRef} onSubmit={submit} noValidate className="mt-4 grid gap-8"
         onInput={(event) => { isDirty.current = true; setCurrent(read(event.currentTarget)); }}
         onBlur={(event) => {
           const { name, value } = event.target as EventTarget as HTMLInputElement;
@@ -129,6 +132,8 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
           touch(name);
         }}
       >
+        <FormProgress errors={errors} isChecked={checks > 0} />
+        {checks > 0 && errorCount > 1 && <ErrorSummary ref={summaryRef} errors={errors} />}
         <BasicSection values={values} />
         <PhotoSection
           initial={photos} onBusy={setIsUploading}
@@ -139,7 +144,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
         <AddressSection values={values} wards={options.wards} ward={ward} area={area} street={street} onWardChange={changeWard} onStreetChange={changeStreet} />
         <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
         <RulesSection values={values} />
-        <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
+        <div className="bottom-bar sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
           {editAction ? (
             <LockableButton isLocked={isWaiting} className="h-12 w-full rounded-lg bg-brand px-3 font-semibold text-white aria-disabled:opacity-60">

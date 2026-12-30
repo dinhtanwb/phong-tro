@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { MAX_IMAGES, MIN_IMAGES } from "@/core/listings/images";
 import { useErrorText } from "./error-texts";
 import { Section } from "./fields";
+import { PHOTO_BUTTON_ID } from "./form-sections";
 import { moveItem } from "./move-item";
 import { photoErrorTexts, uploadPhoto, type PhotoError, type UploadedPhoto } from "./upload-photo";
 import { LockableButton } from "../../lockable-button";
@@ -22,6 +23,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   const addButton = useRef<HTMLButtonElement>(null);
 
   const keys = photos.flatMap((photo) => (photo.status === "done" ? [photo.key] : [])).join(" ");
+  const done = photos.filter(({ status }) => status === "done").length;
   const isBusy = photos.some(({ status }) => status === "uploading");
   const savedKeys = useRef(keys);
   const reportKeys = useEffectEvent(() => onChange(keys ? keys.split(" ") : []));
@@ -70,7 +72,7 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   }
 
   return (
-    <Section title="Ảnh phòng">
+    <Section id="phan-anh" title="Ảnh phòng">
       <p className="text-sm text-muted">Cần ít nhất {MIN_IMAGES} ảnh, tối đa {MAX_IMAGES} ảnh. Ảnh đầu tiên là ảnh bìa.</p>
       {photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -84,11 +86,11 @@ export function PhotoSection({ initial, onChange, onBusy }: {
               </div>
               {photo.status === "done" && <input type="hidden" name="images" value={photo.key} />}
               {photo.status !== "uploading" && (
-                <div className="flex">
+                <div className="grid grid-cols-2">
                   <ToolButton label={`Chuyển ảnh ${i + 1} lên trước`} disabled={i === 0} onClick={() => move(i, i - 1)}>←</ToolButton>
                   <ToolButton label={`Chuyển ảnh ${i + 1} ra sau`} disabled={i === photos.length - 1} onClick={() => move(i, i + 1)}>→</ToolButton>
-                  {i > 0 && <ToolButton label={`Đặt ảnh ${i + 1} làm ảnh bìa`} onClick={() => move(i, 0)}>Bìa</ToolButton>}
-                  <ToolButton danger label={`Xóa ảnh ${i + 1}`} onClick={() => remove(photo, i + 1)}>Xóa</ToolButton>
+                  {i > 0 && <ToolButton label={`Làm bìa bằng ảnh ${i + 1}`} onClick={() => move(i, 0)}>Làm bìa</ToolButton>}
+                  <ToolButton danger wide={i === 0} label={`Xóa ảnh ${i + 1}`} onClick={() => remove(photo, i + 1)}>Xóa</ToolButton>
                 </div>
               )}
               {photo.status === "failed" && (
@@ -112,12 +114,13 @@ export function PhotoSection({ initial, onChange, onBusy }: {
           }}
         />
         <LockableButton
-          ref={addButton} type="button" isLocked={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
+          ref={addButton} id={PHOTO_BUTTON_ID} type="button" isLocked={photos.length >= MAX_IMAGES} onClick={() => input.current?.click()}
           data-invalid={error !== undefined} aria-describedby={error ? "anh-ghi-chu" : undefined}
-          className={`min-h-12 w-full cursor-pointer rounded-lg border bg-white px-4 font-medium aria-disabled:opacity-60 ${error ? "border-red-700 text-red-700" : "border-brand text-brand"}`}
+          className={`w-full cursor-pointer rounded-lg border bg-white px-4 font-medium aria-disabled:opacity-60 ${photos.length === 0 ? "min-h-28 border-dashed" : "min-h-12"} ${error ? "border-red-700 text-red-700" : "border-brand text-brand"}`}
         >
-          Thêm ảnh
+          {photos.length === 0 ? "Chọn ảnh phòng" : "Thêm ảnh"}
         </LockableButton>
+        {!error && done > 0 && done < MIN_IMAGES && <p className="mt-1 text-sm text-muted">Đã có {done} ảnh, cần thêm {MIN_IMAGES - done} ảnh nữa.</p>}
         {error && <p id="anh-ghi-chu" className="mt-1 text-sm font-medium text-red-700">{error}</p>}
       </div>
       <p role="status" className="text-sm font-medium empty:hidden">{notice}</p>
@@ -125,9 +128,9 @@ export function PhotoSection({ initial, onChange, onBusy }: {
   );
 }
 
-function ToolButton({ label, disabled, danger, onClick, children }: { label: string; disabled?: boolean; danger?: boolean; onClick: () => void; children: React.ReactNode }) {
+function ToolButton({ label, disabled, danger, wide, onClick, children }: { label: string; disabled?: boolean; danger?: boolean; wide?: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <LockableButton type="button" aria-label={label} title={label} isLocked={disabled ?? false} onClick={onClick} className={`min-h-12 flex-1 cursor-pointer text-sm font-medium hover:bg-paper aria-disabled:opacity-30 ${danger ? "text-red-700" : "text-brand"}`}>
+    <LockableButton type="button" aria-label={label} title={label} isLocked={disabled ?? false} onClick={onClick} className={`min-h-12 cursor-pointer text-sm font-medium hover:bg-paper aria-disabled:opacity-30 ${wide ? "col-span-2" : ""} ${danger ? "text-red-700" : "text-brand"}`}>
       {children}
     </LockableButton>
   );

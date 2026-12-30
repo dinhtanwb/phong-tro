@@ -73,6 +73,13 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
     await landlord.goto("/tin-cua-toi/dang-tin");
     const field = (name: string) => landlord.locator(`form [name="${name}"]`);
     await field("title").fill(TITLE);
+    await test.step("đang gõ dở mà bấm link khác thì được hỏi lại", async () => {
+      let question = "";
+      landlord.once("dialog", (dialog) => { question = dialog.message(); void dialog.dismiss(); });
+      await landlord.getByRole("link", { name: "Về Tin của tôi" }).click();
+      expect(question).toContain("chưa lưu");
+      await expect(field("title")).toHaveValue(TITLE);
+    });
     await field("roomType").selectOption("room");
     await field("areaSqm").fill("20");
     await field("maxOccupants").fill("2");

@@ -18,6 +18,14 @@
     outline-offset: 2px;
   }
 }
+/* Trang có thanh nút dính đáy: chừa chỗ khi cuộn, để ô vừa Tab tới không nằm khuất sau thanh. */
+html:has(.bottom-bar) {
+  scroll-padding-bottom: 9rem;
+}
+/* Tương tự với thanh tiến độ dính đầu trang. */
+html:has(.top-bar) {
+  scroll-padding-top: 5rem;
+}
 /* Khung ngoài của bản đồ cắt phần thừa, nên viền phải nằm bên trong. */
 .leaflet-container:focus-visible {
   outline: 3px solid var(--color-ink);

@@ -9,8 +9,8 @@ import { MoneyField } from "./money-field";
 
 export function FeeSection({ values }: { values: DraftValues }) {
   return (
-    <Section title="Các loại phí">
-      <p className="text-sm text-muted">Người thuê dựa vào đây để tính tổng tiền mỗi tháng.</p>
+    <Section id="phan-phi" title="Các loại phí">
+      <p className="text-sm text-muted">Người thuê dựa vào đây để tính tổng tiền mỗi tháng. Điện và nước phải ghi, phí khác không có thì để trống.</p>
       {FEE_TYPES.map((type) => <FeeRow key={type} type={type} values={values} />)}
     </Section>
   );
