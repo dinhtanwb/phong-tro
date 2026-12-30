@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Point } from "@/core/geo";
 import { groupPins } from "./group-pins";
 import { TILES } from "./tiles";
+import { ZOOM_TEXT } from "./zoom-text";
 
 export type MapMarker = Point & { id: string; label: string; title: string; kind: "listing" | "place" };
 export type MapCircle = Point & { radiusKm: number };
@@ -36,7 +37,8 @@ export function MapView({ label, markers, circle, selectedId, onSelect, embedded
     import("leaflet")
       .then((L) => {
         if (cancelled || !container.current) return;
-        map = L.map(container.current, { scrollWheelZoom: false, dragging: !(embedded && L.Browser.mobile) });
+        map = L.map(container.current, { zoomControl: false, scrollWheelZoom: false, dragging: !(embedded && L.Browser.mobile) });
+        L.control.zoom(ZOOM_TEXT).addTo(map);
         L.tileLayer(TILES.url, { attribution: TILES.attribution, maxZoom: TILES.maxZoom }).addTo(map);
         setLoaded({ L, map });
       })
