@@ -15,6 +15,7 @@ import { ListingView } from "./listing-view";
 import { RecordView } from "./record-view";
 import { ReportForm } from "./report-form";
 import { structuredData, toScriptJson } from "./structured-data";
+import { CARD_ROW } from "../../card-row";
 import { BackToList } from "../../last-list";
 import { ListingCard } from "../../listing-card";
 
@@ -31,7 +32,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
   if (!listing) notFound();
 
   return (
-    <main className="mx-auto max-w-4xl px-4 py-6 sm:py-10">
+    <main className="mx-auto max-w-5xl px-4 py-6 pb-32 sm:py-10 lg:pb-10">
       <StructuredData listing={listing} />
       <RecordView id={listing.id} />
       <BackToList />
@@ -89,7 +90,7 @@ function CardSection({ title, items }: { title: string; items: Cards }) {
   return (
     <section className="mt-12 border-t border-line pt-8">
       <h2 className="text-xl font-semibold">{title}</h2>
-      <ul className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-3">
+      <ul className={CARD_ROW}>
         {items.map((item) => <ListingCard key={item.id} listing={item} />)}
       </ul>
     </section>

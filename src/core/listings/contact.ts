@@ -1,7 +1,8 @@
 /** Thông tin liên hệ được phép hiện ra ngoài. */
 export type ListingContact =
   | { status: "available"; landlordName: string; phone: string; isPhoneVerified?: boolean }
-  | { status: "sample" | "missing"; landlordName: string };
+  | { status: "sample"; landlordName: string }
+  | { status: "missing"; landlordName: string };
 
 /** Đưa về dạng 0xxxxxxxxx. Trả về null nếu không phải số điện thoại Việt Nam. */
 export function normalizePhone(value: string | null): string | null {
