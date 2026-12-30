@@ -20,7 +20,7 @@ export function VerifyForm({ code }: { code: string }) {
     return (
       <div className="mt-4 grid gap-2">
         <FormError>Liên kết không đúng, đã dùng hoặc đã hết hạn.</FormError>
-        <p>Vào <Link href="/tai-khoan" className="font-semibold text-brand underline">trang Tài khoản</Link> để gửi lại, rồi mở liên kết trong thư mới nhất.</p>
+        <p>Vào <Link href="/tai-khoan" className="font-semibold text-ink underline underline-offset-4 hover:text-brand">trang Tài khoản</Link> để gửi lại, rồi mở liên kết trong thư mới nhất.</p>
       </div>
     );
   }

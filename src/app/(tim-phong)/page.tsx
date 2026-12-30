@@ -3,12 +3,16 @@ import { getFilterOptions, type FilterOptions } from "@/core/listings/get-filter
 import { getListingMap, MAP_LIMIT } from "@/core/listings/get-listing-map";
 import { getListingPage, parsePage } from "@/core/listings/get-listing-page";
 import {
-  activeGroups, parseFilters, toQuery, VIEWS, withoutGroup, type FilterGroup, type ListingFilters,
+  activeGroups, parseFilters, toQuery, withoutGroup, type FilterGroup, type ListingFilters,
 } from "@/core/listings/listing-filters";
 import { savedQueryOf } from "@/core/listings/saved-filters";
+import { ROOM_TYPES, type RoomType } from "@/core/listings/types";
 import { getContainer } from "@/server/container";
+import { CARD_GRID } from "../card-row";
+import { EmptyState, primaryButton } from "../empty-state";
 import { FilterForm } from "../filter-form";
-import { formatMillion, formatSize, roomTypeLabels, viewLabels } from "../labels";
+import { Icon, type IconName } from "../icons";
+import { formatMillion, formatSize, roomTypeLabels } from "../labels";
 import { RememberList } from "../last-list";
 import { ListingCard } from "../listing-card";
 import { ResultsMap } from "../map/results-map";
@@ -28,92 +32,104 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   ]);
   const groups = activeGroups(filters);
   const isFiltered = groups.length > 0;
+  const isMap = filters.view === "ban_do";
   const withoutFilters = groups.reduce(withoutGroup, filters);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
-      <h1 className="max-w-2xl text-2xl font-bold tracking-tight text-balance sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
-      <p className="mt-2 text-muted">Phòng quanh các trường đại học, cho sinh viên và người đi làm.</p>
-
-      <RememberList href={listHref(filters, page)} />
-      <FilterForm filters={filters} options={options} total={total} />
-
-      <div id="ket-qua" className="mt-6 flex scroll-mt-4 sm:mt-8 flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold sm:text-xl">{total} phòng{isFiltered && " phù hợp"}</h2>
-        <ViewSwitch filters={filters} />
-      </div>
-      {isFiltered && (
-        <ul aria-label="Điều kiện đang lọc" className="mt-3 flex flex-wrap gap-2">
-          {groups.map((group) => (
-            <li key={group}>
-              <Link
-                href={listHref(withoutGroup(filters, group))}
-                scroll={false}
-                aria-label={`Bỏ điều kiện: ${describe(group, filters, options)}`}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm hover:border-brand"
-              >
-                {describe(group, filters, options)} <span aria-hidden className="text-muted">✕</span>
+    <>
+      <main className="group mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-14">
+        {/* Cỡ chữ trên điện thoại phải vừa một dòng ở 360px. Rớt dòng lúc font tải xong là cả trang bị đẩy xuống. */}
+        <h1 className="mb-6 text-center text-2xl leading-tight font-bold tracking-tight text-balance sm:mb-8 sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
+        <RememberList href={listHref(filters, page)} />
+        <FilterForm
+          filters={filters} options={options} total={total} categories={<Categories filters={filters} />}
+          heading={<h2 className="text-xl font-bold tracking-tight sm:text-2xl">{total} phòng{isFiltered ? " phù hợp" : " đang cho thuê"}</h2>}
+          viewLink={isMap && <Link href={listHref({ ...filters, view: "danh_sach" })} scroll={false} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-5 font-semibold text-white"><Icon name="grid" className="size-5" />Xem danh sách</Link>}
+        />
+        {isFiltered && (
+          <ul aria-label="Điều kiện đang lọc" className="mt-3 flex flex-wrap gap-2">
+            {groups.map((group) => (
+              <li key={group}>
+                <Link
+                  href={listHref(withoutGroup(filters, group))}
+                  scroll={false}
+                  aria-label={`Bỏ điều kiện: ${describe(group, filters, options)}`}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-medium hover:border-ink"
+                >
+                  {describe(group, filters, options)} <span aria-hidden className="text-muted">✕</span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link href={listHref(withoutFilters)} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-ink underline underline-offset-4 hover:text-brand">
+                Xóa hết
               </Link>
             </li>
-          ))}
-          <li>
-            <Link href={listHref(withoutFilters)} scroll={false} className="inline-flex min-h-11 items-center px-2 text-sm font-semibold text-brand hover:underline">
-              Xóa hết
-            </Link>
-          </li>
-        </ul>
-      )}
-      {isFiltered && (
-        <div className="mt-3">
-          <SaveFilterButton key={savedQueryOf(filters)} query={savedQueryOf(filters)} name={groups.map((group) => describe(group, filters, options)).join(", ")} />
-        </div>
-      )}
-
-      {total === 0 ? (
-        isFiltered ? (
-          <NoResults filters={filters} options={options} suggestions={suggestions} />
-        ) : (
-          <p className="mt-4 text-muted">Chưa có phòng nào đang hiển thị.</p>
-        )
-      ) : filters.view === "ban_do" ? (
-        <>
-          <ResultsMap
-            items={mapItems} radiusKm={filters.radiusKm}
-            school={options.schools.find((u) => u.code === filters.school)}
-          />
-          {total > MAP_LIMIT && (
-            <p className="mt-2 text-sm text-muted">Bản đồ chỉ hiện {MAP_LIMIT} phòng đầu tiên. Bạn lọc thêm để thấy đủ.</p>
-          )}
-        </>
-      ) : items.length === 0 ? (
-        <p className="mt-4 text-muted">
-          Không có trang {page}. <Link href={listHref(filters)} className="font-semibold text-brand underline">Về trang đầu</Link>
-        </p>
-      ) : (
-        <>
-          <ul className="mt-5 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
-            {items.map((item) => <ListingCard key={item.id} listing={item} />)}
           </ul>
-          {totalPages > 1 && <Pagination page={page} totalPages={totalPages} filters={filters} />}
-        </>
-      )}
+        )}
+        {isFiltered && (
+          <div className="mt-3">
+            <SaveFilterButton key={savedQueryOf(filters)} query={savedQueryOf(filters)} name={groups.map((group) => describe(group, filters, options)).join(", ")} />
+          </div>
+        )}
 
-      <RecentlyViewed />
-    </main>
+        {total === 0 ? (
+          isFiltered ? (
+            <NoResults filters={filters} options={options} suggestions={suggestions} />
+          ) : (
+            <p className="mt-4 text-muted">Chưa có phòng nào đang hiển thị.</p>
+          )
+        ) : isMap ? (
+          <>
+            <ResultsMap
+              items={mapItems} radiusKm={filters.radiusKm}
+              school={options.schools.find((u) => u.code === filters.school)}
+            />
+            {total > MAP_LIMIT && (
+              <p className="mt-2 text-sm text-muted">Bản đồ chỉ hiện {MAP_LIMIT} phòng đầu tiên. Bạn lọc thêm để thấy đủ.</p>
+            )}
+          </>
+        ) : items.length === 0 ? (
+          <p className="mt-4 text-muted">
+            Không có trang {page}. <Link href={listHref(filters)} className="font-semibold text-ink underline underline-offset-4 hover:text-brand">Về trang đầu</Link>
+          </p>
+        ) : (
+          <div>
+            <ul className={`mt-6 ${CARD_GRID}`}>
+              {items.map((item) => <ListingCard key={item.id} listing={item} />)}
+            </ul>
+            {totalPages > 1 && <Pagination page={page} totalPages={totalPages} filters={filters} />}
+            {/* Nằm trong khung danh sách nên chỉ nổi trên thẻ phòng, không đè lên thanh tìm. Bộ lọc đang mở thì ẩn đi. */}
+            <div className="bottom-bar pointer-events-none sticky bottom-5 z-20 mt-10 flex justify-center group-has-[[aria-controls=bo-loc][aria-expanded=true]]:hidden">
+              <Link href={listHref({ ...filters, view: "ban_do" })} scroll={false} className="pointer-events-auto inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-semibold text-white shadow-lg hover:bg-black"><Icon name="map" className="size-5" />Hiện bản đồ</Link>
+            </div>
+          </div>
+        )}
+        <RecentlyViewed />
+      </main>
+    </>
   );
 }
 
-function ViewSwitch({ filters }: { filters: ListingFilters }) {
+const CATEGORY_ICONS: Record<RoomType, IconName> = { room: "bed", mini_apartment: "building", dorm_bed: "bunk", whole_house: "home" };
+
+/** Chọn nhanh một loại phòng. Muốn chọn nhiều loại cùng lúc thì dùng bộ lọc. */
+function Categories({ filters }: { filters: ListingFilters }) {
+  const choices = [
+    { key: "all", icon: "grid" as IconName, label: "Tất cả", roomTypes: [] as RoomType[], isOn: filters.roomTypes.length === 0 },
+    ...ROOM_TYPES.map((type) => ({ key: type, icon: CATEGORY_ICONS[type], label: roomTypeLabels[type], roomTypes: [type], isOn: filters.roomTypes.includes(type) })),
+  ];
   return (
-    <nav aria-label="Cách xem kết quả" className="flex rounded-lg border border-line bg-white p-1">
-      {VIEWS.map((view) => (
-        <Link
-          key={view} href={listHref({ ...filters, view })} scroll={false} aria-current={view === filters.view ? "true" : undefined}
-          className="inline-flex min-h-10 items-center rounded-md px-3 font-semibold text-brand aria-[current]:bg-brand aria-[current]:text-white"
-        >
-          {viewLabels[view]}
-        </Link>
-      ))}
+    <nav aria-label="Loại phòng" className="-mx-4 mt-6 border-b border-line sm:-mx-6">
+      <ul className="flex gap-7 overflow-x-auto px-4 [scrollbar-width:none] sm:gap-10 md:justify-center">
+        {choices.map(({ key, icon, label, roomTypes, isOn }) => (
+          <li key={key} className="shrink-0">
+            <Link href={listHref({ ...filters, roomTypes })} scroll={false} aria-current={isOn ? "true" : undefined} className="flex flex-col items-center gap-1.5 border-b-2 border-transparent px-1 pt-2 pb-3 text-sm font-medium text-muted hover:border-line hover:text-ink focus-visible:-outline-offset-3 aria-[current]:border-ink aria-[current]:text-ink">
+              <Icon name={icon} className="size-6" />{label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }
@@ -150,32 +166,29 @@ function describe(group: FilterGroup, filters: ListingFilters, options: FilterOp
 function NoResults({ filters, options, suggestions }: {
   filters: ListingFilters; options: FilterOptions; suggestions: { group: FilterGroup; total: number }[];
 }) {
-  if (suggestions.length === 0) {
-    return (
-      <p className="mt-6">
-        Bỏ một điều kiện vẫn chưa có phòng.{" "}
-        <Link href={listHref(activeGroups(filters).reduce(withoutGroup, filters))} className="font-semibold text-brand underline">Xem tất cả phòng</Link>
-      </p>
-    );
-  }
+  const hasTips = suggestions.length > 0;
   return (
-    <div className="mt-6">
-      <p>Không có phòng nào khớp hết các điều kiện. Bạn thử bỏ bớt:</p>
-      <ul className="mt-2">
-        {suggestions.map(({ group, total }) => (
-          <li key={group}>
-            <Link href={listHref(withoutGroup(filters, group))} className="inline-block py-2 font-semibold text-brand underline">
-              Bỏ “{describe(group, filters, options)}”: có {total} phòng
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <EmptyState icon="search" title="Chưa có phòng khớp hết các điều kiện">
+      <p className="text-muted">{hasTips ? "Bạn thử bỏ bớt một điều kiện:" : "Bỏ một điều kiện vẫn chưa có phòng."}</p>
+      {hasTips ? (
+        <ul className="mt-1 flex flex-wrap justify-center gap-2">
+          {suggestions.map(({ group, total }) => (
+            <li key={group} className="min-w-0">
+              <Link href={listHref(withoutGroup(filters, group))} className="inline-flex min-h-12 items-center rounded-3xl bg-tint px-5 py-2 font-semibold text-ink underline underline-offset-4 hover:text-brand">
+                Bỏ “{describe(group, filters, options)}”: có {total} phòng
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <Link href={listHref(activeGroups(filters).reduce(withoutGroup, filters))} className={primaryButton}>Xem tất cả phòng</Link>
+      )}
+    </EmptyState>
   );
 }
 
 function Pagination({ page, totalPages, filters }: { page: number; totalPages: number; filters: ListingFilters }) {
-  const linkClass = "rounded-lg border border-line bg-white px-4 py-3 font-semibold text-brand hover:border-brand";
+  const linkClass = "rounded-full border border-line bg-white px-5 py-3 font-semibold hover:border-ink";
   return (
     <nav aria-label="Phân trang" className="mt-10 grid grid-cols-3 items-center">
       <div>{page > 1 && <Link href={listHref(filters, page - 1)} rel="prev" className={linkClass}>Trước</Link>}</div>

@@ -29,5 +29,5 @@ const subscribe = () => () => {};
 
 export function BackToList() {
   const href = useSyncExternalStore(subscribe, readLastList, () => "/");
-  return <Link href={href} className="inline-block py-2 font-semibold text-brand hover:underline">← Danh sách phòng</Link>;
+  return <Link href={href} className="inline-flex min-h-11 items-center font-semibold text-ink hover:underline">← Danh sách phòng</Link>;
 }

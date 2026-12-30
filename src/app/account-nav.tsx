@@ -34,5 +34,5 @@ export async function CurrentAccount() {
 export async function SignInLink() {
   if (await findUser()) return null;
   // Không đặt "Đăng ký" ở đây: trang đăng nhập đã có liên kết sang đăng ký.
-  return <Link href="/dang-nhap" className="inline-flex min-h-12 items-center px-1.5 font-medium text-brand hover:underline sm:px-3">Đăng nhập</Link>;
+  return <Link href="/dang-nhap" className="inline-flex min-h-12 items-center px-1.5 rounded-full font-medium hover:bg-paper sm:px-4">Đăng nhập</Link>;
 }

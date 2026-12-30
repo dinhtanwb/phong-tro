@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EmptyState, primaryButton } from "../empty-state";
 import { bestOf, COMPARE_USAGE, compareListings, MIN_COMPARE, type ComparedListing } from "@/core/listings/compare-listings";
 import { FEE_TYPES } from "@/core/listings/fees";
 import { getContainer } from "@/server/container";
 import { feeLabels, feeUnitLabels, formatSize, formatVnd, formatWard, roomTypeLabels } from "../labels";
+import { BackLink, PageHeader } from "../page-shell";
 import { Photo } from "../photo";
 
 export const metadata: Metadata = { title: "So sánh phòng | Phòng trọ TP.HCM" };
@@ -47,21 +49,24 @@ export default async function ComparePage({ searchParams }: PageProps<"/so-sanh"
   const ids = [(await searchParams).id ?? []].flat();
   const { items, missing } = await compareListings(getContainer(), ids);
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:py-12">
-      <Link href="/tin-da-luu" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Về Tin đã lưu</Link>
-      <h1 className="text-2xl font-bold">So sánh phòng</h1>
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+      {items.length >= MIN_COMPARE && <BackLink href="/tin-da-luu">Về Tin đã lưu</BackLink>}
+      <PageHeader title="So sánh phòng" />
       {missing > 0 && <p className="mt-2 text-muted">Có {missing} phòng không còn hiển thị nên không so sánh được.</p>}
       {items.length < MIN_COMPARE ? (
-        <p className="mt-4">Cần ít nhất {MIN_COMPARE} phòng để so sánh. Bạn chọn phòng ở trang Tin đã lưu.</p>
+        <EmptyState icon="compare" title={`Cần ít nhất ${MIN_COMPARE} phòng để so sánh`}>
+          <p className="text-muted">Bạn chọn phòng ở trang Tin đã lưu.</p>
+          <Link href="/tin-da-luu" className={primaryButton}>Chọn phòng</Link>
+        </EmptyState>
       ) : (
-        <table className="mt-4 w-full table-fixed border-collapse text-sm sm:text-base">
+        <table className="mt-6 w-full table-fixed border-collapse text-sm sm:text-base">
           <caption className="sr-only">So sánh {items.length} phòng, mỗi cột là một phòng</caption>
           <thead>
             <tr>
               {items.map(({ id, title, imageUrls }) => (
-                <th key={id} scope="col" className="p-1 text-left align-top sm:p-2">
-                  {imageUrls[0] && <Photo src={imageUrls[0]} alt="" sizes="(min-width: 896px) 290px, 50vw" className="aspect-[4/3] w-full rounded-lg bg-line object-cover" />}
-                  <Link href={`/phong/${id}`} className="mt-2 block break-words font-semibold text-brand underline">{title}</Link>
+                <th key={id} scope="col" className="p-1 text-left align-top sm:p-3">
+                  {imageUrls[0] && <Photo src={imageUrls[0]} alt="" sizes="(min-width: 896px) 380px, 50vw" className="aspect-square w-full rounded-2xl bg-line object-cover" />}
+                  <Link href={`/phong/${id}`} className="mt-2 block break-words font-semibold text-ink underline underline-offset-4 hover:text-brand">{title}</Link>
                 </th>
               ))}
             </tr>
@@ -70,11 +75,11 @@ export default async function ComparePage({ searchParams }: PageProps<"/so-sanh"
           {rowsOf(items).map(({ label, hint, cells, best = [], bestText }) => (
             <tbody key={label} className="border-t border-line">
               <tr>
-                <th scope="rowgroup" colSpan={items.length} className="px-1 pt-3 text-left font-normal text-muted sm:px-2">{label}{hint && <span className="block text-xs">{hint}</span>}</th>
+                <th scope="rowgroup" colSpan={items.length} className="px-1 pt-3 text-left font-normal text-muted sm:px-3">{label}{hint && <span className="block text-xs">{hint}</span>}</th>
               </tr>
               <tr>
                 {cells.map((cell, i) => (
-                  <td key={items[i]!.id} className={`break-words px-1 pt-1 pb-3 align-top sm:px-2 ${best.includes(i) ? "font-bold text-brand" : "font-medium"}`}>
+                  <td key={items[i]!.id} className={`break-words px-1 pt-1 pb-3 align-top sm:px-3 ${best.includes(i) ? "font-bold text-brand" : "font-medium"}`}>
                     {cell}{best.includes(i) && <span className="block text-xs font-semibold">{bestText}</span>}
                   </td>
                 ))}

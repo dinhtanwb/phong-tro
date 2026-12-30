@@ -175,7 +175,7 @@ export function createSampleListings(schools: School[], now: number) {
     }
 
     const firstImage = between(1, IMAGE_COUNT);
-    const images = Array.from({ length: between(3, IMAGE_COUNT) }, (_, k) => `samples/room-${((firstImage + k - 1) % IMAGE_COUNT) + 1}.svg`);
+    const images = Array.from({ length: between(3, IMAGE_COUNT) }, (_, k) => `samples/room-${((firstImage + k - 1) % IMAGE_COUNT) + 1}.jpg`);
 
     return {
       listing: {

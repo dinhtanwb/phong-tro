@@ -12,7 +12,7 @@ export function imageConfig(baseUrl = ""): NonNullable<NextConfig["images"]> {
     deviceSizes: [640, 828, 1080, 1600],
     // Mỗi khóa ảnh chỉ có một nội dung, không bao giờ đổi.
     minimumCacheTTL: 31 * DAYS,
-    localPatterns: [{ pathname: "/anh/**", search: "" }],
+    localPatterns: [{ pathname: "/anh/**", search: "" }, { pathname: "/samples/**", search: "" }],
     remotePatterns: remotePatterns(baseUrl),
   };
 }

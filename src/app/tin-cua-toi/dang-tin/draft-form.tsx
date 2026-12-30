@@ -144,7 +144,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
         <AddressSection values={values} wards={options.wards} ward={ward} area={area} street={street} onWardChange={changeWard} onStreetChange={changeStreet} />
         <AmenitySection values={values} kitchens={options.kitchens} amenities={options.amenities} />
         <RulesSection values={values} />
-        <div className="bottom-bar sticky bottom-0 z-10 -mx-4 border-t border-line bg-paper px-4 py-3">
+        <div className="bottom-bar sticky bottom-0 z-10 -mx-4 border-t border-line bg-white px-4 py-3">
           <p role="status" className={`mb-2 text-sm font-medium empty:hidden ${outcome === "saved" ? "text-brand" : "text-red-700"}`}>{status}</p>
           {editAction ? (
             <LockableButton isLocked={isWaiting} className="h-12 w-full rounded-lg bg-brand px-3 font-semibold text-white aria-disabled:opacity-60">
@@ -152,7 +152,7 @@ export function DraftForm({ id, values, photos = [], options, justSaved = false,
             </LockableButton>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <LockableButton isLocked={isWaiting} className="h-12 rounded-lg border border-brand bg-white px-3 font-semibold text-brand aria-disabled:opacity-60">
+              <LockableButton isLocked={isWaiting} className="h-12 rounded-lg border border-ink bg-white px-3 font-semibold text-ink hover:bg-paper aria-disabled:opacity-60">
                 {isSaving ? "Đang lưu…" : isUploading ? "Đang tải ảnh…" : "Lưu nháp"}
               </LockableButton>
               <LockableButton isLocked={isWaiting} value="kiem_tra" className="h-12 rounded-lg bg-brand px-3 font-semibold text-white aria-disabled:opacity-60">Xem trước và gửi</LockableButton>

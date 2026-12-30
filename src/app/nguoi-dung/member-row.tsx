@@ -8,9 +8,9 @@ import { lockAccountAction, unlockAccountAction, unverifyPhoneAction, verifyPhon
 
 export function MemberRow({ member: { id, fullName, email, emailVerified, phone, phoneVerified, role, createdAt, listingCount, lockedAt, lockReason } }: { member: Member }) {
   return (
-    <li className="rounded-lg border border-line bg-white p-4">
+    <li className="card min-w-0 p-5">
       <div className="flex flex-wrap items-center gap-x-2">
-        <p className="min-w-0 break-words font-semibold">{fullName}</p>
+        <p className="min-w-0 break-words text-lg font-semibold">{fullName}</p>
         <span className="rounded-full border border-line px-2 py-0.5 text-xs font-medium">{userRoleLabels[role]}</span>
       </div>
       {email && <p className="break-words">{email}{!emailVerified && <span className="text-muted"> (chưa xác nhận)</span>}</p>}

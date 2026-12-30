@@ -14,7 +14,7 @@ export function CloseForm({ ids }: { ids: string[] }) {
   const [error, close, isPending] = useActionState(() => closeReportsAction(ids, { outcome, note }), "");
   return (
     <details>
-      <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-brand underline">Đóng {ids.length > 1 ? `${ids.length} báo cáo` : "báo cáo"}</summary>
+      <summary className="flex min-h-12 cursor-pointer items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Đóng {ids.length > 1 ? `${ids.length} báo cáo` : "báo cáo"}</summary>
       {/* Không dùng `action`: React sẽ xóa trắng form sau mỗi lần gửi, kể cả khi có lỗi. */}
       <form onSubmit={(event) => { event.preventDefault(); startTransition(close); }} className="grid gap-3 pb-2">
         <fieldset>

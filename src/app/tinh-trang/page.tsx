@@ -3,6 +3,7 @@ import Link from "next/link";
 import { checkHealth } from "@/core/ops/health";
 import { allProbes } from "@/server/health";
 import { formatNumber } from "../labels";
+import { AccountPage, PageHeader, textLink } from "../page-shell";
 import { requirePage } from "../require-page";
 
 export const metadata: Metadata = { title: "Tình trạng hệ thống | Phòng trọ TP.HCM" };
@@ -16,19 +17,20 @@ const labels: Record<(typeof allProbes)[number]["name"], { title: string; broken
 };
 
 export default async function HealthPage() {
-  await requirePage("/tinh-trang");
+  const user = await requirePage("/tinh-trang");
   const checks = await checkHealth(allProbes);
   const broken = checks.filter(({ isOk }) => !isOk).length;
   return (
-    <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
-      <h1 className="text-2xl font-bold">Tình trạng hệ thống</h1>
-      <p className="mt-2 text-muted">{broken === 0 ? "Mọi phần đang hoạt động." : `${broken} phần đang có vấn đề.`} Vừa kiểm tra xong, tải lại trang để kiểm tra lại.</p>
-      <ul className="mt-4 divide-y divide-line border-y border-line">
+    <AccountPage page="/tinh-trang" role={user.role}>
+      <PageHeader title="Tình trạng hệ thống">
+        <p>{broken === 0 ? "Mọi phần đang hoạt động." : `${broken} phần đang có vấn đề.`} Vừa kiểm tra xong, tải lại trang để kiểm tra lại.</p>
+      </PageHeader>
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {checks.map(({ name, isOk, ms, reason }) => (
-          <li key={name} className="py-3">
+          <li key={name} className="card min-w-0 p-5">
             <div className="flex items-start justify-between gap-4">
               <h2 className="font-semibold">{labels[name].title}</h2>
-              <p className={`shrink-0 font-semibold ${isOk ? "text-brand" : "text-red-700"}`}>{isOk ? "Tốt" : "Hỏng"}</p>
+              <p className={`flex shrink-0 items-center gap-2 font-semibold ${isOk ? "text-brand" : "text-red-700"}`}><span aria-hidden className="size-2.5 rounded-full bg-current" />{isOk ? "Tốt" : "Hỏng"}</p>
             </div>
             {isOk ? <p className="text-sm text-muted">Trả lời sau {formatNumber(ms)} ms.</p> : (
               <>
@@ -39,7 +41,7 @@ export default async function HealthPage() {
           </li>
         ))}
       </ul>
-      <Link href="/loi-he-thong" className="mt-2 inline-flex min-h-12 items-center font-semibold text-brand underline">Xem lỗi hệ thống</Link>
-    </main>
+      <Link href="/loi-he-thong" className={`mt-3 ${textLink}`}>Xem lỗi hệ thống</Link>
+    </AccountPage>
   );
 }

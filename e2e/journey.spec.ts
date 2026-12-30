@@ -137,6 +137,8 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
     await renter.waitForURL((url) => url.searchParams.get("khu_vuc") === "Phường Diên Hồng");
     await renter.getByRole("link", { name: TITLE }).first().click();
     await expect(renter.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
+    // Mở phòng từ giữa danh sách vẫn phải thấy đầu trang.
+    await expect.poll(() => renter.evaluate(() => scrollY)).toBe(0);
     await expect(renter.getByRole("link", { name: /^Gọi/ })).toHaveAttribute("href", `tel:+84${PHONE.slice(1)}`);
     await expect(renter.getByText("đã xác thực đây đúng là số của chủ trọ")).toBeVisible();
     const photo = renter.locator("main button img").first();

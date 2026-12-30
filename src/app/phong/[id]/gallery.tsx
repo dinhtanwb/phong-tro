@@ -29,12 +29,12 @@ export function Gallery({ urls }: { urls: string[] }) {
     <div className="relative">
       <ul
         aria-label="Ảnh phòng"
-        className={`mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:overflow-visible ${isPair ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
+        className={`mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:overflow-hidden sm:rounded-2xl ${isPair ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
       >
         {urls.map((url, i) => (
           <li
             key={url}
-            className={`aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:only:col-span-3 sm:only:aspect-[2/1] ${isPair ? "" : "sm:first:col-span-2 sm:first:row-span-2"} ${i > 2 ? "sm:hidden" : ""}`}
+            className={`aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-2xl bg-line sm:rounded-none only:w-full sm:w-auto sm:only:col-span-3 sm:only:aspect-[2/1] ${isPair ? "" : "sm:first:col-span-2 sm:first:row-span-2"} ${i > 2 ? "sm:hidden" : ""}`}
           >
             <button type="button" onClick={() => open(i)} aria-label={`Phóng to ảnh ${i + 1}`} className="block size-full cursor-zoom-in focus-visible:-outline-offset-4">
               <Photo
@@ -45,7 +45,7 @@ export function Gallery({ urls }: { urls: string[] }) {
         ))}
       </ul>
       {urls.length > 1 && (
-        <button type="button" onClick={() => open(0)} className="absolute right-3 bottom-3 h-12 cursor-pointer rounded-lg bg-white px-4 font-semibold text-ink shadow hover:text-brand">
+        <button type="button" onClick={() => open(0)} className="absolute right-3 bottom-3 h-12 cursor-pointer rounded-lg border border-ink bg-white px-4 font-semibold hover:bg-paper">
           Xem cả {urls.length} ảnh
         </button>
       )}

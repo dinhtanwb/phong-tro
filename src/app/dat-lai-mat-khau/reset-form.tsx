@@ -25,7 +25,7 @@ export function ResetForm({ code }: { code: string }) {
     return (
       <div className="mt-4 grid gap-2">
         <FormError>Liên kết không đúng, đã dùng hoặc đã hết hạn.</FormError>
-        <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Gửi liên kết mới</Link></p>
+        <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Gửi liên kết mới</Link></p>
       </div>
     );
   }

@@ -10,21 +10,25 @@ const actionLabels: Record<AdminAction, string> = {
 
 const NEEDS_REASON: readonly AdminAction[] = ["reject", "block", "lock"];
 
-/** `showListing` tắt khi mọi dòng đều thuộc một tin. */
-export function LogList({ entries, showListing = true }: { entries: AdminLogEntry[]; showListing?: boolean }) {
+const nameLink = "inline-flex min-h-11 max-w-full items-center font-medium underline underline-offset-4 hover:text-brand";
+
+/** `showListing` tắt khi mọi dòng đều thuộc một tin. `isPlain` khi đã nằm sẵn trong một thẻ. */
+export function LogList({ entries, showListing = true, isPlain = false }: { entries: AdminLogEntry[]; showListing?: boolean; isPlain?: boolean }) {
   return (
-    <ol className="divide-y divide-line">
+    <ol className={isPlain ? "divide-y divide-line" : "card mt-5 divide-y divide-line px-5 empty:hidden"}>
       {entries.map(({ id, action, adminName, listingId, listingTitle, memberId, memberName, note, createdAt }) => (
-        <li key={id} className="py-3">
-          <p className="font-semibold">{actionLabels[action]}</p>
-          {memberName !== null && (memberId
-            ? <Link href={`/nguoi-dung?ma=${memberId}`} className="inline-flex min-h-12 max-w-full items-center font-medium text-brand underline"><span className="min-w-0 break-words">{memberName}</span></Link>
-            : <p className="break-words">{memberName} <span className="text-muted">(tài khoản đã xóa)</span></p>)}
-          {showListing && listingTitle !== null && (listingId
-            ? <Link href={`/quan-ly-tin/${listingId}`} className="inline-flex min-h-12 max-w-full items-center font-medium text-brand underline"><span className="min-w-0 break-words">{listingTitle}</span></Link>
-            : <p className="break-words">{listingTitle} <span className="text-muted">(tin đã xóa)</span></p>)}
-          {note && <p className="whitespace-pre-line break-words"><span className="font-medium">{NEEDS_REASON.includes(action) ? "Lý do" : "Ghi chú"}:</span> {note}</p>}
-          <p className="break-words text-sm text-muted">{adminName ?? "Tài khoản đã xóa"}, <time dateTime={createdAt.toISOString()}>{formatDateTime(createdAt)}</time></p>
+        <li key={id} className="gap-6 py-4 sm:flex sm:justify-between">
+          <div className="min-w-0">
+            <p className="font-semibold">{actionLabels[action]}</p>
+            {memberName !== null && (memberId
+              ? <Link href={`/nguoi-dung?ma=${memberId}`} className={nameLink}><span className="min-w-0 break-words">{memberName}</span></Link>
+              : <p className="break-words">{memberName} <span className="text-muted">(tài khoản đã xóa)</span></p>)}
+            {showListing && listingTitle !== null && (listingId
+              ? <Link href={`/quan-ly-tin/${listingId}`} className={nameLink}><span className="min-w-0 break-words">{listingTitle}</span></Link>
+              : <p className="break-words">{listingTitle} <span className="text-muted">(tin đã xóa)</span></p>)}
+            {note && <p className="whitespace-pre-line break-words"><span className="font-medium">{NEEDS_REASON.includes(action) ? "Lý do" : "Ghi chú"}:</span> {note}</p>}
+          </div>
+          <p className="break-words text-sm text-muted sm:max-w-56 sm:shrink-0 sm:text-right">{adminName ?? "Tài khoản đã xóa"}, <time dateTime={createdAt.toISOString()}>{formatDateTime(createdAt)}</time></p>
         </li>
       ))}
     </ol>

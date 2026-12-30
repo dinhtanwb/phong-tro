@@ -55,9 +55,9 @@ export function SelectField({ defaultValue, onChange, children, ...shell }: Shel
 /** `id` để thanh tiến độ đầu trang nhảy tới được. */
 export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-5 border-t border-line pt-6 first-of-type:border-t-0 first-of-type:pt-0">
-      <h2 id={id} tabIndex={id ? -1 : undefined} className="text-lg font-bold">{title}</h2>
-      {children}
+    <section className="border-t border-line pt-8 first-of-type:border-t-0 first-of-type:pt-0 lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-x-10">
+      <h2 id={id} tabIndex={id ? -1 : undefined} className="text-xl font-bold tracking-tight">{title}</h2>
+      <div className="mt-5 grid min-w-0 gap-5 lg:mt-0">{children}</div>
     </section>
   );
 }

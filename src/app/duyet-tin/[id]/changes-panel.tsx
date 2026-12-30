@@ -25,8 +25,8 @@ export function ChangesPanel({ previous, current, images }: { previous: Previous
   const { content, rejectionReason } = previous;
   const changes = compareVersions(content, current);
   return (
-    <section aria-labelledby="thay-doi" className="mb-6 rounded-lg border border-line bg-white p-4">
-      <h2 id="thay-doi" className="text-lg font-bold">Chủ trọ đã sửa</h2>
+    <section aria-labelledby="thay-doi" className="card mb-6 p-5">
+      <h2 id="thay-doi" className="text-xl font-bold tracking-tight">Chủ trọ đã sửa</h2>
       {rejectionReason && <p className="mt-1 whitespace-pre-line break-words"><span className="font-medium">Lần trước bị từ chối vì:</span> {rejectionReason}</p>}
       {changes.isSame && <p className="mt-1 text-muted">Nội dung giống hệt bản trước.</p>}
       <dl className="mt-2 divide-y divide-line empty:hidden">

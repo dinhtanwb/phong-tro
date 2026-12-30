@@ -36,7 +36,9 @@ test("ghép URL ảnh từ khóa ảnh", async () => {
 });
 
 test("không có baseUrl thì lấy ảnh trong thư mục public", () => {
-  expect(createImageUrls().toPublicUrl("samples/room-1.svg")).toBe("/samples/room-1.svg");
+  expect(createImageUrls().toPublicUrl("samples/room-1.jpg")).toBe("/samples/room-1.jpg");
+  // Khóa cũ đã lưu trong cơ sở dữ liệu vẫn phải ra ảnh.
+  expect(createImageUrls().toPublicUrl("samples/room-1.svg")).toBe("/samples/room-1.jpg");
 });
 
 test("trang 3 bỏ qua 24 tin đầu, 54 tin chia thành 5 trang", async () => {

@@ -1,1 +1,1 @@
-export { FormSkeleton as default } from "../skeletons";
+export { AuthSkeleton as default } from "../skeletons";

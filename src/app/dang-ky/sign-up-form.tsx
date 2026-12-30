@@ -37,7 +37,7 @@ export function SignUpForm() {
   if (state.createdEmail) {
     return (
       <div role="status">
-        <h1 className="text-2xl font-bold">Đã tạo tài khoản</h1>
+        <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Đã tạo tài khoản</h1>
         <p className="mt-2 break-words">Tài khoản của bạn dùng email <strong>{state.createdEmail}</strong>.</p>
         <p className="mt-2">
           {state.mailSent
@@ -51,7 +51,7 @@ export function SignUpForm() {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Đăng ký</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Đăng ký</h1>
       <p className="mt-2 text-muted">Bạn vẫn tìm và xem phòng được mà không cần tài khoản.</p>
       <form ref={formRef} action={action} noValidate className="mt-6 grid gap-5">
         <RoleField key={state.attempt} selected={values.role} error={errors.role && messages.role[errors.role]} />
@@ -74,7 +74,7 @@ export function SignUpForm() {
         </LockableButton>
       </form>
       <p className="mt-6">
-        Đã có tài khoản? <Link href="/dang-nhap" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Đăng nhập</Link>
+        Đã có tài khoản? <Link href="/dang-nhap" className="inline-flex min-h-12 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Đăng nhập</Link>
       </p>
     </>
   );
@@ -85,7 +85,7 @@ function RoleField({ selected, error }: { selected: string; error?: string }) {
   return (
     <fieldset aria-describedby={error ? "vai_tro-ghi-chu" : undefined}>
       <legend className="text-sm font-medium">Bạn là</legend>
-      <div className="mt-1 grid grid-cols-2 gap-3">
+      <div className="mt-1 grid gap-2 sm:grid-cols-2 sm:gap-3">
         {SIGN_UP_ROLES.map((role) => (
           <label
             key={role}

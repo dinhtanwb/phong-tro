@@ -32,7 +32,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
   if (!listing) notFound();
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 pb-32 sm:py-10 lg:pb-10">
+    <main className="mx-auto max-w-6xl px-4 py-6 pb-32 sm:py-10 lg:pb-10">
       <StructuredData listing={listing} />
       <RecordView id={listing.id} />
       <BackToList />
@@ -46,7 +46,7 @@ export default async function ListingPage({ params }: PageProps<"/phong/[id]">) 
       {listing.contact.status !== "sample" && <ReportForm id={listing.id} />}
 
       <p className="mt-8">
-        <Link href={wardPath(getContainer().wards, listing.ward)} className="inline-flex min-h-12 items-center font-semibold text-brand underline">Xem mọi phòng ở {listing.ward}</Link>
+        <Link href={wardPath(getContainer().wards, listing.ward)} className="inline-flex min-h-12 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Xem mọi phòng ở {listing.ward}</Link>
       </p>
 
       {/* Tải sau để không làm chậm thông tin chính. */}
@@ -89,7 +89,7 @@ function CardSection({ title, items }: { title: string; items: Cards }) {
   if (items.length === 0) return null;
   return (
     <section className="mt-12 border-t border-line pt-8">
-      <h2 className="text-xl font-semibold">{title}</h2>
+      <h2 className="text-xl font-bold tracking-tight">{title}</h2>
       <ul className={CARD_ROW}>
         {items.map((item) => <ListingCard key={item.id} listing={item} />)}
       </ul>

@@ -1,6 +1,6 @@
 import type { UserRole } from "@/core/accounts/roles";
 import type { FeeType, FeeUnit } from "@/core/listings/fees";
-import type { ListingSort, ListingView } from "@/core/listings/listing-filters";
+import type { ListingSort } from "@/core/listings/listing-filters";
 import type { ReportReason, ReportStatus } from "@/core/listings/reports";
 import type { ListingStatus, RoomType, SchoolType } from "@/core/listings/types";
 
@@ -63,8 +63,6 @@ export const schoolTypeLabels: Record<SchoolType, string> = {
   tieu_hoc: "Tiểu học",
   mam_non: "Mầm non",
 };
-
-export const viewLabels: Record<ListingView, string> = { danh_sach: "Danh sách", ban_do: "Bản đồ" };
 
 export const sortLabels: Record<ListingSort, string> = {
   gia_giam: "Giá giảm dần",

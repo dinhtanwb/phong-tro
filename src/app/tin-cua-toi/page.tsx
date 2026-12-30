@@ -3,6 +3,8 @@ import Link from "next/link";
 import { MIN_IMAGES } from "@/core/listings/images";
 import { getContainer, getDrafts, getOwnListings } from "@/server/container";
 import { formatDate } from "../labels";
+import { primaryButton } from "../empty-state";
+import { AccountPage, Notice, PageHeader, SectionTitle, textLink } from "../page-shell";
 import { requirePage } from "../require-page";
 import { ActionButton } from "../action-button";
 import { removeDraftAction } from "./actions";
@@ -11,8 +13,6 @@ import { parseStatus } from "./status-filter";
 import { StatusNav } from "./status-nav";
 
 export const metadata: Metadata = { title: "Tin của tôi | Phòng trọ TP.HCM" };
-
-const newListingStyle = "inline-flex h-12 items-center rounded-lg bg-brand px-5 font-semibold text-white";
 
 export default async function MyListingsPage({ searchParams }: PageProps<"/tin-cua-toi">) {
   const user = await requirePage("/tin-cua-toi");
@@ -26,15 +26,12 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
     : da_sua === "2" ? "Đã lưu. Thay đổi này không cần duyệt lại."
     : da_ghim === "1" ? "Đã lưu vị trí trên bản đồ." : "";
   return (
-    <main className="mx-auto max-w-xl px-4 py-8 sm:py-12">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Tin của tôi</h1>
-        {!isEmpty && <Link href="/tin-cua-toi/dang-tin" className={newListingStyle}>Đăng tin mới</Link>}
-      </div>
-      {notice && <p role="status" className="mt-4 rounded-lg border border-brand bg-white p-4 font-medium text-brand">{notice}</p>}
+    <AccountPage page="/tin-cua-toi" role={user.role}>
+      <PageHeader title="Tin của tôi" action={!isEmpty && <Link href="/tin-cua-toi/dang-tin" className={primaryButton}>Đăng tin mới</Link>} />
+      {notice && <Notice>{notice}</Notice>}
       {isEmpty && (
-        <div className="mt-6 rounded-lg border border-line bg-white p-5">
-          <p className="text-lg font-bold">Bạn chưa có tin nào</p>
+        <div className="card mt-6 max-w-2xl p-6 sm:p-8">
+          <p className="text-xl font-bold tracking-tight">Bạn chưa có tin nào</p>
           <p className="mt-2">Trước khi đăng, bạn chuẩn bị sẵn:</p>
           <ul className="mt-1 list-disc pl-5">
             <li>Ít nhất {MIN_IMAGES} ảnh phòng</li>
@@ -42,28 +39,28 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
             <li>Phường, xã và tên đường</li>
           </ul>
           <p className="mt-2 text-sm text-muted">Chưa đủ thì cứ lưu nháp rồi viết tiếp sau.</p>
-          <Link href="/tin-cua-toi/dang-tin" className={`mt-4 ${newListingStyle}`}>Đăng tin đầu tiên</Link>
+          <Link href="/tin-cua-toi/dang-tin" className={`mt-4 ${primaryButton}`}>Đăng tin đầu tiên</Link>
         </div>
       )}
       {/* Nhiều tin thì phần bản nháp nằm khuất phía dưới. */}
       {drafts.length > 0 && listings.length > 2 && (
-        <a href="#ban-nhap" className="mt-2 inline-flex min-h-12 items-center font-medium text-brand underline">Có {drafts.length} bản nháp chưa gửi</a>
+        <a href="#ban-nhap" className={`mt-2 ${textLink}`}>Có {drafts.length} bản nháp chưa gửi</a>
       )}
-      {!isEmpty && <h2 className="mt-6 text-lg font-bold">Tin đã gửi</h2>}
+      {!isEmpty && <SectionTitle>Tin đã gửi</SectionTitle>}
       {!isEmpty && listings.length === 0 && <p className="mt-2 text-muted">Bạn chưa gửi tin nào.</p>}
       <StatusNav listings={listings} selected={selected} />
       {listings.length > 0 && shown.length === 0 && <p className="mt-3 text-muted">Không có tin nào ở trạng thái này.</p>}
-      <ul className="mt-3 grid gap-3 empty:hidden">
+      <ul className="mt-5 grid gap-4 empty:hidden sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
         {shown.map((listing) => (
           <OwnListingRow key={listing.id} listing={listing} imageUrl={listing.coverImageKey && images.toPublicUrl(listing.coverImageKey)} />
         ))}
       </ul>
-      {drafts.length > 0 && <h2 id="ban-nhap" className="mt-8 text-lg font-bold">Bản nháp</h2>}
-      <ul className="mt-3 grid gap-3 empty:hidden">
+      {drafts.length > 0 && <SectionTitle id="ban-nhap">Bản nháp</SectionTitle>}
+      <ul className="mt-5 grid gap-4 empty:hidden xl:grid-cols-2">
         {drafts.map(({ id, title, updatedAt }) => {
           const name = title || "Chưa đặt tiêu đề";
           return (
-            <li key={id} className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-white pl-4 pr-1">
+            <li key={id} className="card flex min-w-0 items-center gap-2 py-2 pr-2 pl-5">
               <Link href={`/tin-cua-toi/dang-tin/${id}`} className="min-w-0 flex-1 py-3 hover:text-brand">
                 <span className="block break-words font-semibold">{name}</span>
                 <span className="block text-sm text-muted">Sửa lần cuối {formatDate(updatedAt)}, bấm để viết tiếp</span>
@@ -76,6 +73,6 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
           );
         })}
       </ul>
-    </main>
+    </AccountPage>
   );
 }
