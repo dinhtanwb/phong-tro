@@ -38,7 +38,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   return (
     <>
       <main className="group mx-auto max-w-7xl px-4 pt-8 pb-10 sm:px-6 sm:pt-12 sm:pb-14">
-        <h1 className="mb-6 text-center text-[1.75rem] leading-tight font-bold tracking-tight text-balance sm:mb-8 sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
+        {/* Cỡ chữ trên điện thoại phải vừa một dòng ở 360px. Rớt dòng lúc font tải xong là cả trang bị đẩy xuống. */}
+        <h1 className="mb-6 text-center text-2xl leading-tight font-bold tracking-tight text-balance sm:mb-8 sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
         <RememberList href={listHref(filters, page)} />
         <FilterForm
           filters={filters} options={options} total={total} categories={<Categories filters={filters} />}
