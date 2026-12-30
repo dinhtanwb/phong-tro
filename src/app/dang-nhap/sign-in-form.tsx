@@ -20,7 +20,7 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
 
   return (
     <>
-      <h1 className="text-2xl font-bold">Đăng nhập</h1>
+      <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Đăng nhập</h1>
       <form ref={formRef} action={action} noValidate className="mt-6 grid gap-5">
         <input type="hidden" name="tiep" value={returnPath} />
         <Field
@@ -43,13 +43,13 @@ export function SignInForm({ returnPath }: { returnPath: string }) {
         )}
         {state.busyMinutes && <p role="alert" className="font-medium text-red-700">Có quá nhiều yêu cầu từ mạng của bạn. Thử lại sau {state.busyMinutes} phút.</p>}
         {state.failed && <p role="alert" className="font-medium text-red-700">Chưa đăng nhập được. Bạn thử lại sau ít phút.</p>}
-        <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-medium text-brand underline">Quên mật khẩu?</Link></p>
+        <p><Link href="/quen-mat-khau" className="inline-flex min-h-12 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Quên mật khẩu?</Link></p>
         <LockableButton isLocked={isPending} className="h-12 rounded-lg bg-brand px-5 font-semibold text-white aria-disabled:opacity-60">
           {isPending ? "Đang đăng nhập…" : "Đăng nhập"}
         </LockableButton>
       </form>
       <p className="mt-6">
-        Chưa có tài khoản? <Link href="/dang-ky" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Đăng ký</Link>
+        Chưa có tài khoản? <Link href="/dang-ky" className="inline-flex min-h-12 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Đăng ký</Link>
       </p>
     </>
   );

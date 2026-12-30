@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Icon } from "../../icons";
 import { zaloUrl, type ListingContact } from "@/core/listings/contact";
 
-const buttonClass = "inline-flex h-12 flex-1 items-center justify-center whitespace-nowrap rounded-lg px-3 font-semibold sm:px-5";
-const zaloClass = `${buttonClass} border border-brand bg-white text-brand`;
+const buttonClass = "inline-flex h-12 flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-3 font-semibold sm:px-5";
+const zaloClass = `${buttonClass} border border-ink bg-white text-ink hover:bg-paper`;
 const callClass = `${buttonClass} bg-brand text-white`;
 
 export function ContactButtons({ contact }: { contact: ListingContact }) {
@@ -21,15 +22,15 @@ export function ContactActions({ contact }: { contact: Exclude<ListingContact, {
   const [showNotice, setShowNotice] = useState(false);
   return (
     <>
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         {contact.status === "available" ? (
           <>
-            <a href={`tel:+84${contact.phone.slice(1)}`} className={callClass}>Gọi {contact.phone}</a>
+            <a href={`tel:+84${contact.phone.slice(1)}`} className={callClass}><Icon name="phone" className="size-5" />Gọi {contact.phone}</a>
             <a href={zaloUrl(contact.phone)} target="_blank" rel="noopener noreferrer" className={zaloClass}>Nhắn Zalo</a>
           </>
         ) : (
           <>
-            <button type="button" onClick={() => setShowNotice(true)} className={callClass}>Gọi điện</button>
+            <button type="button" onClick={() => setShowNotice(true)} className={callClass}><Icon name="phone" className="size-5" />Gọi điện</button>
             <button type="button" onClick={() => setShowNotice(true)} className={zaloClass}>Nhắn Zalo</button>
           </>
         )}

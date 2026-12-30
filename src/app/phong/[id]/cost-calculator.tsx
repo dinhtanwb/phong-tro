@@ -21,7 +21,7 @@ export function CostCalculator({ rent, fees, maxOccupants }: { rent: number; fee
   const { lines, total } = monthlyCost(rent, fees, usage);
 
   return (
-    <div className="max-w-md rounded-lg border border-line bg-white p-4 sm:p-5">
+    <div className="max-w-md card p-4 sm:p-5">
       <div className="grid grid-cols-2 gap-4">
         {usageNeeded(fees).map((key) => (
           <label key={key} className="text-sm font-medium">

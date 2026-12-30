@@ -1,7 +1,7 @@
 // Chỉ làm một việc: mở trang khi mất mạng thì hiện mat-mang.html. Không lưu trang hay dữ liệu nào khác,
 // để không ai thấy giá cũ hoặc thông tin của người đăng nhập trước trên cùng máy.
 // Sửa mat-mang.html thì tăng số ở CACHE.
-const CACHE = "mat-mang-1";
+const CACHE = "mat-mang-2";
 const PAGE = "/mat-mang.html";
 
 self.addEventListener("install", (event) => {

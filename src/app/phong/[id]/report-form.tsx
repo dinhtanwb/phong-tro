@@ -24,11 +24,11 @@ export function ReportForm({ id }: { id: string }) {
   const [result, send, isPending] = useActionState(() => reportListingAction(id, { reason, details }).catch(() => "failed" as const), null);
 
   if (result === "sent") {
-    return <p role="status" className="mt-8 rounded-lg border border-brand bg-white p-4 font-medium text-brand">Đã gửi báo cáo. Cảm ơn bạn, người quản trị sẽ xem xét. <Link href="/bao-cao-da-gui" className="underline">Xem báo cáo đã gửi</Link></p>;
+    return <p role="status" className="mt-8 rounded-2xl bg-tint p-4 font-medium text-brand">Đã gửi báo cáo. Cảm ơn bạn, người quản trị sẽ xem xét. <Link href="/bao-cao-da-gui" className="underline">Xem báo cáo đã gửi</Link></p>;
   }
   return (
     <details className="mt-8 border-t border-line pt-3">
-      <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-red-700 underline">Báo cáo tin này</summary>
+      <summary className="inline-flex min-h-12 cursor-pointer items-center font-semibold text-red-700 underline underline-offset-4">Báo cáo tin này</summary>
       {/* Không dùng `action`: React sẽ đưa form về ban đầu sau mỗi lần gửi, làm mất lý do đang chọn khi có lỗi. */}
       <form onSubmit={(event) => { event.preventDefault(); startTransition(send); }} className="grid max-w-md gap-3 pb-3">
         <fieldset>
@@ -49,7 +49,7 @@ export function ReportForm({ id }: { id: string }) {
           <p id="mo-ta-bao-cao-ghi-chu" className="mt-1 text-sm text-muted">Ví dụ: gọi hỏi thì giá cao hơn 1 triệu, hoặc bị đòi cọc trước khi xem phòng.</p>
         </div>
         {result === "sign_in" && (
-          <p role="alert" className="font-medium">Bạn cần <Link href={`/dang-nhap?tiep=${encodeURIComponent(`/phong/${id}`)}`} className="text-brand underline">đăng nhập</Link> để gửi báo cáo.</p>
+          <p role="alert" className="font-medium">Bạn cần <Link href={`/dang-nhap?tiep=${encodeURIComponent(`/phong/${id}`)}`} className="font-semibold text-ink underline underline-offset-4 hover:text-brand">đăng nhập</Link> để gửi báo cáo.</p>
         )}
         {result && result !== "sign_in" && <FormError>{errorTexts[result]}</FormError>}
         <SubmitButton isPending={isPending} pendingText="Đang gửi…" danger>Gửi báo cáo</SubmitButton>

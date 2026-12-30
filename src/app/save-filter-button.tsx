@@ -22,11 +22,11 @@ export function SaveFilterButton({ query, name }: { query: string; name: string 
   }
 
   if (state === "saved") {
-    return <p role="status" className="inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm">Đã lưu bộ lọc. <Link href="/bo-loc-da-luu" className="font-semibold text-brand underline">Xem bộ lọc đã lưu</Link></p>;
+    return <p role="status" className="inline-flex min-h-11 flex-wrap items-center gap-x-2 text-sm">Đã lưu bộ lọc. <Link href="/bo-loc-da-luu" className="font-semibold text-ink underline underline-offset-4 hover:text-brand">Xem bộ lọc đã lưu</Link></p>;
   }
   return (
     <div>
-      <LockableButton type="button" onClick={save} isLocked={isPending} className="min-h-11 cursor-pointer rounded-lg border border-brand bg-white px-4 text-sm font-semibold text-brand aria-disabled:opacity-60">
+      <LockableButton type="button" onClick={save} isLocked={isPending} className="min-h-11 cursor-pointer rounded-lg border border-ink bg-white px-4 text-sm font-semibold text-ink hover:bg-paper aria-disabled:opacity-60">
         {isPending ? "Đang lưu…" : "Lưu bộ lọc này"}
       </LockableButton>
       <p role="alert" className="mt-1 text-sm font-medium text-red-700 empty:hidden">{state?.error}</p>

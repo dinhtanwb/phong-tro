@@ -6,6 +6,7 @@ import { moveInCost } from "@/core/listings/monthly-cost";
 import { getNearbySchools } from "@/core/listings/get-nearby-schools";
 import { schoolPath } from "@/core/listings/school-page";
 import { getContainer } from "@/server/container";
+import { AmenityIcon } from "./amenity-icon";
 import { ContactBar } from "./contact-bar";
 import { ContactButtons } from "./contact-buttons";
 import { CostCalculator } from "./cost-calculator";
@@ -14,6 +15,7 @@ import { Gallery } from "./gallery";
 import { ShareButton } from "./share-button";
 import { VerifiedNote } from "./verified-note";
 import { formatDate, formatDistance, formatSize, formatVnd, formatWard, feeLabels, feeUnitLabels, roomTypeLabels } from "../../labels";
+import { Icon, type IconName } from "../../icons";
 import { SaveButton } from "../../save-button";
 import { directionsUrl } from "../../map/directions";
 import { LocationMap } from "../../map/location-map";
@@ -22,12 +24,12 @@ import { LocationMap } from "../../map/location-map";
 export function ListingView({ listing, isPreview = false }: { listing: ListingDetailData; isPreview?: boolean }) {
   const houseRules = listing.houseRules.split("\n").map((rule) => rule.trim()).filter(Boolean);
   const point = pointOf(listing);
-  const facts = [
-    ["Loại phòng", roomTypeLabels[listing.roomType]],
-    ["Diện tích", formatSize(listing.areaSqm)],
-    ["Số phòng ngủ", `${listing.bedrooms} phòng ngủ`],
-    ["Số người tối đa", `${listing.maxOccupants} người`],
-    ["Tiền cọc", listing.deposit > 0 ? formatVnd(listing.deposit) : "Không cần cọc"],
+  const facts: [IconName, string, string][] = [
+    ["home", "Loại phòng", roomTypeLabels[listing.roomType]],
+    ["area", "Diện tích", formatSize(listing.areaSqm)],
+    ["bed", "Phòng ngủ", `${listing.bedrooms} phòng`],
+    ["people", "Ở tối đa", `${listing.maxOccupants} người`],
+    ["wallet", "Tiền cọc", listing.deposit > 0 ? formatVnd(listing.deposit) : "Không cần cọc"],
   ];
 
   return (
@@ -35,15 +37,15 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
       {listing.imageUrls.length > 0 && <Gallery urls={listing.imageUrls} />}
 
       {/* Màn hình rộng: khung giá và liên hệ nằm bên phải, đứng yên khi cuộn. Điện thoại: nằm ngay dưới tiêu đề. */}
-      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] lg:gap-x-10">
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_23rem] lg:grid-rows-[auto_1fr] lg:gap-x-10">
         <div>
-          <h1 className="mt-6 text-2xl font-bold tracking-tight text-balance sm:text-3xl">{listing.title}</h1>
-          <p className="mt-2 text-muted">{[listing.houseNumber, listing.street].filter(Boolean).join(" ")}, {formatWard(listing)}</p>
+          <h1 className="mt-6 text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{listing.title}</h1>
+          <p className="mt-3 flex items-start gap-1.5 text-muted"><Icon name="pin" className="mt-0.5 size-5 text-brand" /><span className="min-w-0">{[listing.houseNumber, listing.street].filter(Boolean).join(" ")}, {formatWard(listing)}</span></p>
         </div>
-        <aside aria-label="Giá và liên hệ" className="lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:self-start lg:rounded-lg lg:border lg:border-line lg:bg-white lg:p-5">
-          <p className="mt-4 text-2xl font-bold lg:mt-0">
+        <aside aria-label="Giá và liên hệ" className="lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-6 lg:self-start lg:rounded-2xl lg:bg-white lg:p-6 lg:border lg:border-line lg:shadow-[0_6px_16px_rgb(0_0_0/0.12)]">
+          <p className="mt-4 text-3xl font-bold tracking-tight lg:mt-0">
             {formatVnd(listing.monthlyRent)}
-            <span className="text-base font-normal text-muted">/tháng</span>
+            <span className="text-base font-medium tracking-normal text-muted">/tháng</span>
           </p>
           <p className="text-sm text-muted">Chưa gồm điện, nước và các phí khác.</p>
           {(!isPreview || listing.isVerified) && <VerifiedNote isVerified={listing.isVerified} isSample={listing.contact.status === "sample"} />}
@@ -60,20 +62,26 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
           {!isPreview && <DepositTips />}
         </aside>
         <div className="min-w-0">
-      <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-line py-5 sm:grid-cols-3">
-        {facts.map(([label, value]) => (
-          <div key={label}>
-            <dt className="text-sm text-muted">{label}</dt>
-            <dd className="mt-1 font-semibold">{value}</dd>
+      <dl className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 border-t border-line pt-6 sm:grid-cols-3">
+        {facts.map(([icon, label, value]) => (
+          <div key={label} className="relative min-w-0 pl-10">
+            <dt className="text-sm text-muted"><span className="absolute top-1 left-0"><Icon name={icon} className="size-6" /></span>{label}</dt>
+            <dd className="font-semibold">{value}</dd>
           </div>
         ))}
       </dl>
 
       <Section title="Mô tả">
-        <p className="max-w-prose whitespace-pre-line">{listing.description}</p>
+        <p className="max-w-prose leading-relaxed whitespace-pre-line">{listing.description}</p>
       </Section>
       <Section title="Tiện ích">
-        <TextList short items={listing.amenities} empty="Chủ trọ chưa ghi tiện ích." />
+        {listing.amenities.length === 0 ? <p className="text-muted">Chủ trọ chưa ghi tiện ích.</p> : (
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-3">
+            {listing.amenities.map((name) => (
+              <li key={name} className="flex min-w-0 items-center gap-3 font-medium"><span className="shrink-0"><AmenityIcon name={name} /></span><span className="min-w-0">{name}</span></li>
+            ))}
+          </ul>
+        )}
       </Section>
       <Section title="Các khoản phí">
         <FeeTable fees={listing.fees} />
@@ -84,12 +92,14 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
         </Section>
       )}
       <Section title="Tiền cần có khi dọn vào">
-        <p className="text-xl font-bold">{formatVnd(moveInCost(listing.monthlyRent, listing.deposit))}</p>
-        <p className="mt-1 text-muted">
+        <div className="max-w-md rounded-xl bg-tint p-4 sm:p-5">
+        <p className="text-2xl font-bold tracking-tight">{formatVnd(moveInCost(listing.monthlyRent, listing.deposit))}</p>
+        <p className="mt-1 text-sm">
           {listing.deposit > 0
             ? `Gồm tiền phòng tháng đầu ${formatVnd(listing.monthlyRent)} và tiền cọc ${formatVnd(listing.deposit)}.`
             : "Chỉ gồm tiền phòng tháng đầu, phòng này không cần cọc."}
         </p>
+        </div>
       </Section>
       <Section title="Nội quy">
         <TextList items={houseRules} empty="Chủ trọ chưa ghi nội quy." />
@@ -104,7 +114,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
             </p>
             <a
               href={directionsUrl(point)} target="_blank" rel="noreferrer"
-              className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-brand px-5 font-semibold text-brand hover:bg-white"
+              className="mt-3 inline-flex min-h-12 items-center rounded-lg border border-ink px-5 font-semibold text-ink hover:bg-paper"
             >
               Chỉ đường bằng Google Maps
             </a>
@@ -134,8 +144,8 @@ function NearbySchools({ from }: { from: Point }) {
       <p className="text-sm text-muted">Khoảng cách đường chim bay, đường đi thực tế sẽ dài hơn. Dữ liệu trường: © OpenStreetMap.</p>
       <ul className="mt-2 divide-y divide-line border-y border-line">
         {items.map(({ code, name, campus, distanceKm }) => (
-          <li key={code} className="flex justify-between gap-4 py-3">
-            <Link href={schoolPath(code)} className="min-w-0 underline decoration-line underline-offset-4 hover:text-brand">{name}{campus && <span className="text-muted"> ({campus})</span>}</Link>
+          <li key={code} className="flex items-center justify-between gap-4">
+            <Link href={schoolPath(code)} className="flex min-h-12 min-w-0 flex-1 items-center py-2 underline decoration-line underline-offset-4 hover:text-brand"><span className="min-w-0">{name}{campus && <span className="text-muted"> ({campus})</span>}</span></Link>
             <span className="shrink-0 font-semibold">{formatDistance(distanceKm)}</span>
           </li>
         ))}
@@ -146,9 +156,9 @@ function NearbySchools({ from }: { from: Point }) {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="mt-8">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <div className="mt-3">{children}</div>
+    <section className="mt-8 border-t border-line pt-8">
+      <h2 className="text-xl font-bold tracking-tight">{title}</h2>
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -156,7 +166,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 function FeeTable({ fees }: { fees: ListingFee[] }) {
   if (fees.length === 0) return <p className="text-muted">Chủ trọ chưa ghi các khoản phí.</p>;
   return (
-    <dl className="max-w-md divide-y divide-line border-y border-line">
+    <dl className="max-w-md divide-y divide-line rounded-xl border border-line bg-white px-4 sm:px-5">
       {fees.map(({ type, unit, amount }) => (
         <div key={type} className="flex justify-between gap-4 py-3">
           <dt>{feeLabels[type]}</dt>
@@ -169,11 +179,10 @@ function FeeTable({ fees }: { fees: ListingFee[] }) {
   );
 }
 
-/** `short`: mỗi mục chỉ vài chữ, đủ chỗ xếp hai cột cả trên điện thoại. */
-function TextList({ items, empty, short = false }: { items: string[]; empty: string; short?: boolean }) {
+function TextList({ items, empty }: { items: string[]; empty: string }) {
   if (items.length === 0) return <p className="text-muted">{empty}</p>;
   return (
-    <ul className={`grid list-disc *:min-w-0 gap-x-8 gap-y-2 pl-5 marker:text-brand sm:grid-cols-2 ${short ? "grid-cols-2" : ""}`}>
+    <ul className="grid list-disc gap-x-8 gap-y-2 pl-5 *:min-w-0 marker:text-brand sm:grid-cols-2">
       {items.map((item) => <li key={item}>{item}</li>)}
     </ul>
   );

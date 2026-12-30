@@ -13,7 +13,7 @@ export function ActionButton({ action, label, name, pendingText, confirmText, da
   const [error, run, isPending] = useActionState(() => action(), "");
   return (
     <form action={run} onSubmit={(event) => { if (confirmText && !window.confirm(confirmText)) event.preventDefault(); }}>
-      <LockableButton isLocked={isPending} aria-label={`${label} ${name}`} className={`min-h-12 cursor-pointer px-3 font-medium hover:underline aria-disabled:opacity-60 ${danger ? "text-red-700" : "text-brand"}`}>
+      <LockableButton isLocked={isPending} aria-label={`${label} ${name}`} className={`min-h-12 cursor-pointer px-3 font-semibold underline-offset-4 hover:underline aria-disabled:opacity-60 ${danger ? "text-red-700" : "text-ink"}`}>
         {isPending ? pendingText : label}
       </LockableButton>
       <p role="alert" className="px-3 pb-2 text-sm text-red-700 empty:hidden">{error}</p>

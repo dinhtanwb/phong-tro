@@ -27,8 +27,8 @@ export function RecentlyViewed() {
   return (
     <section className="mt-14 border-t border-line pt-8">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-xl font-semibold">Phòng đã xem gần đây</h2>
-        <button type="button" onClick={clearViewed} className="min-h-11 text-sm font-semibold text-brand hover:underline">
+        <h2 className="text-xl font-bold tracking-tight">Phòng đã xem gần đây</h2>
+        <button type="button" onClick={clearViewed} className="min-h-11 text-sm font-semibold text-ink underline underline-offset-4 hover:text-brand">
           Xóa lịch sử
         </button>
       </div>

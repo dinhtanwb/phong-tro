@@ -14,7 +14,7 @@ export function VerifiedNote({ isVerified, isSample }: { isVerified: boolean; is
         {isVerified ? <VerifiedBadge /> : <span className="font-semibold text-muted">Chưa xác minh</span>}
         <span className="text-sm text-muted underline">Nghĩa là gì?</span>
       </summary>
-      <p className="rounded-lg border border-line bg-white p-4">{isSample ? SAMPLE : isVerified ? VERIFIED : NOT_VERIFIED}</p>
+      <p className="card p-4">{isSample ? SAMPLE : isVerified ? VERIFIED : NOT_VERIFIED}</p>
     </details>
   );
 }

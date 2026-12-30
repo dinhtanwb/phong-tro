@@ -31,7 +31,7 @@ export default async function SchoolPage({ params }: PageProps<"/truong/[code]">
   return (
     <PlacePage
       title={titleOf(school)} filters={filters} listings={await loadListings(school.code)}
-      note={<>Trong vòng {filters.radiusKm} km đường chim bay, phòng gần trường nhất ở trên. Trường thuộc <Link href={wardPath(getContainer().wards, school.ward)} className="font-semibold text-brand underline">{school.ward}</Link>.</>}
+      note={<>Trong vòng {filters.radiusKm} km đường chim bay, phòng gần trường nhất ở trên. Trường thuộc <Link href={wardPath(getContainer().wards, school.ward)} className="font-semibold text-ink underline underline-offset-4 hover:text-brand">{school.ward}</Link>.</>}
     >
       <LinkSection
         title="Trường khác gần đây" note="Dữ liệu trường: © OpenStreetMap."

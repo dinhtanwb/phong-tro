@@ -1,1 +1,1 @@
-export { RowsSkeleton as default } from "../skeletons";
+export { CardsSkeleton as default } from "../skeletons";

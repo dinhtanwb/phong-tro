@@ -27,7 +27,7 @@ export function ShareButton({ title }: { title: string }) {
 
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <button type="button" onClick={share} className="h-11 rounded-lg border border-line bg-white px-4 font-semibold text-brand hover:border-brand">
+      <button type="button" onClick={share} className="h-11 rounded-lg border border-line bg-white px-4 font-semibold text-ink hover:border-ink">
         Chia sẻ phòng
       </button>
       <p role="status" className="text-sm empty:hidden">{message}</p>

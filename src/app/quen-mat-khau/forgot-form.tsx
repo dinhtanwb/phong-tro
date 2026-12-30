@@ -18,7 +18,7 @@ export function ForgotForm() {
       <div role="status" className="mt-4 grid gap-2">
         <p className="break-words">Nếu <strong>{email.trim()}</strong> có tài khoản, bạn sẽ nhận được thư đặt lại mật khẩu trong vài phút.</p>
         <p className="text-muted">Không thấy thư thì xem mục thư rác, hoặc kiểm tra lại email đã nhập.</p>
-        <p><Link href="/dang-nhap" className="inline-flex min-h-12 items-center font-semibold text-brand underline">Về trang đăng nhập</Link></p>
+        <p><Link href="/dang-nhap" className="inline-flex min-h-12 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Về trang đăng nhập</Link></p>
       </div>
     );
   }

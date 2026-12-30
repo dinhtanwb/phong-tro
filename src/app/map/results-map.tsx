@@ -69,7 +69,7 @@ function Summary({ listing, opener, onClose }: { listing: ListingCardData; opene
     if (opener.current) ref.current?.focus();
   }, [opener]);
   return (
-    <div ref={ref} tabIndex={-1} className="flex gap-4 rounded-lg border border-line bg-white p-3">
+    <div ref={ref} tabIndex={-1} className="flex gap-4 card p-3">
       {listing.coverImageUrl && (
         <Photo src={listing.coverImageUrl} alt="" sizes="112px" className="size-24 shrink-0 rounded-md object-cover sm:size-28" />
       )}
@@ -81,8 +81,8 @@ function Summary({ listing, opener, onClose }: { listing: ListingCardData; opene
           {listing.distanceKm !== null && `, cách trường ${formatDistance(listing.distanceKm)}`}
         </p>
         <div className="mt-1 flex gap-5">
-          <Link href={`/phong/${listing.id}`} className="py-2 font-semibold text-brand underline">Xem phòng</Link>
-          <button type="button" onClick={onClose} className="py-2 text-muted hover:underline">Đóng</button>
+          <Link href={`/phong/${listing.id}`} className="inline-flex min-h-11 items-center font-semibold text-ink underline underline-offset-4 hover:text-brand">Xem phòng</Link>
+          <button type="button" onClick={onClose} className="min-h-11 cursor-pointer text-muted hover:underline">Đóng</button>
         </div>
       </div>
     </div>
