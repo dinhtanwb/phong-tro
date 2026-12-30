@@ -23,7 +23,7 @@ const SECTIONS = [
     items: [
       "Ảnh lấy từ nơi khác, ảnh của phòng khác, hoặc ảnh sửa làm phòng khác thực tế.",
       "Giá thấp hơn thực tế để người thuê gọi, rồi báo giá khác.",
-      "Phòng đã cho thuê. Có người thuê rồi thì bạn bấm “Đánh dấu đã cho thuê”.",
+      "Phòng đã cho thuê. Có người thuê rồi thì bạn bấm “Báo hết phòng”.",
       "Yêu cầu chuyển tiền trước khi cho xem phòng.",
       `Nhiều tin cho cùng một phòng. Tin giống hệt tin đang có thì không gửi được, và mỗi ngày gửi tối đa ${SUBMIT_RULE.max} tin.`,
       "Lời lẽ xúc phạm, phân biệt đối xử, hoặc nội dung không liên quan tới việc cho thuê phòng.",

@@ -144,6 +144,18 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
     await noOverflow(renter);
   });
 
+  await test.step("chủ trọ ẩn tin từ menu Thêm rồi hiện lại", async () => {
+    await landlord.goto("/tin-cua-toi");
+    const more = landlord.getByLabel(`Thêm việc khác với tin ${TITLE}`);
+    await more.click();
+    await noOverflow(landlord);
+    await landlord.getByRole("button", { name: `Ẩn tin ${TITLE}` }).click();
+    await expect(landlord.getByText("Đã ẩn", { exact: true })).toBeVisible();
+    await expect(landlord.getByRole("button", { name: `Xóa ${TITLE}` })).toBeHidden();
+    await landlord.getByRole("button", { name: `Hiện lại ${TITLE}` }).click();
+    await expect(landlord.getByText("Đang hiển thị", { exact: true })).toBeVisible();
+  });
+
   expect(problems).toEqual([]);
 });
 
