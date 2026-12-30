@@ -29,11 +29,11 @@ function CardBlocks({ count }: { count: number }) {
 /** Trang tìm phòng: tiêu đề, bộ lọc rồi tới thẻ phòng. */
 export function SearchSkeleton() {
   return (
-    <Skeleton label="Đang tải phòng…" className="max-w-6xl py-10 sm:py-14">
+    <Skeleton label="Đang tải phòng…" className="max-w-6xl py-6 sm:py-10">
       <Block className="h-9 w-4/5 max-w-md" />
       <Block className="mt-3 h-5 w-3/5 max-w-sm" />
-      <Block className="mt-8 h-[34rem] sm:h-80" />
-      <Block className="mt-10 h-7 w-48" />
+      <Block className="mt-5 h-72 sm:mt-6" />
+      <Block className="mt-6 h-7 w-48 sm:mt-8" />
       <CardBlocks count={6} />
     </Skeleton>
   );
@@ -52,7 +52,7 @@ export function CardsSkeleton() {
 /** Trang chi tiết phòng: ảnh, tiêu đề, giá, nút liên hệ. */
 export function ListingSkeleton() {
   return (
-    <Skeleton label="Đang tải thông tin phòng…" className="max-w-4xl py-6 sm:py-10">
+    <Skeleton label="Đang tải thông tin phòng…" className="max-w-5xl py-6 sm:py-10">
       <Block className="h-6 w-36" />
       <Block className="mt-5 aspect-[4/3] w-[88%] sm:aspect-[2/1] sm:w-full" />
       <Block className="mt-6 h-8 w-4/5" />

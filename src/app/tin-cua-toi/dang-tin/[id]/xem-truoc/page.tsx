@@ -30,21 +30,21 @@ export default async function PreviewPage({ params }: PageProps<"/tin-cua-toi/da
   return (
     <main className="mx-auto max-w-4xl px-4 pt-6 sm:pt-10">
       <h1 className="text-lg font-bold">Xem trước tin</h1>
-      <p className="mt-1 text-muted">Người thuê sẽ thấy tin của bạn như dưới đây, sau khi tin được duyệt.</p>
+      <p className="mt-1 text-muted">Bước 2/2: xem lại rồi gửi duyệt. Người thuê sẽ thấy tin của bạn như dưới đây, sau khi tin được duyệt.</p>
       <PostingRulesLink />
       {missing.length > 0 && (
         <div className="mt-4 rounded-lg border border-line bg-white p-4">
           <p className="font-semibold">Còn việc cần làm trước khi gửi duyệt:</p>
           <ul className="mt-1 list-disc pl-5">{missing.map((item) => <li key={item}>{requirementTexts[item]}</li>)}</ul>
-          <Link href="/tai-khoan" className="mt-1 inline-flex min-h-12 items-center font-semibold text-brand underline">Mở trang Tài khoản</Link>
-          <p className="text-sm text-muted">Bản nháp đã được lưu, làm xong bạn vào Tin của tôi để gửi tiếp.</p>
+          <p className="mt-2 text-sm text-muted">Bản nháp đã được lưu, làm xong bạn vào Tin của tôi để gửi tiếp.</p>
         </div>
       )}
       <ListingView listing={listing} isPreview />
       {/* z cao hơn các lớp của bản đồ. */}
-      <div className="sticky bottom-0 z-10 -mx-4 mt-8 grid grid-cols-2 gap-3 border-t border-line bg-paper px-4 py-3">
+      <div className="bottom-bar sticky bottom-0 z-10 -mx-4 mt-8 grid grid-cols-2 gap-3 border-t border-line bg-paper px-4 py-3">
         <Link href={editPath} className="grid h-12 place-items-center rounded-lg border border-brand bg-white px-3 font-semibold text-brand">Sửa lại</Link>
-        <SubmitForm id={id} disabled={missing.length > 0} />
+        {missing.length === 0 ? <SubmitForm id={id} />
+          : <Link href="/tai-khoan" className="grid h-12 place-items-center rounded-lg bg-brand px-3 font-semibold text-white">Mở Tài khoản</Link>}
       </div>
     </main>
   );

@@ -73,10 +73,17 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
     await landlord.goto("/tin-cua-toi/dang-tin");
     const field = (name: string) => landlord.locator(`form [name="${name}"]`);
     await field("title").fill(TITLE);
+    await test.step("đang gõ dở mà bấm link khác thì được hỏi lại", async () => {
+      let question = "";
+      landlord.once("dialog", (dialog) => { question = dialog.message(); void dialog.dismiss(); });
+      await landlord.getByRole("link", { name: "Về Tin của tôi" }).click();
+      expect(question).toContain("chưa lưu");
+      await expect(field("title")).toHaveValue(TITLE);
+    });
     await field("roomType").selectOption("room");
     await field("areaSqm").fill("20");
     await field("maxOccupants").fill("2");
-    await field("description").fill("Phòng thoáng, có cửa sổ và gác, giờ giấc tự do, gần chợ và trạm xe buýt.");
+    await field("description").fill(`Phòng thoáng, có cửa sổ và gác, giờ giấc tự do, gần chợ và trạm xe buýt. ${"dai".repeat(40)}`);
     await field("monthlyRent").fill("3500000");
     await field("electricityUnit").selectOption("per_kwh");
     await field("electricityAmount").fill("3500");
@@ -98,7 +105,7 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
   });
 
   await test.step("chưa duyệt thì người thuê chưa thấy", async () => {
-    await renter.goto("/?khu_vuc=Phường Diên Hồng&sap_xep=moi_nhat");
+    await renter.goto("/?khu_vuc=Phường Diên Hồng");
     await expect(renter.locator('main a[href^="/phong/"]').first()).toBeVisible();
     await expect(renter.getByText(TITLE)).toHaveCount(0);
   });
@@ -127,8 +134,7 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
   await test.step("người thuê lọc theo khu vực, mở tin, thấy số điện thoại", async () => {
     await renter.goto("/");
     await renter.locator('select[name="khu_vuc"]').selectOption("Phường Diên Hồng");
-    await renter.locator('select[name="sap_xep"]').selectOption("moi_nhat");
-    await renter.waitForURL((url) => url.searchParams.get("sap_xep") === "moi_nhat" && url.searchParams.get("khu_vuc") === "Phường Diên Hồng");
+    await renter.waitForURL((url) => url.searchParams.get("khu_vuc") === "Phường Diên Hồng");
     await renter.getByRole("link", { name: TITLE }).first().click();
     await expect(renter.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
     await expect(renter.getByRole("link", { name: /^Gọi/ })).toHaveAttribute("href", `tel:+84${PHONE.slice(1)}`);
@@ -136,6 +142,18 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
     const photo = renter.locator("main button img").first();
     await expect.poll(() => photo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
     await noOverflow(renter);
+  });
+
+  await test.step("chủ trọ ẩn tin từ menu Thêm rồi hiện lại", async () => {
+    await landlord.goto("/tin-cua-toi");
+    const more = landlord.getByLabel(`Thêm việc khác với tin ${TITLE}`);
+    await more.click();
+    await noOverflow(landlord);
+    await landlord.getByRole("button", { name: `Ẩn tin ${TITLE}` }).click();
+    await expect(landlord.getByText("Đã ẩn", { exact: true })).toBeVisible();
+    await expect(landlord.getByRole("button", { name: `Xóa ${TITLE}` })).toBeHidden();
+    await landlord.getByRole("button", { name: `Hiện lại ${TITLE}` }).click();
+    await expect(landlord.getByText("Đang hiển thị", { exact: true })).toBeVisible();
   });
 
   expect(problems).toEqual([]);

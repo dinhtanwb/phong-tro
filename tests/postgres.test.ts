@@ -58,7 +58,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     expect(await db.$count(amenities, eq(amenities.code, "kitchen"))).toBe(0);
   });
 
-  test("chỉ hiện tin đang hiển thị, mặc định giá giảm dần, sắp xếp được theo giá tăng và mới nhất", async () => {
+  test("chỉ hiện tin đang hiển thị, mặc định mới nhất, sắp xếp được theo giá", async () => {
     const rows = await repository.findPublished({ filters: NO_FILTERS, limit: 1000, offset: 0 });
     const statuses = await db.select({ id: listings.id, status: listings.status, createdAt: listings.createdAt }).from(listings);
     const byId = new Map(statuses.map((s) => [s.id, s]));
@@ -70,9 +70,9 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     const idsBy = async (sort: ListingSort) =>
       (await repository.findPublished({ filters: { ...NO_FILTERS, sort }, limit: 1000, offset: 0 })).map((r) => r.id);
     const sorted = (compare: (a: (typeof rows)[number], b: (typeof rows)[number]) => number) => rows.toSorted(compare).map((r) => r.id);
-    expect(rows.map((r) => r.id)).toEqual(sorted((a, b) => b.monthlyRent - a.monthlyRent || newest(a, b)));
+    expect(rows.map((r) => r.id)).toEqual(sorted(newest));
+    expect(await idsBy("gia_giam")).toEqual(sorted((a, b) => b.monthlyRent - a.monthlyRent || newest(a, b)));
     expect(await idsBy("gia_tang")).toEqual(sorted((a, b) => a.monthlyRent - b.monthlyRent || newest(a, b)));
-    expect(await idsBy("moi_nhat")).toEqual(sorted(newest));
   });
 
   test("các trang nối lại đủ mọi tin, không trùng", async () => {

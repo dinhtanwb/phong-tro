@@ -12,6 +12,8 @@ export function Gallery({ urls }: { urls: string[] }) {
   const [current, setCurrent] = useState(0);
 
   function goTo(index: number, behavior: ScrollBehavior) {
+    // Lệnh cuộn bằng JavaScript không tự theo cài đặt giảm chuyển động của máy.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) behavior = "instant";
     strip.current?.scrollTo({ left: index * strip.current.clientWidth, behavior });
   }
   function open(index: number) {
@@ -20,16 +22,19 @@ export function Gallery({ urls }: { urls: string[] }) {
     goTo(index, "instant");
   }
 
+  // Màn hình rộng xếp một ảnh lớn cạnh hai ảnh nhỏ. Còn nữa thì bấm nút để xem, không để ảnh lẻ xuống hàng dưới.
+  const isPair = urls.length === 2;
+
   return (
-    <>
+    <div className="relative">
       <ul
         aria-label="Ảnh phòng"
-        className="mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:grid-cols-3 sm:overflow-visible"
+        className={`mt-3 flex snap-x snap-mandatory gap-2 overflow-x-auto sm:grid sm:overflow-visible ${isPair ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}
       >
         {urls.map((url, i) => (
           <li
             key={url}
-            className="aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:first:col-span-2 sm:first:row-span-2 sm:only:col-span-3"
+            className={`aspect-[4/3] w-[88%] shrink-0 snap-start overflow-hidden rounded-lg bg-line only:w-full sm:w-auto sm:only:col-span-3 sm:only:aspect-[2/1] ${isPair ? "" : "sm:first:col-span-2 sm:first:row-span-2"} ${i > 2 ? "sm:hidden" : ""}`}
           >
             <button type="button" onClick={() => open(i)} aria-label={`Phóng to ảnh ${i + 1}`} className="block size-full cursor-zoom-in focus-visible:-outline-offset-4">
               <Photo
@@ -39,6 +44,11 @@ export function Gallery({ urls }: { urls: string[] }) {
           </li>
         ))}
       </ul>
+      {urls.length > 1 && (
+        <button type="button" onClick={() => open(0)} className="absolute right-3 bottom-3 h-12 cursor-pointer rounded-lg bg-white px-4 font-semibold text-ink shadow hover:text-brand">
+          Xem cả {urls.length} ảnh
+        </button>
+      )}
 
       <dialog
         ref={dialog} aria-label="Ảnh phòng cỡ lớn"
@@ -72,6 +82,6 @@ export function Gallery({ urls }: { urls: string[] }) {
           )}
         </div>
       </dialog>
-    </>
+    </div>
   );
 }

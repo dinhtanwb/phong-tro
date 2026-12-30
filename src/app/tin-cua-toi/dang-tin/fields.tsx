@@ -5,16 +5,16 @@ import type { DraftErrorField } from "@/core/listings/draft-errors";
 import { useErrorText } from "./error-texts";
 
 type ControlProps = { id: string; name: string; className: string; "aria-describedby"?: string; "aria-invalid": boolean };
-type ShellProps = { label: string; name: DraftErrorField; hint?: ReactNode };
+type ShellProps = { label: string; name: DraftErrorField; hint?: ReactNode; optional?: boolean };
 
 /** Nhãn, ghi chú và kiểu dáng chung cho mọi loại ô trong form đăng tin. */
-export function FieldShell({ label, name, hint, children }: ShellProps & { children: (props: ControlProps) => ReactNode }) {
+export function FieldShell({ label, name, hint, optional = false, children }: ShellProps & { children: (props: ControlProps) => ReactNode }) {
   const error = useErrorText(name);
   const note = error ?? hint;
   const noteId = `${name}-ghi-chu`;
   return (
     <div className="min-w-0">
-      <label htmlFor={name} className="text-sm font-medium">{label}</label>
+      <label htmlFor={name} className="text-sm font-medium">{label}{optional && <span className="font-normal text-muted"> (không bắt buộc)</span>}</label>
       {children({
         id: name, name, "aria-describedby": note ? noteId : undefined, "aria-invalid": error !== undefined,
         className: `mt-1 min-h-12 w-full rounded-lg border bg-white px-3 text-base text-ink ${error ? "border-red-700" : "border-line"}`,
@@ -52,10 +52,11 @@ export function SelectField({ defaultValue, onChange, children, ...shell }: Shel
   );
 }
 
-export function Section({ title, children }: { title: string; children: ReactNode }) {
+/** `id` để thanh tiến độ đầu trang nhảy tới được. */
+export function Section({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
   return (
-    <section className="grid gap-5 border-t border-line pt-6">
-      <h2 className="text-lg font-bold">{title}</h2>
+    <section className="grid gap-5 border-t border-line pt-6 first-of-type:border-t-0 first-of-type:pt-0">
+      <h2 id={id} tabIndex={id ? -1 : undefined} className="text-lg font-bold">{title}</h2>
       {children}
     </section>
   );

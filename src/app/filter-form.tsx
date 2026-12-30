@@ -73,12 +73,17 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
   const isLoadingSchools = isLoadingArea || (draft.area === undefined && draft.street !== undefined && draft.street !== options.loadedStreet);
   const moreCount = draft.roomTypes.length + draft.kitchens.length + draft.amenities.length;
 
+  // Trên điện thoại chỉ hiện sẵn khu vực và giá, để thấy phòng ngay mà không phải cuộn qua cả bộ lọc.
+  const [showsAll, setShowsAll] = useState(false);
+  const extra = showsAll ? "contents" : "hidden sm:contents";
+  const hiddenCount = moreCount + draft.bedrooms.length + [draft.street, draft.school, draft.minSize ?? draft.maxSize].filter((value) => value !== undefined).length;
+
   return (
     <form
       action="/" onSubmit={(event) => event.preventDefault()} aria-label="Lọc phòng"
-      className="mt-8 rounded-lg border border-line bg-white p-4 sm:p-5"
+      className="mt-5 rounded-lg border border-line bg-white p-4 sm:mt-6 sm:p-5"
     >
-      <div className="grid gap-5 sm:grid-cols-2 sm:gap-8">
+      <div className="grid gap-5 sm:grid-cols-2 sm:gap-x-8 sm:gap-y-6 lg:grid-cols-3">
         <label className="min-w-0 text-sm font-medium">
           Khu vực
           <select
@@ -96,6 +101,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             ))}
           </select>
         </label>
+        <div className={extra}>
         <label className="min-w-0 text-sm font-medium">
           Tên đường
           <select
@@ -135,7 +141,7 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             ))}
           </select>
           <span className="mt-1 block font-normal text-muted">
-            {draft.area === undefined && draft.street === undefined && "Chọn khu vực hoặc tên đường để thấy cả THPT, THCS, tiểu học, mầm non. "}Dữ liệu trường và đường: © OpenStreetMap
+            {draft.area === undefined && draft.street === undefined && "Chọn khu vực để thấy cả trường phổ thông. "}Dữ liệu: © OpenStreetMap
           </span>
         </label>
         {draft.school && (
@@ -149,23 +155,26 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
             </select>
           </label>
         )}
-        <Checkboxes
-          inline legend="Số phòng ngủ" name="pn" selected={draft.bedrooms} onChange={(bedrooms) => update({ bedrooms })}
-          choices={BEDROOM_CHOICES.map((n) => ({ value: n, label: `${n} PN` }))}
-        />
+        </div>
         <RangeSlider
           label="Giá mỗi tháng" lowLabel="Giá thấp nhất" highLabel="Giá cao nhất" lowName="gia_tu" highName="gia_den"
           min={draft.minRent} max={draft.maxRent} onChange={(minRent, maxRent) => update({ minRent, maxRent })}
           step={500_000} scaleMax={15_000_000} minGap={1_500_000} format={formatMillion}
         />
+        <div className={extra}>
         <RangeSlider
           label="Diện tích" lowLabel="Diện tích nhỏ nhất" highLabel="Diện tích lớn nhất" lowName="dt_tu" highName="dt_den"
           min={draft.minSize} max={draft.maxSize} onChange={(minSize, maxSize) => update({ minSize, maxSize })}
           step={5} scaleMax={80} minGap={10} format={formatSize}
         />
+        <Checkboxes
+          inline legend="Số phòng ngủ" name="pn" selected={draft.bedrooms} onChange={(bedrooms) => update({ bedrooms })}
+          choices={BEDROOM_CHOICES.map((n) => ({ value: n, label: `${n} PN` }))}
+        />
+        </div>
       </div>
 
-      <details className="mt-3">
+      <details className={`mt-3 sm:block ${showsAll ? "" : "hidden"}`}>
         <summary className="w-fit cursor-pointer py-3 font-semibold text-brand">
           Thêm điều kiện{moreCount > 0 && ` (${moreCount})`}
         </summary>
@@ -186,13 +195,19 @@ export function FilterForm({ filters, options, total }: { filters: ListingFilter
       </details>
 
       <div className="mt-2 flex min-h-11 flex-wrap items-center gap-x-4 gap-y-2">
-        <p role="status" className="text-muted">{isUpdating ? "Đang cập nhật kết quả…" : `Có ${total} phòng`}</p>
-        {/* Trên điện thoại, kết quả nằm dưới form nên cần lối đi nhanh xuống. */}
-        {total > 0 && !isUpdating && (
+        <button
+          type="button" aria-expanded={showsAll} onClick={() => setShowsAll(!showsAll)}
+          className="min-h-12 cursor-pointer font-semibold text-brand underline sm:hidden"
+        >
+          {showsAll ? "Thu gọn bộ lọc" : `Thêm bộ lọc${hiddenCount > 0 ? ` (${hiddenCount})` : ""}`}
+        </button>
+        {/* Trên điện thoại, số phòng đã có ở tiêu đề kết quả ngay bên dưới, nên chỉ hiện khi bộ lọc đang mở dài. */}
+        <p role="status" className={`text-muted ${showsAll || isUpdating ? "" : "sr-only sm:not-sr-only"}`}>{isUpdating ? "Đang cập nhật…" : `Có ${total} phòng`}</p>
+        {showsAll && total > 0 && !isUpdating && (
           <Link href="#ket-qua" className="py-2 font-semibold text-brand underline sm:hidden">Xem kết quả</Link>
         )}
-        <label className="flex w-full items-center gap-3 text-sm font-medium sm:ml-auto sm:w-auto">
-          Sắp xếp
+        <label className="ml-auto flex items-center gap-3 text-sm font-medium">
+          <span className="sr-only sm:not-sr-only">Sắp xếp</span>
           <select
             name="sap_xep" value={draft.sort}
             onChange={(event) => update({ sort: SORTS.find((sort) => sort === event.target.value) })}

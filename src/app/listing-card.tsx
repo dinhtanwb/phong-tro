@@ -2,13 +2,14 @@ import Link from "next/link";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import { formatDistance, formatSize, formatVnd, formatWard, roomTypeLabels } from "./labels";
 import { SaveButton } from "./save-button";
+import { VerifiedBadge } from "./verified-badge";
 import { ViewedBadge } from "./viewed-badge";
 import { Photo } from "./photo";
 
 /** `note` hiện ngay dưới giá. `children` nằm cuối thẻ và bấm được. */
 export function ListingCard({ listing, showViewed = true, note, children }: { listing: ListingCardData; showViewed?: boolean; note?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <li className="group relative">
+    <li className="group relative min-w-0">
       <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
         {listing.coverImageUrl && (
           <Photo src={listing.coverImageUrl} alt="" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover" />
@@ -35,7 +36,7 @@ export function ListingCard({ listing, showViewed = true, note, children }: { li
       {listing.distanceKm !== null && (
         <p className="mt-1 text-sm font-medium">Cách trường {formatDistance(listing.distanceKm)} đường chim bay</p>
       )}
-      {listing.isVerified && <p className="mt-1 text-sm font-semibold text-brand">Đã xác minh</p>}
+      {listing.isVerified && <p className="mt-2"><VerifiedBadge /></p>}
       {children && <div className="relative z-10 mt-2">{children}</div>}
     </li>
   );

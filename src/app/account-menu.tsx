@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { signOutAction } from "./sign-out-action";
+import { useCloseDetails } from "./use-close-details";
 
 interface Props {
   fullName: string;
@@ -19,36 +20,15 @@ const itemStyle = "flex min-h-12 w-full cursor-pointer items-center px-4 text-le
 export function AccountMenu({ fullName, email, initial, role, links }: Props) {
   const ref = useRef<HTMLDetailsElement>(null);
   const news = links.find((link) => link.news)?.news;
-  const close = () => ref.current?.removeAttribute("open");
-
-  useEffect(() => {
-    const onPointer = (event: PointerEvent) => {
-      if (!ref.current?.contains(event.target as Node)) close();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || !ref.current?.open) return;
-      close();
-      ref.current.querySelector("summary")?.focus();
-    };
-    document.addEventListener("pointerdown", onPointer);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onPointer);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, []);
+  const { close, onBlur } = useCloseDetails(ref);
 
   return (
-    <details
-      ref={ref} className="relative shrink-0 sm:order-last"
-      // Bấm Tab ra khỏi menu thì đóng lại, để menu không che trang.
-      onBlur={({ relatedTarget }) => { if (relatedTarget && !ref.current?.contains(relatedTarget)) close(); }}
-    >
+    <details ref={ref} onBlur={onBlur} className="relative order-last shrink-0">
       <summary
         aria-label={`Tài khoản: ${fullName}, ${role}${news ? `, tin đã lưu có ${news}` : ""}`}
-        className="flex min-h-12 cursor-pointer list-none items-center gap-2 [&::-webkit-details-marker]:hidden"
+        className="flex min-h-12 min-w-12 cursor-pointer list-none justify-end items-center gap-2 [&::-webkit-details-marker]:hidden"
       >
-        <span className="rounded-full border border-brand px-2 py-0.5 text-xs font-medium text-brand">{role}</span>
+        <span className="hidden rounded-full border border-brand px-2 py-0.5 text-xs font-medium text-brand sm:inline">{role}</span>
         <span className="relative inline-flex size-9 items-center justify-center rounded-full bg-brand font-semibold text-white">
           {initial}
           {news && <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full border-2 border-white bg-red-600" />}
@@ -59,6 +39,7 @@ export function AccountMenu({ fullName, email, initial, role, links }: Props) {
         <div className="border-b border-line px-4 py-3">
           <p className="break-words font-semibold">{fullName}</p>
           <p className="break-words text-sm text-muted">{email}</p>
+          <p className="text-sm font-medium text-brand sm:hidden">{role}</p>
         </div>
         {links.map((link) => (
           <Link key={link.href} href={link.href} onClick={close} className={itemStyle}>

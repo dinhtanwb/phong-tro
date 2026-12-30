@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Tới nội dung chính
         </a>
         <p className="bg-ink px-4 py-2 text-center text-sm text-white">
-          Dữ liệu minh họa: các phòng và chủ trọ ở đây không có thật.
+          Bản demo: phòng và chủ trọ không có thật.
         </p>
         <SiteHeader
           account={<Suspense><CurrentAccount /></Suspense>}
@@ -36,7 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <OfflineNotice />
         <Suspense><SavedIds /></Suspense>
-        <div id="noi-dung" tabIndex={-1} className="outline-none">{children}</div>
+        {/* Chữ người dùng nhập có thể dài mà không có dấu cách: cho ngắt giữa chừng, để không đẩy trang tràn ngang. */}
+        <div id="noi-dung" tabIndex={-1} className="break-words outline-none">{children}</div>
       </body>
     </html>
   );

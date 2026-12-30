@@ -30,7 +30,7 @@ export function ShareButton({ title }: { title: string }) {
       <button type="button" onClick={share} className="h-11 rounded-lg border border-line bg-white px-4 font-semibold text-brand hover:border-brand">
         Chia sẻ phòng
       </button>
-      <p role="status" className="text-sm">{message}</p>
+      <p role="status" className="text-sm empty:hidden">{message}</p>
     </div>
   );
 }

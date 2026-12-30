@@ -7,7 +7,7 @@ import { formatNumber } from "../../labels";
 import { FieldShell } from "./fields";
 
 /** Rời khỏi ô thì thêm dấu chấm ngăn cách, để thấy ngay nếu gõ thừa hoặc thiếu số 0. */
-export function MoneyField({ defaultValue, ...shell }: { label: string; name: DraftErrorField; hint?: ReactNode; defaultValue: string }) {
+export function MoneyField({ defaultValue, ...shell }: { label: string; name: DraftErrorField; hint?: ReactNode; optional?: boolean; defaultValue: string }) {
   return (
     <FieldShell {...shell}>
       {(props) => (
