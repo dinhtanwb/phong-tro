@@ -31,15 +31,15 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const withoutFilters = groups.reduce(withoutGroup, filters);
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 sm:py-14">
-      <h1 className="max-w-2xl text-3xl font-bold tracking-tight text-balance sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
-      <p className="mt-3 text-muted">Phòng quanh các trường đại học, cho sinh viên và người đi làm.</p>
+    <main className="mx-auto max-w-6xl px-4 py-6 sm:py-10">
+      <h1 className="max-w-2xl text-2xl font-bold tracking-tight text-balance sm:text-4xl">Tìm phòng trọ tại TP.HCM</h1>
+      <p className="mt-2 text-muted">Phòng quanh các trường đại học, cho sinh viên và người đi làm.</p>
 
       <RememberList href={listHref(filters, page)} />
       <FilterForm filters={filters} options={options} total={total} />
 
-      <div id="ket-qua" className="mt-10 flex scroll-mt-4 flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">{total} phòng {isFiltered ? "phù hợp" : "đang hiển thị"}</h2>
+      <div id="ket-qua" className="mt-6 flex scroll-mt-4 sm:mt-8 flex-wrap items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold sm:text-xl">{total} phòng{isFiltered && " phù hợp"}</h2>
         <ViewSwitch filters={filters} />
       </div>
       {isFiltered && (
@@ -109,7 +109,7 @@ function ViewSwitch({ filters }: { filters: ListingFilters }) {
       {VIEWS.map((view) => (
         <Link
           key={view} href={listHref({ ...filters, view })} scroll={false} aria-current={view === filters.view ? "true" : undefined}
-          className="inline-flex min-h-10 items-center rounded-md px-4 font-semibold text-brand aria-[current]:bg-brand aria-[current]:text-white"
+          className="inline-flex min-h-10 items-center rounded-md px-3 font-semibold text-brand aria-[current]:bg-brand aria-[current]:text-white"
         >
           {viewLabels[view]}
         </Link>

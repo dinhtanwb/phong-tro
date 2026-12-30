@@ -5,7 +5,7 @@ export const VIEWS = ["danh_sach", "ban_do"] as const;
 export type ListingView = (typeof VIEWS)[number];
 
 /** Giá trị đầu là mặc định và không ghi lên URL. */
-export const SORTS = ["gia_giam", "gia_tang", "moi_nhat", "gan_truong"] as const;
+export const SORTS = ["moi_nhat", "gia_tang", "gia_giam", "gan_truong"] as const;
 export type ListingSort = (typeof SORTS)[number];
 const DEFAULT_SORT: ListingSort = SORTS[0];
 

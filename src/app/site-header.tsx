@@ -1,20 +1,21 @@
 import Link from "next/link";
 
 export const NAV_LINKS = [
-  { href: "/", label: "Tìm phòng" },
-  { href: "/?xem=ban_do", label: "Bản đồ" },
+  // Trên điện thoại thì ẩn cho gọn: tên trang ở bên trái cũng dẫn tới đây.
+  { href: "/", label: "Tìm phòng", wideOnly: true },
+  { href: "/?xem=ban_do", label: "Bản đồ", wideOnly: false },
 ];
 
 /** `account` và `signIn` truyền từ ngoài vào vì phần đó cần đọc phiên đăng nhập trên máy chủ. */
 export function SiteHeader({ account, signIn }: { account: React.ReactNode; signIn: React.ReactNode }) {
   return (
     <header className="border-b border-line bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-3 px-4 sm:flex-nowrap">
-        <Link href="/" className="shrink-0 py-3 font-bold text-brand sm:mr-auto">Phòng trọ TP.HCM</Link>
+      <div className="mx-auto flex max-w-6xl items-center gap-x-1 px-4 sm:gap-x-3">
+        <Link href="/" className="mr-auto inline-flex min-h-12 shrink-0 items-center font-bold text-brand">Phòng trọ TP.HCM</Link>
         {account}
-        <nav aria-label="Điều hướng chính" className="flex w-full shrink-0 gap-1 sm:w-auto">
-          {NAV_LINKS.map(({ href, label }) => (
-            <Link key={href} href={href} className="inline-flex min-h-12 items-center px-2 font-medium hover:text-brand hover:underline sm:px-3">
+        <nav aria-label="Điều hướng chính" className="flex shrink-0 gap-1">
+          {NAV_LINKS.map(({ href, label, wideOnly }) => (
+            <Link key={href} href={href} className={`min-h-12 items-center px-2 font-medium hover:text-brand hover:underline sm:inline-flex sm:px-3 ${wideOnly ? "hidden" : "inline-flex"}`}>
               {label}
             </Link>
           ))}

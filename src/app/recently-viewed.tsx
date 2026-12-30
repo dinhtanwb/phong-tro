@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
+import { CARD_ROW } from "./card-row";
 import { ListingCard } from "./listing-card";
 import { clearViewed, useViewed } from "./viewed";
 
@@ -31,7 +32,7 @@ export function RecentlyViewed() {
           Xóa lịch sử
         </button>
       </div>
-      <ul className="mt-4 grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className={CARD_ROW}>
         {items.slice(0, SHOWN).map((item) => <ListingCard key={item.id} listing={item} showViewed={false} />)}
       </ul>
     </section>

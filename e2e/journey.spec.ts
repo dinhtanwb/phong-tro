@@ -98,7 +98,7 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
   });
 
   await test.step("chưa duyệt thì người thuê chưa thấy", async () => {
-    await renter.goto("/?khu_vuc=Phường Diên Hồng&sap_xep=moi_nhat");
+    await renter.goto("/?khu_vuc=Phường Diên Hồng");
     await expect(renter.locator('main a[href^="/phong/"]').first()).toBeVisible();
     await expect(renter.getByText(TITLE)).toHaveCount(0);
   });
@@ -127,8 +127,7 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
   await test.step("người thuê lọc theo khu vực, mở tin, thấy số điện thoại", async () => {
     await renter.goto("/");
     await renter.locator('select[name="khu_vuc"]').selectOption("Phường Diên Hồng");
-    await renter.locator('select[name="sap_xep"]').selectOption("moi_nhat");
-    await renter.waitForURL((url) => url.searchParams.get("sap_xep") === "moi_nhat" && url.searchParams.get("khu_vuc") === "Phường Diên Hồng");
+    await renter.waitForURL((url) => url.searchParams.get("khu_vuc") === "Phường Diên Hồng");
     await renter.getByRole("link", { name: TITLE }).first().click();
     await expect(renter.getByRole("heading", { level: 1, name: TITLE })).toBeVisible();
     await expect(renter.getByRole("link", { name: /^Gọi/ })).toHaveAttribute("href", `tel:+84${PHONE.slice(1)}`);

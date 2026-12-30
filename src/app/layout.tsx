@@ -28,7 +28,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Tới nội dung chính
         </a>
         <p className="bg-ink px-4 py-2 text-center text-sm text-white">
-          Dữ liệu minh họa: các phòng và chủ trọ ở đây không có thật.
+          Bản demo: phòng và chủ trọ không có thật.
         </p>
         <SiteHeader
           account={<Suspense><CurrentAccount /></Suspense>}

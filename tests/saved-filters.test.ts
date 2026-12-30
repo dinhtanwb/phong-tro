@@ -6,9 +6,9 @@ const an = { id: "an" };
 const fake = () => ({ add: vi.fn<SavedFilterStore["add"]>(async () => "saved"), remove: vi.fn<SavedFilterStore["remove"]>(async () => {}) });
 
 test("đọc lại đúng bộ lọc nhiều giá trị, bỏ số trang và cách xem", () => {
-  const query = "khu_vuc=Phường Diên Hồng&pn=1&pn=2&gia_den=3000000&tien_ich=wifi&tien_ich=air_con&sap_xep=moi_nhat";
+  const query = "khu_vuc=Phường Diên Hồng&pn=1&pn=2&gia_den=3000000&tien_ich=wifi&tien_ich=air_con&sap_xep=gia_tang";
   const filters = filtersOf(`${query}&xem=ban_do&trang=4`);
-  expect(filters).toMatchObject({ area: "Phường Diên Hồng", bedrooms: [1, 2], maxRent: 3_000_000, amenities: ["wifi", "air_con"], sort: "moi_nhat" });
+  expect(filters).toMatchObject({ area: "Phường Diên Hồng", bedrooms: [1, 2], maxRent: 3_000_000, amenities: ["wifi", "air_con"], sort: "gia_tang" });
   expect(savedQueryOf(filters)).toBe(savedQueryOf(filtersOf(query)));
   expect(filtersOf(savedQueryOf(filters))).toEqual({ ...filters, view: "danh_sach" });
 });
@@ -17,7 +17,7 @@ test("làm sạch dữ liệu từ trình duyệt trước khi lưu", async () =
   const store = fake();
   expect(await saveFilter(store, an, "pn=2&la=1&__proto__=x&trang=9", "  2 PN ")).toBe("saved");
   expect(store.add).toHaveBeenCalledWith("an", { query: "pn=2", name: "2 PN" }, MAX_SAVED_FILTERS);
-  for (const [query, name] of [["", "x"], ["sap_xep=moi_nhat", "x"], ["pn=2", "  "]] as const) expect(await saveFilter(store, an, query, name)).toBe("empty");
+  for (const [query, name] of [["", "x"], ["sap_xep=gia_tang", "x"], ["pn=2", "  "]] as const) expect(await saveFilter(store, an, query, name)).toBe("empty");
   expect(store.add).toHaveBeenCalledTimes(1);
 });
 

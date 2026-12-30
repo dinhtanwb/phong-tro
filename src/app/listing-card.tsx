@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ListingCardData } from "@/core/listings/listing-card-data";
 import { formatDistance, formatSize, formatVnd, formatWard, roomTypeLabels } from "./labels";
 import { SaveButton } from "./save-button";
+import { VerifiedBadge } from "./verified-badge";
 import { ViewedBadge } from "./viewed-badge";
 import { Photo } from "./photo";
 
@@ -35,7 +36,7 @@ export function ListingCard({ listing, showViewed = true, note, children }: { li
       {listing.distanceKm !== null && (
         <p className="mt-1 text-sm font-medium">Cách trường {formatDistance(listing.distanceKm)} đường chim bay</p>
       )}
-      {listing.isVerified && <p className="mt-1 text-sm font-semibold text-brand">Đã xác minh</p>}
+      {listing.isVerified && <p className="mt-2"><VerifiedBadge /></p>}
       {children && <div className="relative z-10 mt-2">{children}</div>}
     </li>
   );
