@@ -5,6 +5,7 @@ import type { Point } from "@/core/geo";
 import { MAX_KM_FROM_WARD, setLocation } from "@/core/listings/set-location";
 import { getContainer, getOwnListings } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 /** Trả về câu báo lỗi. Lưu được thì về trang Tin của tôi. */
 export async function setLocationAction(id: string, point: Point): Promise<string> {
@@ -15,7 +16,7 @@ export async function setLocationAction(id: string, point: Point): Promise<strin
     const { places, schools } = getContainer();
     result = await setLocation({ own: getOwnListings(), places, schools }, await getCurrentUser(), String(id), place);
   } catch (error) {
-    console.error("Ghim vị trí lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Ghim vị trí", error);
     return "Chưa lưu được. Bạn thử lại sau ít phút.";
   }
   switch (result) {

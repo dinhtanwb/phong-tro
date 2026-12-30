@@ -20,6 +20,7 @@ export interface CurrentUser {
   email: string;
   emailVerified: boolean;
   phone: string | null;
+  phoneVerified: boolean;
   role: UserRole;
 }
 
@@ -53,6 +54,7 @@ export type CodePurpose = "verify_email" | "reset_password";
 
 /** Thao tác trên tài khoản đã có. `userId` luôn là người đang đăng nhập. */
 export interface AccountStore {
+  /** Số khác số cũ thì phải xác thực lại. */
   updateProfile(userId: string, profile: { fullName: string; phone: string | null }): Promise<void>;
   /** Trả về false nếu mật khẩu đang dùng không đúng. Đổi xong thì hủy mọi phiên khác, giữ lại phiên `sessionToken`. */
   changePassword(userId: string, change: { current: string; next: string; sessionToken: string }): Promise<boolean>;
@@ -76,4 +78,8 @@ export interface MemberStore {
   lock(adminId: string, id: string, reason: string): Promise<boolean>;
   /** Trả về false nếu không có người này hoặc không bị khóa. */
   unlock(adminId: string, id: string): Promise<boolean>;
+  /** Trả về false nếu số hiện tại không còn là `phone`, đã xác thực rồi, hoặc không có người này. Có ghi nhật ký. */
+  verifyPhone(adminId: string, id: string, phone: string): Promise<boolean>;
+  /** Trả về false nếu số chưa xác thực. Có ghi nhật ký. */
+  unverifyPhone(adminId: string, id: string): Promise<boolean>;
 }

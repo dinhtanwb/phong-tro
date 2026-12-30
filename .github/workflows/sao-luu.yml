@@ -1,0 +1,68 @@
+name: Sao lưu
+on:
+  schedule:
+    # 1 giờ 17 sáng ở Việt Nam. Tránh phút 0 vì lúc đó GitHub hay chạy trễ.
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: sao-luu
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      # Cơ sở dữ liệu trống, chỉ để thử khôi phục.
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_S3_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_S3_SECRET_ACCESS_KEY }}
+      AWS_ENDPOINT_URL: ${{ secrets.BACKUP_S3_ENDPOINT }}
+      AWS_DEFAULT_REGION: auto
+      # Nhiều nơi lưu theo giao thức S3 chưa hiểu mã kiểm tra kiểu mới của AWS.
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+      BUCKET: ${{ secrets.BACKUP_S3_BUCKET }}
+      BACKUP_PASSWORD: ${{ secrets.BACKUP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Kho code công khai nên log cũng công khai: che cả tên máy chủ và tên người dùng trong chuỗi kết nối.
+      - name: Kiểm tra cấu hình
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: |
+          for name in BACKUP_DATABASE_URL BACKUP_PASSWORD BUCKET AWS_ENDPOINT_URL AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::Chưa cài đặt sao lưu: thiếu $name. Xem mục Sao lưu trong README."; exit 1; fi
+          done
+          node -e 'const u = new URL(process.env.BACKUP_DATABASE_URL); for (const x of [u.hostname, u.username, u.password, decodeURIComponent(u.password)]) if (x) console.log("::add-mask::" + x)'
+      - name: Sao lưu
+        env:
+          BACKUP_DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+        run: scripts/backup.sh "$RUNNER_TEMP/moi.enc"
+      # Không dùng artifact của GitHub: kho công khai thì ai cũng tải được.
+      - name: Cất vào nơi lưu riêng
+        run: aws s3 cp --only-show-errors "$RUNNER_TEMP/moi.enc" "s3://$BUCKET/$(date -u +%F).enc"
+      # Tải lại đúng bản vừa cất, để chắc rằng bản nằm ở đó mở được. Hỏng thì dừng, không xóa bản cũ.
+      - name: Khôi phục thử
+        env:
+          RESTORE_DATABASE_URL: postgresql://postgres:test@localhost:5432/postgres
+        run: |
+          aws s3 cp --only-show-errors "s3://$BUCKET/$(date -u +%F).enc" "$RUNNER_TEMP/tai-ve.enc"
+          cmp "$RUNNER_TEMP/moi.enc" "$RUNNER_TEMP/tai-ve.enc"
+          scripts/restore.sh "$RUNNER_TEMP/tai-ve.enc"
+          npx tsx scripts/check-restore.ts
+      - name: Xóa bản cũ hơn 30 ngày
+        run: |
+          for days in $(seq 31 45); do
+            aws s3 rm --only-show-errors "s3://$BUCKET/$(date -u -d "$days days ago" +%F).enc"
+          done

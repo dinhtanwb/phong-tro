@@ -5,6 +5,7 @@ import { cleanDraft } from "@/core/listings/draft";
 import { editListing } from "@/core/listings/edit-listing";
 import { getContainer, getOwnListings, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 import type { DraftState, SaveRequest } from "../../dang-tin/actions";
 
 /** Lưu được thì về trang Tin của tôi. */
@@ -17,7 +18,7 @@ export async function editListingAction(id: string, _: DraftState, { values }: S
       { own: getOwnListings(), places, removeImages }, await getCurrentUser(), String(id), cleanDraft({ ...values }), { wards: wards.wardNames(), amenities },
     );
   } catch (error) {
-    console.error("Sửa tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Sửa tin", error);
     return { outcome: "failed" };
   }
   switch (result) {

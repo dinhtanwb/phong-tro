@@ -60,6 +60,12 @@ export default async function OverviewPage() {
           <Link href="/nhat-ky" className={linkStyle}>Xem toàn bộ nhật ký</Link>
         </>
       )}
+
+      <h2 className="mt-8 text-lg font-bold">Hệ thống</h2>
+      <div className="grid justify-items-start">
+        <Link href="/tinh-trang" className={linkStyle}>Kiểm tra tình trạng hệ thống</Link>
+        <Link href="/loi-he-thong" className={linkStyle}>Xem lỗi hệ thống</Link>
+      </div>
     </main>
   );
 }

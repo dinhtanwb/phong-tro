@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache";
 import { getAccountStore } from "@/server/container";
+import { reportError } from "@/server/report-error";
 import { readText } from "../read-text";
 
 export type VerifyState = "idle" | "verified" | "invalid" | "failed";
@@ -11,7 +12,7 @@ export async function verifyEmailAction(_: VerifyState, form: FormData): Promise
   try {
     if (!(await getAccountStore().verifyEmail(readText(form, "ma")))) return "invalid";
   } catch (error) {
-    console.error("Xác nhận email lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Xác nhận email", error);
     return "failed";
   }
   refresh();

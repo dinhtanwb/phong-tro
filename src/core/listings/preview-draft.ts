@@ -9,7 +9,7 @@ import { draftToListing } from "./submit-draft";
 /** Dữ liệu để hiện bản nháp y như trang chi tiết thật. null nếu bản nháp chưa đủ thông tin. */
 export function previewDraft(
   { images, places, wards, amenities }: { images: ImageUrls; places: AddressLocator; wards: readonly string[]; amenities: readonly { code: string; name: string }[] },
-  owner: Pick<CurrentUser, "fullName" | "phone">,
+  owner: Pick<CurrentUser, "fullName" | "phone" | "phoneVerified">,
   id: string,
   values: DraftValues,
   now = new Date(),
@@ -26,6 +26,6 @@ export function previewDraft(
     updatedAt: now,
     imageUrls: imageKeys.map((key) => images.toPublicUrl(key)),
     amenities: amenities.filter(({ code }) => amenityCodes.includes(code)).map(({ name }) => name).toSorted((a, b) => a.localeCompare(b, "vi")),
-    contact: toContact({ landlordName: owner.fullName, landlordPhone: owner.phone, isSample: false }),
+    contact: toContact({ landlordName: owner.fullName, landlordPhone: owner.phone, landlordPhoneVerified: owner.phoneVerified, isSample: false }),
   };
 }

@@ -100,6 +100,7 @@ export type ListingDetail = Omit<ListingSummary, "coverImageKey" | "distanceKm">
   isSample: boolean;
   landlordName: string;
   landlordPhone: string | null;
+  landlordPhoneVerified: boolean;
   /** Khóa ảnh theo thứ tự hiển thị. */
   imageKeys: string[];
   /** Tên tiện ích để hiển thị. */

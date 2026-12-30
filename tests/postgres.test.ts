@@ -22,14 +22,17 @@ import { createSavedFilterStore } from "@/infrastructure/postgres/saved-filter-s
 import { createViewCounter } from "@/infrastructure/postgres/view-counter";
 import { createRateLimiter } from "@/infrastructure/postgres/rate-limiter";
 import { createDatabase } from "@/infrastructure/postgres/client";
+import { checkMigrations, pingDatabase } from "@/infrastructure/postgres/database-health";
+import { createErrorLog } from "@/infrastructure/postgres/error-log";
 import { createFavoriteStore } from "@/infrastructure/postgres/favorite-store";
 import { createListingDraftStore } from "@/infrastructure/postgres/listing-draft-store";
 import { createPostgresListingRepository } from "@/infrastructure/postgres/listing-repository";
 import { createMemberStore } from "@/infrastructure/postgres/member-store";
 import { createOwnListingStore } from "@/infrastructure/postgres/own-listing-store";
+import { checkRestoredCopy } from "@/infrastructure/postgres/restored-copy";
 import { clearSampleData, seedSampleData } from "@/infrastructure/postgres/sample-data";
 import { SAMPLE_COUNT } from "@/infrastructure/postgres/sample-listings";
-import { accounts, adminActions, amenities, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
+import { accounts, adminActions, amenities, errorGroups, listingAmenities, listingImages, listings, profiles, rateLimits, reports, sessions, verifications } from "@/infrastructure/postgres/schema";
 
 // Chỉ trỏ vào cơ sở dữ liệu dùng riêng cho test.
 const url = process.env.TEST_DATABASE_URL;
@@ -251,7 +254,7 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
     test("đăng nhập đúng thì mở phiên và đọc được người dùng", async () => {
       const session = await gateway.open("chu-tro@example.com", input.password);
       expect(session!.expiresAt.getTime()).toBeGreaterThan(Date.now());
-      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", emailVerified: false, phone: null, role: "landlord" });
+      expect(await gateway.findUser(session!.token)).toEqual({ id: expect.any(String), fullName: "Nguyễn Văn An", email: "chu-tro@example.com", emailVerified: false, phone: null, phoneVerified: false, role: "landlord" });
     });
 
     test.each([
@@ -308,6 +311,31 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       await store.updateProfile(an.id, { fullName: "Tên Mới", phone: "0901234567" });
       expect(await gateway.findUser(an.token)).toMatchObject({ fullName: "Tên Mới", phone: "0901234567", role: "landlord" });
       expect(await gateway.findUser(binh.token)).toMatchObject({ fullName: "binh", phone: null });
+    });
+
+    test("xác thực số điện thoại: chỉ đúng số admin đã thấy, đổi số thì mất, có ghi nhật ký", async () => {
+      const [an, binh] = await twoPeople("xac-thuc-so");
+      const members = createMemberStore(db);
+      const isVerified = async (token: string) => (await gateway.findUser(token))!.phoneVerified;
+      const phone = "0901234567";
+      for (const { id } of [an, binh]) await store.updateProfile(id, { fullName: "Tên", phone });
+      expect(await members.verifyPhone(an.id, an.id, "0901234568")).toBe(false);
+      expect(await members.verifyPhone(an.id, "sai-dinh-dang", phone)).toBe(false);
+      expect((await Promise.all([1, 2].map(() => members.verifyPhone(an.id, an.id, phone)))).toSorted()).toEqual([false, true]);
+      expect([await isVerified(an.token), await isVerified(binh.token)]).toEqual([true, false]);
+
+      await store.updateProfile(an.id, { fullName: "Tên khác", phone });
+      expect(await isVerified(an.token)).toBe(true);
+      await store.updateProfile(an.id, { fullName: "Tên khác", phone: "0901234569" });
+      expect(await isVerified(an.token)).toBe(false);
+      await store.updateProfile(an.id, { fullName: "Tên khác", phone });
+      expect(await isVerified(an.token)).toBe(false);
+
+      expect(await members.verifyPhone(an.id, an.id, phone)).toBe(true);
+      expect([await members.unverifyPhone(an.id, an.id), await members.unverifyPhone(an.id, an.id)]).toEqual([true, false]);
+      const log = await db.select({ action: adminActions.action }).from(adminActions).where(eq(adminActions.memberId, an.id));
+      expect(log.map(({ action }) => action).toSorted()).toEqual(["unverify_phone", "verify_phone", "verify_phone"]);
+      await db.delete(adminActions).where(eq(adminActions.memberId, an.id));
     });
 
     test("đổi mật khẩu hủy các phiên khác của mình, không đụng người khác", async () => {
@@ -443,7 +471,11 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       expect(await drafts.submit(an, id, () => null)).toBeNull();
       expect(await drafts.find(an, id)).not.toBeNull();
 
+      expect(await drafts.hasSame(an, listing)).toBe(false);
       const results = await Promise.all([drafts.submit(an, id, () => listing), drafts.submit(an, id, () => listing)]);
+      expect(await drafts.hasSame(an, { ...listing, title: "PHÒNG chờ duyệt" })).toBe(true);
+      expect(await drafts.hasSame(an, { ...listing, houseNumber: "12/6" })).toBe(false);
+      expect(await drafts.hasSame(binh, listing)).toBe(false);
       const [listingId] = results.filter((result) => result !== null);
       expect(results.filter((result) => result === null)).toHaveLength(1);
       expect(await drafts.find(an, id)).toBeNull();
@@ -1061,6 +1093,38 @@ describe.skipIf(!url)("trên PostgreSQL thường", () => {
       const [sample] = await db.select().from(listings).where(eq(listings.isSample, true)).limit(1);
       for (const id of [sample!.id, "sai-dinh-dang"]) expect(await reviews.findOwnerContact(id)).toBeNull();
     });
+  });
+
+  test("tình trạng: báo khi cơ sở dữ liệu thiếu migration mà code cần", async () => {
+    await pingDatabase(db);
+    await checkMigrations(db);
+    await expect(checkMigrations(db, [{ when: 1, tag: "0000_cu" }, { when: 9e15, tag: "9999_moi" }])).rejects.toThrow("Thiếu 1 migration, từ 9999");
+  });
+
+  test("kiểm tra bản khôi phục: đọc được tin thì đạt, trống thì báo rõ bảng nào", async () => {
+    // Hủy giao dịch ở cuối để không ảnh hưởng các test khác.
+    await expect(db.transaction(async (tx) => {
+      const copy = tx as unknown as typeof db;
+      const [person] = await tx.select({ id: profiles.id }).from(profiles).limit(1);
+      await tx.insert(accounts).values({ userId: person!.id, accountId: person!.id, providerId: "credential" });
+      expect((await checkRestoredCopy(copy, createSchoolDirectory())).listings).toBeGreaterThan(0);
+      await tx.delete(accounts);
+      await checkRestoredCopy(copy, createSchoolDirectory());
+    })).rejects.toThrow("bảng: accounts");
+  });
+
+  test("lỗi hệ thống: gom lỗi giống nhau kể cả khi xảy ra cùng lúc, tự dọn lỗi cũ", async () => {
+    const log = createErrorLog(db);
+    const report = { source: "server" as const, task: "Gửi duyệt", message: "Error: hỏng" };
+    await log.add("cu", report);
+    await db.update(errorGroups).set({ lastAt: sql`now() - interval '31 days'` });
+    await Promise.all([1, 2, 3].map(() => log.add("a", report)));
+    await log.add("b", { ...report, source: "browser" });
+    const { items, total } = await log.list(1);
+    expect([items.map(({ key }) => key), total]).toEqual([["b"], 2]);
+    expect((await log.list(9)).items[1]).toMatchObject({ key: "a", total: 3, ...report });
+    expect([await log.remove("a"), await log.remove("a")]).toEqual([true, false]);
+    await db.delete(errorGroups);
   });
 
   describe("giới hạn số lần thử", () => {

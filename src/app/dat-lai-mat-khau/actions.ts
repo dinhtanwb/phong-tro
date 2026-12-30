@@ -2,6 +2,7 @@
 
 import { resetPassword, type ResetPasswordResult } from "@/core/accounts/reset-password";
 import { getAccountStore, getRateLimiter } from "@/server/container";
+import { reportError } from "@/server/report-error";
 import { readText } from "../read-text";
 
 export interface ResetState {
@@ -15,7 +16,7 @@ export async function resetPasswordAction(previous: ResetState, form: FormData):
     const deps = { store: getAccountStore(), limiter: getRateLimiter() };
     return { attempt, result: await resetPassword(deps, { code: readText(form, "ma"), password: readText(form, "mat_khau_moi") }) };
   } catch (error) {
-    console.error("Đặt lại mật khẩu lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đặt lại mật khẩu", error);
     return { attempt, result: { status: "failed" } };
   }
 }

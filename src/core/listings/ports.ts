@@ -192,6 +192,8 @@ export interface ListingDraftStore {
   /** Nháp sửa gần nhất trước. */
   list(ownerId: string): Promise<{ id: string; title: string; updatedAt: Date }[]>;
   remove(ownerId: string, id: string): Promise<void>;
+  /** Chủ trọ đã có tin cùng địa chỉ, tiêu đề và mô tả, đang chờ duyệt, đang hiển thị, hoặc bị ẩn vì vi phạm. Không phân biệt chữ hoa. */
+  hasSame(ownerId: string, listing: Pick<NewListing, "title" | "description" | "houseNumber" | "street" | "ward">): Promise<boolean>;
   /**
    * Chuyển nháp thành tin chờ duyệt và xóa nháp, trong cùng một giao dịch, nên bấm gửi hai lần vẫn chỉ có một tin.
    * `toListing` nhận nội dung nháp mới nhất. Trả về id tin, hoặc null nếu không có nháp hay `toListing` trả về null.

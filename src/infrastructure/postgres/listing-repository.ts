@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, gte, inArray, lte, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, isNotNull, lte, ne, sql, type SQL } from "drizzle-orm";
 import type { Point } from "../../core/geo";
 import type { ListingFilters, ListingSort } from "../../core/listings/listing-filters";
 import type { ListingRepository, SchoolDirectory } from "../../core/listings/ports";
@@ -58,6 +58,7 @@ export async function findDetail(db: Pick<Database, "select">, id: string, condi
         isSample: listings.isSample,
         landlordName: profiles.fullName,
         landlordPhone: profiles.phone,
+        landlordPhoneVerified: isNotNull(profiles.phoneVerifiedAt).mapWith(Boolean),
       })
       .from(listings)
       .innerJoin(profiles, eq(profiles.id, listings.ownerId))

@@ -14,7 +14,7 @@ const detail: ListingDetail = {
   id: "tin", title: "Căn hộ mini gần trường", description: "Phòng thoáng, có cửa sổ, gần chợ và trạm xe buýt.", houseRules: "Giữ yên lặng",
   roomType: "mini_apartment", monthlyRent: 3_500_000, deposit: 0, areaSqm: 20, bedrooms: 2, maxOccupants: 3, houseNumber: "12/5",
   street: "Lý Thường Kiệt", ward: "Phường A", legacyArea: "Quận 10", latitude: 10.77, longitude: 106.65, isVerified: false, isSample: false,
-  createdAt: new Date(0), updatedAt: new Date(0), landlordName: "An", landlordPhone: actor.phone,
+  createdAt: new Date(0), updatedAt: new Date(0), landlordName: "An", landlordPhone: actor.phone, landlordPhoneVerified: false,
   fees: [{ type: "electricity", unit: "per_kwh", amount: 3500 }, { type: "water", unit: "per_m3", amount: 0 }],
   imageKeys: [first, second, third, fourth], amenities: ["Wifi", "Bếp riêng"],
 };

@@ -9,11 +9,10 @@ import { sendVerification } from "@/core/accounts/verify-email";
 import { getAccountStore, getMailer, getRateLimiter, removeImages } from "@/server/container";
 import { verifyEmailLink } from "@/server/links";
 import { endSession, getCurrentUser, getSessionToken } from "@/server/session";
+import { reportError } from "@/server/report-error";
 import { readText } from "../read-text";
 
 const SIGN_IN = "/dang-nhap?tiep=/tai-khoan";
-
-const logError = (task: string, error: unknown) => console.error(`${task} lỗi:`, error instanceof Error ? error.message : "không rõ");
 
 export interface ProfileState {
   attempt: number;
@@ -29,7 +28,7 @@ export async function updateProfileAction(previous: ProfileState, form: FormData
   try {
     result = await updateProfile(getAccountStore(), await getCurrentUser(), values);
   } catch (error) {
-    logError("Sửa hồ sơ", error);
+    reportError("Sửa hồ sơ", error);
     return { ...state, outcome: "failed" };
   }
   if (result.status === "signed_out") redirect(SIGN_IN);
@@ -55,7 +54,7 @@ export async function changePasswordAction(previous: PasswordState, form: FormDa
       sessionToken: await getSessionToken(),
     });
   } catch (error) {
-    logError("Đổi mật khẩu", error);
+    reportError("Đổi mật khẩu", error);
     return { ...state, outcome: "failed" };
   }
   if (result.status === "signed_out") redirect(SIGN_IN);
@@ -68,7 +67,7 @@ export async function sendVerificationAction(): Promise<string> {
   try {
     result = await sendVerification({ store: getAccountStore(), mailer: getMailer(), limiter: getRateLimiter() }, await getCurrentUser(), verifyEmailLink());
   } catch (error) {
-    logError("Gửi thư xác nhận", error);
+    reportError("Gửi thư xác nhận", error);
     return "Chưa gửi được thư. Bạn thử lại sau ít phút.";
   }
   if (result.status === "signed_out") redirect(SIGN_IN);
@@ -88,7 +87,7 @@ export async function deleteAccountAction(previous: DeleteState, form: FormData)
   try {
     result = await deleteAccount({ store: getAccountStore(), limiter: getRateLimiter(), removeImages }, await getCurrentUser(), readText(form, "mat_khau_xoa"));
   } catch (error) {
-    logError("Xóa tài khoản", error);
+    reportError("Xóa tài khoản", error);
     return { ...state, failed: true };
   }
   if (result.status === "signed_out") redirect(SIGN_IN);

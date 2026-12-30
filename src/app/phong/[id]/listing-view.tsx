@@ -43,6 +43,7 @@ export function ListingView({ listing, isPreview = false }: { listing: ListingDe
       {(!isPreview || listing.isVerified) && <VerifiedNote isVerified={listing.isVerified} isSample={listing.contact.status === "sample"} />}
 
       <ContactButtons contact={listing.contact} />
+      {listing.contact.status === "available" && listing.contact.isPhoneVerified && <p className="mt-2 text-sm text-muted">Người quản trị đã xác thực đây đúng là số của chủ trọ.</p>}
       {!isPreview && (
         <div className="mt-3 flex flex-wrap items-start gap-3">
           <SaveButton id={listing.id} title={listing.title} />

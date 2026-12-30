@@ -9,6 +9,7 @@ import { getMailer, getReviews } from "@/server/container";
 import { listingLinks } from "@/server/links";
 import { sendLater } from "@/server/send-later";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 import { readText } from "../../read-text";
 
 const NOT_WAITING = "Tin này đã được xử lý, hoặc chủ trọ vừa sửa. Bạn tải lại trang để xem bản mới nhất.";
@@ -22,7 +23,7 @@ export async function approveListingAction(id: string, seen: number): Promise<st
   try {
     result = await approveListing(getReviews(), await getCurrentUser(), String(id), new Date(Number(seen)));
   } catch (error) {
-    console.error("Duyệt tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Duyệt tin", error);
     return "Chưa duyệt được. Bạn thử lại sau ít phút.";
   }
   switch (result) {
@@ -46,7 +47,7 @@ export async function rejectListingAction(id: string, seen: number, previous: Re
   try {
     result = await rejectListing(getReviews(), await getCurrentUser(), String(id), new Date(Number(seen)), reason);
   } catch (error) {
-    console.error("Từ chối tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Từ chối tin", error);
     return { ...state, error: "Chưa từ chối được. Bạn thử lại sau ít phút." };
   }
   switch (result) {

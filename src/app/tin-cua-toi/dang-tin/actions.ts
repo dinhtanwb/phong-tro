@@ -7,6 +7,7 @@ import { draftErrors } from "@/core/listings/draft-errors";
 import { saveDraft } from "@/core/listings/save-draft";
 import { getContainer, getDrafts, removeImages } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 export interface DraftState {
   outcome?: "saved" | "not_found" | "too_many" | "failed" | "not_ready" | "incomplete";
@@ -25,7 +26,7 @@ export async function saveDraftAction(id: string | null, _: DraftState, { values
     // Dữ liệu từ trình duyệt có thể bị sửa, nên làm sạch lại trên máy chủ.
     result = await saveDraft({ drafts: getDrafts(), removeImages }, await getCurrentUser(), typeof id === "string" ? id : null, cleaned);
   } catch (error) {
-    console.error("Lưu nháp lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Lưu nháp", error);
     return { outcome: "failed" };
   }
   if (result.status === "sign_in") redirect("/dang-nhap?tiep=/tin-cua-toi");

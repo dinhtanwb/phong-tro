@@ -8,6 +8,7 @@ export type Member = {
   email: string | null;
   emailVerified: boolean;
   phone: string | null;
+  phoneVerified: boolean;
   role: UserRole;
   createdAt: Date;
   /** Số tin ở mọi trạng thái. */

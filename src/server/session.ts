@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import type { CurrentUser, Session } from "@/core/accounts/ports";
 import { getAccounts } from "./container";
+import { reportError } from "./report-error";
 
 const COOKIE = "phien";
 
@@ -34,6 +35,6 @@ export async function endSession() {
   try {
     await getAccounts().close(token);
   } catch (error) {
-    console.error("Chưa hủy được phiên trong cơ sở dữ liệu:", error instanceof Error ? error.message : "không rõ");
+    reportError("Hủy phiên đăng nhập", error);
   }
 }

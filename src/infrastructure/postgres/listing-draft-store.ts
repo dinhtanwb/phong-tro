@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, inArray, sql, type SQLWrapper } from "drizzle-orm";
 import { cleanDraft } from "../../core/listings/draft";
 import type { ListingDraftStore } from "../../core/listings/ports";
 import type { Database } from "./client";
@@ -35,6 +35,14 @@ export function createListingDraftStore(db: Database): ListingDraftStore {
 
     async remove(ownerId, id) {
       if (isUuid(id)) await db.delete(listingDrafts).where(owned(ownerId, id));
+    },
+
+    async hasSame(ownerId, { title, description, houseNumber, street, ward }) {
+      const same = (column: SQLWrapper, value: string) => sql`lower(${column}) = lower(${value})`;
+      return (await db.$count(listings, and(
+        eq(listings.ownerId, ownerId), inArray(listings.status, ["pending", "published", "blocked"]), eq(listings.ward, ward),
+        same(listings.street, street), same(listings.houseNumber, houseNumber), same(listings.title, title), same(listings.description, description),
+      ))) > 0;
     },
 
     async submit(ownerId, id, toListing) {

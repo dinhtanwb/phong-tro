@@ -82,6 +82,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Tin được duyệt xong, chủ trọ chỉnh ghim được, hoặc tự ghim nếu bản đồ không có tên đường đó. Đổi địa chỉ thì ghim được đặt lại. Ghim phải gần phường đã khai, và không làm tin phải duyệt lại.
   - Thiếu trường bắt buộc thì báo lỗi ngay tại trường đó.
   - Tin mới ở trạng thái "Chờ duyệt".
+  - Chống spam: mỗi chủ trọ gửi tối đa 10 tin mỗi ngày. Tin trùng địa chỉ, tiêu đề và mô tả với tin đang có của chính mình thì không gửi được.
   - Trang "Quy định đăng tin" ai cũng xem được, có link ở form đăng tin, trang xem trước, tin bị từ chối hoặc bị ẩn, và form báo cáo.
 - **4.2** Sửa, ẩn, đánh dấu "Đã cho thuê".
   - Chủ trọ chỉ sửa được tin của mình.
@@ -106,11 +107,12 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
 - **5.5** Danh sách người dùng: tìm theo tên, email hoặc số điện thoại, lọc theo vai trò.
   - Khóa tài khoản vi phạm phải ghi lý do. Người bị khóa bị đăng xuất khỏi mọi thiết bị, đăng nhập lại thì thấy lý do, và tin của họ không hiện với người thuê. Không khóa được admin.
   - Mở khóa thì đăng nhập lại được, tin về như trước khi khóa.
+  - Xác thực số điện thoại chủ trọ: chủ trọ nhắn mã ở trang Tài khoản từ chính số của mình tới số của admin, admin so khớp rồi xác nhận. Không bắt buộc. Xác thực rồi thì trang chi tiết ghi rõ, đổi số thì phải xác thực lại.
 - **5.6** Thống kê 12 tuần gần nhất: tin gửi, lần duyệt, từ chối, ẩn tin, báo cáo. Tuần tính từ thứ hai theo giờ Việt Nam.
 
 ## 5. Dữ liệu chính
 
-- **profiles:** id, họ tên, số điện thoại, vai trò, ngày và lý do bị khóa
+- **profiles:** id, họ tên, số điện thoại, ngày xác thực số, vai trò, ngày và lý do bị khóa
 - **listings:** id, chủ trọ, tiêu đề, mô tả, loại phòng, giá, tiền cọc, diện tích, số phòng ngủ, số người tối đa, số nhà và đường, phường hiện hành, khu vực cũ, vĩ độ, kinh độ, trạng thái, lý do admin ẩn và trạng thái trước đó, đã xác minh, là dữ liệu mẫu, ngày tạo, ngày cập nhật
 - **listing_fees:** tin, loại phí, đơn giá, cách tính (theo kWh, m³, người, xe, tháng)
 - **listing_images:** tin, khóa ảnh (không lưu URL), thứ tự

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { unstable_rethrow } from "next/navigation";
 import { countChanges } from "@/core/listings/saved-changes";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 import { AccountMenu } from "./account-menu";
 import { userRoleLabels } from "./labels";
 import { loadSaved } from "./load-saved";
@@ -15,7 +16,7 @@ async function findUser() {
   } catch (error) {
     // Next.js báo "trang này phải dựng lúc có yêu cầu" bằng cách ném lỗi, không được nuốt mất.
     unstable_rethrow(error);
-    console.error("Không đọc được phiên đăng nhập:", error instanceof Error ? error.message : "không rõ");
+    reportError("Đọc phiên đăng nhập", error);
     return null;
   }
 }

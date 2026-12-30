@@ -4,7 +4,7 @@ import type { ListingRepository } from "@/core/listings/ports";
 import type { ListingDetail } from "@/core/listings/types";
 
 const detail = (id: string) => ({
-  id, monthlyRent: 3_000_000, deposit: 1_000_000, imageKeys: ["anh"], landlordName: "An", landlordPhone: null, isSample: false,
+  id, monthlyRent: 3_000_000, deposit: 1_000_000, imageKeys: ["anh"], landlordName: "An", landlordPhone: null, landlordPhoneVerified: false, isSample: false,
   fees: [{ type: "electricity", unit: "per_kwh", amount: 4000 }, { type: "water", unit: "per_person", amount: 100_000 }, { type: "parking", unit: "per_vehicle", amount: 50_000 }],
 }) as unknown as ListingDetail;
 const deps = {

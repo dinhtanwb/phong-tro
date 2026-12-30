@@ -3,6 +3,7 @@
 import { reportListing, type ReportResult } from "@/core/listings/reports";
 import { getRateLimiter, getReports } from "@/server/container";
 import { getCurrentUser } from "@/server/session";
+import { reportError } from "@/server/report-error";
 
 export async function reportListingAction(id: string, input: { reason: string; details: string }): Promise<ReportResult | "failed"> {
   try {
@@ -11,7 +12,7 @@ export async function reportListingAction(id: string, input: { reason: string; d
       reason: String(input?.reason), details: String(input?.details ?? ""),
     });
   } catch (error) {
-    console.error("Báo cáo tin lỗi:", error instanceof Error ? error.message : "không rõ");
+    reportError("Báo cáo tin", error);
     return "failed";
   }
 }

@@ -11,7 +11,7 @@ const originals = [newImageKey(landlord.id, "image/jpeg"), newImageKey(landlord.
 const detail: ListingDetail = {
   id: "tin", title: "Phòng tầng 2", description: "Mô tả", houseRules: "", roomType: "room", monthlyRent: 3_000_000, deposit: 0, areaSqm: 20, bedrooms: 1, maxOccupants: 2,
   houseNumber: "", street: "Lý Thường Kiệt", ward: "Phường A", legacyArea: "", latitude: null, longitude: null, isVerified: true, isSample: false,
-  createdAt: new Date(0), updatedAt: new Date(0), landlordName: "An", landlordPhone: null, fees: [], imageKeys: originals, amenities: ["Wifi"],
+  createdAt: new Date(0), updatedAt: new Date(0), landlordName: "An", landlordPhone: null, landlordPhoneVerified: false, fees: [], imageKeys: originals, amenities: ["Wifi"],
 };
 const setup = ({ owned = true, count = 0 } = {}) => ({
   own: { find: vi.fn<OwnListingStore["find"]>(async () => (owned ? { status: "rented", rejectionReason: null, blockedReason: null, detail } : null)) },
