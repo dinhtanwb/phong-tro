@@ -5,6 +5,7 @@ import type * as Leaflet from "leaflet";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import type { Point } from "@/core/geo";
 import { TILES } from "../../../map/tiles";
+import { ZOOM_TEXT } from "../../../map/zoom-text";
 
 /** Chợ Bến Thành, dùng khi chưa chọn phường. */
 const DEFAULT_CENTER: Point = { latitude: 10.7725, longitude: 106.698 };
@@ -25,7 +26,8 @@ export function MapPicker({ point, center, onPick }: { point: Point | null; cent
       .then((L) => {
         if (cancelled || !container.current) return;
         const { start, zoom } = getStart();
-        map = L.map(container.current, { scrollWheelZoom: false }).setView([start.latitude, start.longitude], zoom);
+        map = L.map(container.current, { zoomControl: false, scrollWheelZoom: false }).setView([start.latitude, start.longitude], zoom);
+        L.control.zoom(ZOOM_TEXT).addTo(map);
         L.tileLayer(TILES.url, { attribution: TILES.attribution, maxZoom: TILES.maxZoom }).addTo(map);
         map.on("click", (event) => pick(event.latlng));
         setLoaded({ L, map });

@@ -11,6 +11,7 @@ import { getContainer } from "@/server/container";
 import { CARD_GRID } from "../card-row";
 import { EmptyState, primaryButton } from "../empty-state";
 import { FilterForm } from "../filter-form";
+import { HomeFooter } from "../home-footer";
 import { Icon, type IconName } from "../icons";
 import { formatMillion, formatSize, roomTypeLabels } from "../labels";
 import { RememberList } from "../last-list";
@@ -107,6 +108,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         )}
         <RecentlyViewed />
       </main>
+      <HomeFooter />
     </>
   );
 }
