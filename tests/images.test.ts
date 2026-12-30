@@ -52,7 +52,7 @@ test("bản nháp chỉ giữ khóa ảnh đúng mẫu", () => {
 test("ảnh mẫu luôn lấy từ trang web, ảnh tải lên lấy từ nơi lưu ảnh", () => {
   const key = newImageKey(an, "image/jpeg");
   expect(createImageUrls("https://anh.vi-du.vn/").toPublicUrl(key)).toBe(`https://anh.vi-du.vn/${key}`);
-  expect(createImageUrls("https://anh.vi-du.vn").toPublicUrl("samples/room-1.svg")).toBe("/samples/room-1.svg");
+  expect(createImageUrls("https://anh.vi-du.vn").toPublicUrl("samples/room-1.jpg")).toBe("/samples/room-1.jpg");
   expect(createImageUrls("").toPublicUrl(key)).toBe(`/anh/${key}`);
 });
 
