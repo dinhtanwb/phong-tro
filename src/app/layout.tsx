@@ -31,7 +31,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <a href="#noi-dung" className="sr-only focus:not-sr-only focus:block focus:bg-white focus:px-4 focus:py-3 focus:text-center focus:font-semibold focus:text-brand focus:-outline-offset-4">
           Tới nội dung chính
         </a>
-        <p className="bg-ink px-4 py-2 text-center text-sm text-white">
+        {/* Chữ nhỏ trên điện thoại để luôn vừa một dòng: font tạm rộng hơn mà rớt dòng thì cả trang bị xê dịch khi font thật về. */}
+        <p className="bg-ink px-4 py-2 text-center text-xs text-white sm:text-sm">
           Bản demo: phòng và chủ trọ không có thật.
         </p>
         <SiteHeader

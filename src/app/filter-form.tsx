@@ -150,7 +150,10 @@ export function FilterForm({ filters, options, total, categories, heading, viewL
             </select>
           </label>
         )}
-        <p>{draft.area === undefined && draft.street === undefined && "Chọn khu vực để thấy cả trường phổ thông. "}Dữ liệu trường: © OpenStreetMap</p>
+        <p className="text-xs sm:text-sm">
+          {draft.area === undefined && draft.street === undefined && <span className="block sm:inline">Chọn khu vực để thấy cả trường phổ thông. </span>}
+          <span className="block sm:inline">Dữ liệu trường: © OpenStreetMap</span>
+        </p>
       </div>
 
       {categories}
