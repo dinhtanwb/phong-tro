@@ -63,7 +63,7 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/tin-c
         {drafts.map(({ id, title, updatedAt }) => {
           const name = title || "Chưa đặt tiêu đề";
           return (
-            <li key={id} className="flex items-center gap-2 rounded-lg border border-line bg-white pl-4 pr-1">
+            <li key={id} className="flex min-w-0 items-center gap-2 rounded-lg border border-line bg-white pl-4 pr-1">
               <Link href={`/tin-cua-toi/dang-tin/${id}`} className="min-w-0 flex-1 py-3 hover:text-brand">
                 <span className="block break-words font-semibold">{name}</span>
                 <span className="block text-sm text-muted">Sửa lần cuối {formatDate(updatedAt)}, bấm để viết tiếp</span>

@@ -9,7 +9,7 @@ import { Photo } from "./photo";
 /** `note` hiện ngay dưới giá. `children` nằm cuối thẻ và bấm được. */
 export function ListingCard({ listing, showViewed = true, note, children }: { listing: ListingCardData; showViewed?: boolean; note?: React.ReactNode; children?: React.ReactNode }) {
   return (
-    <li className="group relative">
+    <li className="group relative min-w-0">
       <div className="aspect-[4/3] overflow-hidden rounded-lg bg-line">
         {listing.coverImageUrl && (
           <Photo src={listing.coverImageUrl} alt="" sizes="(min-width: 1024px) 360px, (min-width: 640px) 50vw, 100vw" className="size-full object-cover" />

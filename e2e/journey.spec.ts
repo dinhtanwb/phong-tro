@@ -83,7 +83,7 @@ test("chủ trọ đăng tin, admin duyệt, người thuê tìm thấy và gọ
     await field("roomType").selectOption("room");
     await field("areaSqm").fill("20");
     await field("maxOccupants").fill("2");
-    await field("description").fill("Phòng thoáng, có cửa sổ và gác, giờ giấc tự do, gần chợ và trạm xe buýt.");
+    await field("description").fill(`Phòng thoáng, có cửa sổ và gác, giờ giấc tự do, gần chợ và trạm xe buýt. ${"dai".repeat(40)}`);
     await field("monthlyRent").fill("3500000");
     await field("electricityUnit").selectOption("per_kwh");
     await field("electricityAmount").fill("3500");

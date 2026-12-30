@@ -27,7 +27,7 @@ export function OwnListingRow({ listing, imageUrl }: { listing: OwnListing; imag
   );
   const copyButton = <ActionButton action={duplicateListingAction.bind(null, id)} label="Sao chép" name={title} pendingText="Đang sao chép…" />;
   return (
-    <li className="rounded-lg border border-line bg-white">
+    <li className="min-w-0 rounded-lg border border-line bg-white">
       {/* Tin chưa hiển thị thì trang công khai không mở được, nên xem ở trang riêng của chủ trọ. */}
       <Link href={status === "published" ? `/phong/${id}` : `/tin-cua-toi/${id}`} className="flex gap-3 p-3 hover:text-brand">
         {imageUrl && <Photo src={imageUrl} alt="" sizes="80px" className="size-20 shrink-0 rounded-md object-cover" />}

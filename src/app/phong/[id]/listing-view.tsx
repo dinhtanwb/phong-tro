@@ -173,7 +173,7 @@ function FeeTable({ fees }: { fees: ListingFee[] }) {
 function TextList({ items, empty, short = false }: { items: string[]; empty: string; short?: boolean }) {
   if (items.length === 0) return <p className="text-muted">{empty}</p>;
   return (
-    <ul className={`grid list-disc gap-x-8 gap-y-2 pl-5 marker:text-brand sm:grid-cols-2 ${short ? "grid-cols-2" : ""}`}>
+    <ul className={`grid list-disc *:min-w-0 gap-x-8 gap-y-2 pl-5 marker:text-brand sm:grid-cols-2 ${short ? "grid-cols-2" : ""}`}>
       {items.map((item) => <li key={item}>{item}</li>)}
     </ul>
   );

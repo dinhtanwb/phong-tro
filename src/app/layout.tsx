@@ -36,7 +36,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <OfflineNotice />
         <Suspense><SavedIds /></Suspense>
-        <div id="noi-dung" tabIndex={-1} className="outline-none">{children}</div>
+        {/* Chữ người dùng nhập có thể dài mà không có dấu cách: cho ngắt giữa chừng, để không đẩy trang tràn ngang. */}
+        <div id="noi-dung" tabIndex={-1} className="break-words outline-none">{children}</div>
       </body>
     </html>
   );

@@ -11,11 +11,12 @@ export function SiteHeader({ account, signIn }: { account: React.ReactNode; sign
   return (
     <header className="border-b border-line bg-white">
       <div className="mx-auto flex max-w-6xl items-center gap-x-1 px-4 sm:gap-x-3">
-        <Link href="/" className="mr-auto inline-flex min-h-12 shrink-0 items-center font-bold text-brand">Phòng trọ TP.HCM</Link>
+        {/* Không khóa bề rộng: font của máy rộng quá thì tên xuống hàng, thay vì đẩy cả trang tràn ngang. */}
+        <Link href="/" className="mr-auto inline-flex min-h-12 items-center font-bold text-brand">Phòng trọ TP.HCM</Link>
         {account}
         <nav aria-label="Điều hướng chính" className="flex shrink-0 gap-1">
           {NAV_LINKS.map(({ href, label, wideOnly }) => (
-            <Link key={href} href={href} className={`min-h-12 items-center px-2 font-medium hover:text-brand hover:underline sm:inline-flex sm:px-3 ${wideOnly ? "hidden" : "inline-flex"}`}>
+            <Link key={href} href={href} className={`min-h-12 items-center px-1.5 font-medium hover:text-brand hover:underline sm:inline-flex sm:px-3 ${wideOnly ? "hidden" : "inline-flex"}`}>
               {label}
             </Link>
           ))}
