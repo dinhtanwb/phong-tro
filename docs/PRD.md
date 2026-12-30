@@ -44,7 +44,7 @@ Giúp sinh viên và người dân tại TP.HCM tìm được phòng trọ đún
   - Người chưa đăng nhập vẫn tìm và xem phòng được.
 
 ### Epic 2: Tìm phòng
-- **2.1** Danh sách phòng, có phân trang. Mặc định giá giảm dần, đổi được sang giá tăng dần hoặc mới nhất.
+- **2.1** Danh sách phòng, có phân trang. Mặc định mới nhất, đổi được sang giá tăng dần hoặc giảm dần.
   - Chỉ hiện tin đã duyệt và còn phòng.
 - **2.2** Lọc theo giá, diện tích, khu vực, số phòng ngủ, loại phòng, kiểu bếp, tiện ích.
   - Kết hợp được nhiều bộ lọc.
